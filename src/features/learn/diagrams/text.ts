@@ -11,6 +11,7 @@ import { nextTokenMarkdown } from "./next-token";
 import { ragPipelineMarkdown } from "./rag-pipeline";
 import { agentRunMarkdown, patchesMarkdown, voiceMarkdown } from "./multimodal-agents";
 import { aimeMarkdown, thinkingMarkdown } from "./reasoning";
+import { analogyBiasMarkdown, biasMarkdown, pasteMarkdown } from "./responsible-ai";
 import { searchVsLlmMarkdown } from "./search-vs-llm";
 import { hindiTokensMarkdown, tokenIdsMarkdown } from "./tokens";
 import { blockMarkdown } from "./transformer-block";
@@ -45,4 +46,7 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   PatchesDiagram: patchesMarkdown,
   VoiceDiagram: voiceMarkdown,
   AgentRunDiagram: agentRunMarkdown,
+  BiasDiagram: biasMarkdown,
+  AnalogyBiasDiagram: analogyBiasMarkdown,
+  PasteDiagram: pasteMarkdown,
 };

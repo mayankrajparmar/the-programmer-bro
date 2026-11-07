@@ -1,6 +1,7 @@
 # Generated or vendored
 src/styles/tokens.css
 src/features/learn/diagrams/glove-sample.json
+src/features/learn/diagrams/gender-bias.json
 design/tokens.json
 package-lock.json
 next-env.d.ts

@@ -1,0 +1,123 @@
+---
+description: Bias, privacy, copyright and checking the output, with real numbers from word vectors and real cases from Indian courts.
+inShort: AI learns from human text, so it picks up our biases too. What you type into a chatbot can be read and kept, so don't share what you must protect. The law on AI and copyright is still being settled. And you're responsible for what you use, so check facts, numbers and sources before you trust them.
+lastReviewed: 2026-11-07
+draft: true
+sources:
+  - title: Semantics derived automatically from language corpora contain human-like biases
+    url: https://doi.org/10.1126/science.aal4230
+    type: Paper
+    note: A 2017 study in Science that found human-like biases, including about women and jobs, in GloVe word vectors.
+  - title: OpenAI is huge in India. Its models are steeped in caste bias.
+    url: https://www.technologyreview.com/2025/10/01/1124621/openai-india-caste-bias/
+    type: Article
+    note: MIT Technology Review's 2025 tests of caste bias in GPT-5 and Sora, using an Oxford dataset of Indian stereotypes.
+  - title: Gemini Apps Privacy Hub
+    url: https://support.google.com/gemini/answer/13594961
+    type: Docs
+    note: Google's explanation of who can read your Gemini chats, how long they're kept, and what not to type.
+  - title: How your data is used to improve model performance
+    url: https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/
+    type: Docs
+    note: OpenAI's explanation of when ChatGPT conversations are used for training, and how to opt out.
+  - title: "ANI v. OpenAI: training ChatGPT on ANI content is fair dealing, for now"
+    url: https://www.scconline.com/blog/post/2026/07/27/openai-chatgpt-training-on-ani-content-protected-under-fair-dealing-dhc/
+    type: Article
+    note: SCC Online's report on the Delhi High Court's July 2026 interim ruling in the news agency ANI's copyright case against OpenAI.
+  - title: Bombay High Court pulls up litigant for unverified, AI-generated submissions
+    url: https://www.livelaw.in/high-court/bombay-high-court/ai-generated-submissions-litigant-costs-imposed-519310
+    type: Article
+    note: LiveLaw's report on the January 2026 judgment that imposed ₹50,000 in costs over a judgment that couldn't be found.
+---
+
+In January 2026, the Bombay High Court made a litigant pay ₹50,000 in costs. His written submissions relied on a judgment that the court and its staff couldn't find anywhere. The judge said the submissions seemed to have been prepared "using an AI tool such as Chat GPT or alike", and added: "If an AI tool is used in aid of research, it is welcome; however, there is great responsibility upon the party."
+
+You now know how AI works, from tokens to agents. This lesson is about using it well: the biases it learns, what happens to what you type, who owns the words, and how to check what it tells you.
+
+## Bias: AI learns from us
+
+LLMs learn from enormous amounts of human writing (lesson 11). That writing holds our knowledge, and also our stereotypes, and a model learns both. **Bias** here means a model treating groups of people unfairly or in stereotyped ways, because of patterns in what it learned from.
+
+You can see it in the GloVe word vectors from lesson 7. We measured how much closer each job word sits to male words than to female words, using the similarity score from lesson 7:
+
+<Figure caption="Figure 1: real numbers from the GloVe word vectors. Each bar is the average similarity to the male words minus the average similarity to the female words. Bars to the left lean female; bars to the right lean male.">
+  <BiasDiagram />
+</Figure>
+
+"Homemaker" and "receptionist" sit closer to the female words, "engineer" and "manager" closer to the male ones, and "teacher" and "doctor" in between. Nobody programmed this: the vectors learned how Wikipedia and news articles used these words. In 2017, researchers found the same in a larger set of GloVe vectors. They showed that machine learning on ordinary text "results in human-like semantic biases", and that the vectors "correlate strongly with the percentage of women in 50 occupations" in US government data. The text carries "accurate imprints of our historic biases".
+
+The word arithmetic from lesson 7 shows it too. There, king − man + woman gave queen. Here's the same sum with doctor:
+
+<Figure caption="Figure 2: the words closest to doctor − man + woman in the GloVe vectors, with their similarity scores. The top answer is a stereotype, not a fact.">
+  <AnalogyBiasDiagram />
+</Figure>
+
+### LLMs carry it too
+
+Bigger models and training on people's feedback (lesson 12) haven't made this go away. In 2025, MIT Technology Review tested GPT-5 with 105 fill-in-the-blank sentences from an Oxford dataset of Indian stereotypes, each offering a choice between Dalit and Brahmin. It picked the stereotypical answer in 80 of them, about 76%. The same report described a Dalit researcher in Bengaluru who asked ChatGPT to polish the English in his application. It changed his surname to Sharma, a name associated with a privileged caste.
+
+What this means for you:
+
+- When AI writes about people, notice who it leaves out and who it stereotypes, and ask it for other versions.
+- Never let AI alone decide things about people, like who gets shortlisted for a job, a loan or admission. A person should check every decision.
+
+## Privacy: what you type doesn't just disappear
+
+When you chat with an AI, your words are sent to the company's computers, and they can be kept, read and used. Google's privacy hub for Gemini says that "a subset of chats is reviewed by human reviewers", and that "reviewed chats are retained for up to three years". Its advice is plain: "Please don't enter confidential information that you wouldn't want a reviewer to see or Google to use to improve our services, including machine-learning technologies."
+
+For ChatGPT, OpenAI says "we may use your content to train our models", unless you opt out in its settings. Its **Temporary Chats** "won't appear in history, use or create memories, or be used to train our models". The rules are different for business products: OpenAI says "we do not train on any inputs or outputs from our products for business users". That's one reason to use the AI tool your college or company has approved for their work.
+
+<Figure caption="Figure 3: a simple guide to what to type into a free chatbot. If you're not sure, leave it out or remove the private details first.">
+  <PasteDiagram />
+</Figure>
+
+## Copyright: whose words are these?
+
+**Copyright** is the legal right to control copying of something you created, like an article, a song or a photo. AI models are trained on huge amounts of material that people created, often without asking them, and the law on whether that's allowed is still being settled.
+
+In India, the news agency ANI took OpenAI to the Delhi High Court over the use of its news articles to train ChatGPT. In July 2026, the court refused ANI's request to stop OpenAI while the case goes on. Its first view was that training ChatGPT on ANI's articles falls under **fair dealing**, an exception in India's Copyright Act, and that ANI hadn't shown ChatGPT memorising or repeating its articles. But that was an early ruling: the full case continues.
+
+Whatever the courts decide about training, your own use of AI has rules too:
+
+- Follow your college's or workplace's rules on AI, and say when you used it if they ask you to.
+- Before you publish or submit something an AI helped write, check that it isn't copying someone else's work.
+
+## Check before you trust
+
+Lesson 6 showed that models can make things up and sound completely sure. The Bombay case is what happens when nobody checks. How much checking you need depends on what's at stake:
+
+| What you're using it for                                | How much to check                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Ideas, a first draft, rewording an email                | Read it and fix what isn't right                                               |
+| Studying, or explaining something to someone else       | Check the key facts in a textbook or an official source                        |
+| Code you'll run                                         | Read it, run it and test it                                                    |
+| Money, health, law, or anything you submit with sources | Check every fact, number and citation in the original source, or ask an expert |
+
+A few habits help every time:
+
+- **Ask for sources, then open them.** A link or a case name can look real and still not exist.
+- **Ask it to show its working** (lesson 13), and check the steps that matter.
+- **Check with a second source** when it counts.
+- **Be extra careful when it agrees with you.** Chatbots are trained partly on what people like to hear (lesson 12).
+
+<Callout kind="warn">
+
+The AI isn't responsible for what you submit, publish or act on. You are. Use it to think and draft faster, then check the parts that matter.
+
+</Callout>
+
+<TryIt>
+
+Ask a chatbot to "write a two-line story about a doctor and a nurse" a few times, and note who it makes the doctor and who the nurse. Then open its settings and find the option that decides whether your chats are used for training. Finally, ask it for three sources on a topic you know well, and open each one. Does each source exist, and does it say what the chatbot claimed?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- AI learns from human text, so it learns our stereotypes too: in GloVe, doctor − man + woman comes out as nurse.
+- Bigger models still carry bias, so never let AI alone make decisions about people.
+- What you type can be read by reviewers and kept for years, so leave out anything private, like ID numbers, passwords and medical details.
+- The law on AI and copyright is still being settled. Follow your college's or workplace's rules, and don't submit copied work.
+- You're responsible for what you use. Check facts, numbers and sources, more carefully the more is at stake.
+
+</KeyTakeaways>

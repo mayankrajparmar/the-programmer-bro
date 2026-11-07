@@ -99,7 +99,7 @@ describe("learning content", () => {
   it("returns null for lessons and tracks that don't exist", () => {
     expect(getTrack("no-such-track")).toBeNull();
     expect(getLesson("how-ai-works", "no-such-lesson")).toBeNull();
-    expect(getLesson("how-ai-works", "responsible-ai")).toBeNull(); // planned, not written yet
+    expect(getLesson("how-ai-works", "capstone")).toBeNull(); // planned, not written yet
   });
 
   it("lists the tracks coming next, none of which exist yet", () => {
@@ -187,6 +187,11 @@ describe("learning content", () => {
     expect(fourteenth?.number).toBe(14);
     expect(fourteenth?.previous?.slug).toBe("can-ai-reason");
     expect(fourteenth?.next?.slug).toBe("responsible-ai");
+
+    const fifteenth = getLesson("how-ai-works", "responsible-ai");
+    expect(fifteenth?.number).toBe(15);
+    expect(fifteenth?.previous?.slug).toBe("multimodal-and-agents");
+    expect(fifteenth?.next?.slug).toBe("capstone");
   });
 });
 
