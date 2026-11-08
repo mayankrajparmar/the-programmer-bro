@@ -1,0 +1,109 @@
+{
+  "lesson": "responsible-ai",
+  "questions": [
+    {
+      "id": "why-bias",
+      "type": "recall",
+      "prompt": "Why do AI models show biases about groups of people?",
+      "options": [
+        "Programmers deliberately add them",
+        "They learn patterns from human writing, including our stereotypes",
+        "Biases appear only when the internet connection is slow",
+        "They only copy what the last user typed"
+      ],
+      "answer": 1,
+      "explanation": "Models learn from huge amounts of human text, which holds our stereotypes as well as our knowledge. In GloVe, \"homemaker\" leans female and \"manager\" leans male, and nobody programmed that."
+    },
+    {
+      "id": "doctor-analogy",
+      "type": "application",
+      "prompt": "In the GloVe vectors, king − man + woman gives \"queen\", but doctor − man + woman gives \"nurse\". What does the second result show?",
+      "options": [
+        "That the vectors learned a stereotype from how text uses these words",
+        "That women can't be doctors",
+        "That the maths in lesson 7 was wrong",
+        "That \"nurse\" and \"doctor\" mean the same thing"
+      ],
+      "answer": 0,
+      "explanation": "The same arithmetic that finds queen also finds a stereotype, because the vectors mirror how Wikipedia and news articles used the words. It's a pattern in text, not a fact about who can do a job."
+    },
+    {
+      "id": "hiring",
+      "type": "application",
+      "prompt": "A company wants an AI to pick the best 10 CVs out of 500, with nobody checking. What's the biggest risk?",
+      "options": [
+        "The AI will be too slow",
+        "The CVs will be deleted",
+        "It could repeat biases from its training and unfairly reject people, with no one to catch it",
+        "There is no risk if the AI is large enough"
+      ],
+      "answer": 2,
+      "explanation": "Even big, feedback-trained models carry bias: GPT-5 picked the stereotypical answer in 80 of 105 caste sentences in MIT Technology Review's test. Decisions about people need a person checking them."
+    },
+    {
+      "id": "reviewers",
+      "type": "recall",
+      "prompt": "What does Google's Gemini privacy hub say about your chats?",
+      "options": [
+        "Nobody ever sees them",
+        "They are deleted the moment you close the app",
+        "They can only be used by the police",
+        "Some are read by human reviewers, and reviewed chats can be kept for up to three years"
+      ],
+      "answer": 3,
+      "explanation": "Google says \"a subset of chats is reviewed by human reviewers\" and \"reviewed chats are retained for up to three years\". It asks you not to enter confidential information you wouldn't want a reviewer to see."
+    },
+    {
+      "id": "safe-to-paste",
+      "type": "application",
+      "prompt": "Which of these is safest to paste into a free chatbot?",
+      "options": [
+        "A public news article you want summarised",
+        "Your Aadhaar and PAN numbers, to fill in a form",
+        "Your company's unreleased code",
+        "A friend's medical report, to understand it"
+      ],
+      "answer": 0,
+      "explanation": "Public information is fine. ID numbers and other people's medical details are private, and work code belongs only in the tool your workplace approves."
+    },
+    {
+      "id": "temporary-chat",
+      "type": "recall",
+      "prompt": "According to OpenAI, what happens to a ChatGPT Temporary Chat?",
+      "options": [
+        "It is posted publicly",
+        "It won't appear in your history or be used to train OpenAI's models",
+        "It is used to train the model twice as much",
+        "It deletes all your other chats"
+      ],
+      "answer": 1,
+      "explanation": "OpenAI says Temporary Chats \"won't appear in history, use or create memories, or be used to train our models\". Normal chats may be used for training unless you opt out."
+    },
+    {
+      "id": "ani-ruling",
+      "type": "recall",
+      "prompt": "What did the Delhi High Court decide in July 2026 in ANI's case against OpenAI?",
+      "options": [
+        "It banned ChatGPT in India",
+        "It ordered OpenAI to pay ANI damages",
+        "It refused to stop OpenAI for now, taking the first view that training was fair dealing, while the full case continues",
+        "It said AI can never be trained on news"
+      ],
+      "answer": 2,
+      "explanation": "It was an early, interim ruling: the court refused ANI's request for an injunction, but the main case is still to be decided. The law on AI and copyright is still being settled."
+    },
+    {
+      "id": "check-citations",
+      "type": "application",
+      "prompt": "A chatbot gives you three court judgments to quote in your assignment. What should you do?",
+      "options": [
+        "Quote them: chatbots don't make up legal cases",
+        "Ask the same chatbot whether it's sure",
+        "Leave out the case names so nobody can check",
+        "Find each judgment in an official or trusted legal source, and check it says what's claimed"
+      ],
+      "answer": 3,
+      "explanation": "Models can invent citations that look real. In January 2026, the Bombay High Court imposed ₹50,000 in costs over a judgment nobody could find. You are responsible for what you submit."
+    }
+  ]
+}

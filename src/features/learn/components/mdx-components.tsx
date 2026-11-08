@@ -21,6 +21,7 @@ import { NextTokenDiagram } from "../diagrams/next-token";
 import { RagPipelineDiagram } from "../diagrams/rag-pipeline";
 import { AgentRunDiagram, PatchesDiagram, VoiceDiagram } from "../diagrams/multimodal-agents";
 import { AimeDiagram, ThinkingDiagram } from "../diagrams/reasoning";
+import { AnalogyBiasDiagram, BiasDiagram, PasteDiagram } from "../diagrams/responsible-ai";
 import { BlockDiagram } from "../diagrams/transformer-block";
 import { SearchVsLlmDiagram } from "../diagrams/search-vs-llm";
 import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
@@ -166,4 +167,7 @@ export const lessonComponents: MDXComponents = {
   PatchesDiagram,
   VoiceDiagram,
   AgentRunDiagram,
+  BiasDiagram,
+  AnalogyBiasDiagram,
+  PasteDiagram,
 };

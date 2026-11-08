@@ -16,6 +16,7 @@ const LESSON_11 = `${TRACK}/how-models-learn`;
 const LESSON_12 = `${TRACK}/base-model-to-assistant`;
 const LESSON_13 = `${TRACK}/can-ai-reason`;
 const LESSON_14 = `${TRACK}/multimodal-and-agents`;
+const LESSON_15 = `${TRACK}/responsible-ai`;
 // Correct options for lesson 1's quiz, in order (content/quizzes/what-is-ai.json).
 const CORRECT = [
   "It learns patterns from examples instead of following rules a person wrote",
@@ -41,8 +42,10 @@ test.describe("learning section", () => {
     await expect(page.getByRole("heading", { level: 2, name: /^Module [A-D]/ })).toHaveCount(4);
     await expect(page.getByRole("link", { name: /What is AI, really\?/ })).toBeVisible();
     // Lessons that aren't written yet are listed, but not linked.
-    await expect(page.getByText("Using AI responsibly", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Using AI responsibly/ })).toHaveCount(0);
+    await expect(
+      page.getByText("Capstone: the journey of one prompt", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /Capstone: the journey/ })).toHaveCount(0);
     if (!isMobile) {
       const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
       await expect(nav.getByRole("link", { name: "Learn" })).toHaveAttribute(
@@ -318,6 +321,33 @@ test.describe("learning section", () => {
     );
   });
 
+  test("renders lesson 15 with real bias numbers and a paste guide, linked from lesson 14", async ({
+    page,
+  }) => {
+    await page.goto(LESSON_15);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Using AI responsibly");
+    const bias = page.getByRole("list", {
+      name: "How much closer each job word sits to male or female words",
+    });
+    await expect(bias.getByRole("listitem")).toHaveCount(10);
+    await expect(bias.getByRole("listitem").first()).toHaveAccessibleName(
+      "homemaker: 0.18 closer to female words",
+    );
+    await expect(bias.getByRole("listitem").last()).toHaveAccessibleName(
+      "manager: 0.18 closer to male words",
+    );
+    const analogy = page.getByRole("list", {
+      name: /Words closest to doctor minus man plus woman/,
+    });
+    await expect(analogy.getByRole("listitem").first()).toContainText("nurse");
+    await expect(page.getByRole("region", { name: "Don't paste" })).toContainText("Aadhaar");
+    await expect(page.locator("#quiz").getByText("Question 1 of 8")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Previous · Lesson 14/ })).toHaveAttribute(
+      "href",
+      LESSON_14,
+    );
+  });
+
   for (const theme of ["dark", "light"] as const) {
     test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("tpb-theme", value), theme);
@@ -338,6 +368,7 @@ test.describe("learning section", () => {
         LESSON_12,
         LESSON_13,
         LESSON_14,
+        LESSON_15,
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

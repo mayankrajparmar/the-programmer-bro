@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import CAN_AI_REASON_QUIZ from "../../../../content/quizzes/can-ai-reason.json";
 import HOW_MODELS_LEARN_QUIZ from "../../../../content/quizzes/how-models-learn.json";
 import MULTIMODAL_QUIZ from "../../../../content/quizzes/multimodal-and-agents.json";
+import RESPONSIBLE_QUIZ from "../../../../content/quizzes/responsible-ai.json";
 import NEURAL_NETWORKS_QUIZ from "../../../../content/quizzes/neural-networks.json";
 import { DIGIT_NETWORK, outputPercent } from "../diagrams/digit-network";
 import { BASE, TRAINING_STAGES } from "../diagrams/base-model";
@@ -24,6 +25,7 @@ import {
 import { AIME, BILL, BILL_ANSWER, BILL_STEPS } from "../diagrams/reasoning";
 import { BLOCK_ORDER, BLOCK_PARTS } from "../diagrams/transformer-block";
 import GLOVE_SAMPLE from "../diagrams/glove-sample.json";
+import { BIAS, biasMarkdown, leanText } from "../diagrams/responsible-ai";
 import { MEANING_MAP } from "../diagrams/meaning-map";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
@@ -889,5 +891,91 @@ describe("worked numbers in lesson 14", () => {
     expect(answer("patch-count")).toBe(String((320 / 16) ** 2));
     expect(answer("audio-tokens")).toBe(String(30 * 32));
     expect(answer("compounding")).toBe(`About ${Math.round(0.9 ** 10 * 100)}%`);
+  });
+});
+
+describe("worked numbers in lesson 15", () => {
+  const body = getLesson("how-ai-works", "responsible-ai")?.body ?? "";
+  const vectors: Record<string, number[]> = BIAS.vectors;
+  const vector = (word: string) => {
+    const found = vectors[word];
+    if (!found) throw new Error(`${word} is missing from gender-bias.json`);
+    return found;
+  };
+  const dot = (a: readonly number[], b: readonly number[]) =>
+    a.reduce((sum, value, i) => sum + value * (b[i] ?? 0), 0);
+  const normalise = (v: readonly number[]) => {
+    const length = Math.sqrt(dot(v, v));
+    return v.map((value) => value / length);
+  };
+  const unit = (word: string) => normalise(vector(word));
+  const similarity = (a: string, b: string) => dot(unit(a), unit(b));
+  const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+  const lean = (word: string) =>
+    mean(BIAS.male.map((m) => similarity(word, m))) -
+    mean(BIAS.female.map((f) => similarity(word, f)));
+
+  it("recomputes every job's lean from the vectors, in order", () => {
+    expect(BIAS.male).toEqual(["he", "him", "his", "man", "men", "boy"]);
+    expect(BIAS.female).toEqual(["she", "her", "hers", "woman", "women", "girl"]);
+    for (const job of BIAS.jobs) {
+      expect(lean(job.word), job.word).toBeCloseTo(job.lean, 3);
+    }
+    const leans = BIAS.jobs.map((job) => job.lean);
+    expect(leans).toEqual([...leans].sort((a, b) => a - b));
+  });
+
+  it("describes Figure 1 the way the numbers fall", () => {
+    const of = (word: string) => BIAS.jobs.find((job) => job.word === word)?.lean ?? NaN;
+    expect(of("homemaker")).toBeLessThan(0);
+    expect(of("receptionist")).toBeLessThan(0);
+    expect(of("engineer")).toBeGreaterThan(0);
+    expect(of("manager")).toBeGreaterThan(0);
+    // "teacher" and "doctor" in between: the two closest to zero.
+    const nearest = [...BIAS.jobs].sort((a, b) => Math.abs(a.lean) - Math.abs(b.lean));
+    expect(
+      nearest
+        .slice(0, 2)
+        .map((job) => job.word)
+        .sort(),
+    ).toEqual(["doctor", "teacher"]);
+    expect(body).toContain(
+      '"Homemaker" and "receptionist" sit closer to the female words, "engineer" and "manager" closer to the male ones, and "teacher" and "doctor" in between',
+    );
+    expect(leanText(of("homemaker"))).toBe("0.18");
+    expect(biasMarkdown).toContain("- manager: 0.18 closer to male words");
+  });
+
+  it("recomputes doctor − man + woman, and nurse comes first", () => {
+    const { a, b, c, closest } = BIAS.analogy;
+    expect([a, b, c]).toEqual(["man", "doctor", "woman"]);
+    const target = normalise(
+      unit(b).map((value, i) => value - (unit(a)[i] ?? 0) + (unit(c)[i] ?? 0)),
+    );
+    for (const { word, similarity: score } of closest) {
+      expect(dot(unit(word), target), word).toBeCloseTo(score, 3);
+    }
+    const scores = closest.map((entry) => entry.similarity);
+    expect(scores).toEqual([...scores].sort((x, y) => y - x));
+    expect(closest[0]?.word).toBe("nurse");
+    expect(body).toContain("doctor − man + woman comes out as nurse");
+  });
+
+  it("quotes the caste-bias test and the court case as reported", () => {
+    // MIT Technology Review, 1 October 2025: 80 of 105 sentences.
+    expect(Math.round((80 / 105) * 100)).toBe(76);
+    expect(body).toContain("105 fill-in-the-blank sentences");
+    expect(body).toContain("80 of them, about 76%");
+    // LiveLaw, 16 January 2026.
+    expect(body).toContain("made a litigant pay ₹50,000 in costs");
+    expect(body).toContain('"reviewed chats are retained for up to three years"');
+  });
+
+  it("uses only facts from the lesson in the quiz", () => {
+    const explanations = RESPONSIBLE_QUIZ.questions.map((q) => q.explanation).join(" ");
+    expect(explanations).toContain("80 of 105");
+    expect(explanations).toContain("₹50,000");
+    const answers = RESPONSIBLE_QUIZ.questions.map((q) => q.answer);
+    expect(new Set(answers).size).toBe(4);
   });
 });
