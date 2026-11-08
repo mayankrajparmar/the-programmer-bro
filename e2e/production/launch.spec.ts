@@ -54,6 +54,9 @@ test.describe("the live site", () => {
     ["transformer", "The Transformer, step by step"],
     ["how-models-learn", "How models learn"],
     ["base-model-to-assistant", "From base model to assistant"],
+    ["can-ai-reason", "Can AI reason?"],
+    ["multimodal-and-agents", "Beyond text: multimodal AI and agents"],
+    ["responsible-ai", "Using AI responsibly"],
   ] as const) {
     test(`publishes ${slug}, without a draft notice`, async ({ page }) => {
       const response = await page.goto(`/learn/how-ai-works/${slug}`);
@@ -123,6 +126,9 @@ test.describe("the live site", () => {
       "/learn/how-ai-works/transformer",
       "/learn/how-ai-works/how-models-learn",
       "/learn/how-ai-works/base-model-to-assistant",
+      "/learn/how-ai-works/can-ai-reason",
+      "/learn/how-ai-works/multimodal-and-agents",
+      "/learn/how-ai-works/responsible-ai",
       "/news",
       "/privacy",
       "/contact",
