@@ -1,5 +1,5 @@
 """
-Running the real GPT-2 for the lessons (10 and 12).
+Running the real GPT-2 for the lessons (10, 12 and 16).
 
 GPT-2 is the 124-million-parameter "small" model (MIT licence), from the ONNX copy in
 Transformer Explainer's repository, which also reports every attention head:
@@ -66,11 +66,15 @@ class GPT2:
     def __init__(self, model_path: Path):
         self.session = ort.InferenceSession(str(model_path))
 
-    def next_chances(self, ids: list[int]) -> np.ndarray:
-        """GPT-2's chances for every token in its vocabulary, coming after these tokens."""
+    def next_logits(self, ids: list[int]) -> np.ndarray:
+        """GPT-2's raw scores (logits) for every token in its vocabulary, after these tokens."""
         logits = self.session.run(["linear_output"], {"input": np.array([ids], dtype=np.int64)})[0]
-        last = np.asarray(logits).reshape(-1, VOCAB)[-1]
-        chances = np.exp(last - last.max())
+        return np.asarray(logits).reshape(-1, VOCAB)[-1]
+
+    def next_chances(self, ids: list[int], temperature: float = 1.0) -> np.ndarray:
+        """GPT-2's chances for every token coming next: the softmax of the logits ÷ temperature."""
+        scaled = self.next_logits(ids) / temperature
+        chances = np.exp(scaled - scaled.max())
         return chances / chances.sum()
 
     def top_next(self, ids: list[int], count: int) -> list[dict]:

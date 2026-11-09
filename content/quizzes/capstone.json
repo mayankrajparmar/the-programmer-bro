@@ -1,0 +1,109 @@
+{
+  "lesson": "capstone",
+  "questions": [
+    {
+      "id": "order",
+      "type": "recall",
+      "prompt": "Inside the model, in which order do these steps happen?",
+      "options": [
+        "Chances → tokens → Transformer blocks → embeddings",
+        "Embeddings → chances → tokens → Transformer blocks",
+        "Tokens → embeddings → Transformer blocks → chances for the next token",
+        "Transformer blocks → tokens → chances → embeddings"
+      ],
+      "answer": 2,
+      "explanation": "The text is split into tokens, each token's ID becomes an embedding, the embeddings pass through the Transformer blocks, and the last token's numbers become a chance for every token the model knows."
+    },
+    {
+      "id": "same-id",
+      "type": "application",
+      "prompt": "In our prompt, \" the\" appears twice and gets the same ID, 262, both times. What does that tell you?",
+      "options": [
+        "The tokenizer made a mistake",
+        "A token always gets the same ID; the model works out what it means from the words around it later, in attention",
+        "The second \" the\" is ignored by the model",
+        "IDs are given out at random for each prompt"
+      ],
+      "answer": 1,
+      "explanation": "Token IDs are fixed, like entries in a dictionary. Position is added to each embedding, and attention lets each token take in its context, so the two \" the\" tokens end up with different numbers."
+    },
+    {
+      "id": "mumbai-split",
+      "type": "recall",
+      "prompt": "Why does GPT-2 split \"Mumbai\" into \"M\" and \"umbai\"?",
+      "options": [
+        "It doesn't know where Mumbai is",
+        "Capital letters always get their own token",
+        "City names are blocked by the tokenizer",
+        "It's less common in the text the tokenizer learned from, so it's built from pieces instead of having its own token"
+      ],
+      "answer": 3,
+      "explanation": "Tokenizers give common words a token of their own and build rarer words from pieces (lesson 5). \" the\" and \" of\" are common; \"Mumbai\" is rarer in GPT-2's training text."
+    },
+    {
+      "id": "low-temperature",
+      "type": "application",
+      "prompt": "GPT-2 gives \" Maharashtra\" a 64.4% chance at temperature 1. What happens to that chance at temperature 0.5?",
+      "options": [
+        "It rises, to 96.3%",
+        "It falls, to 22.8%",
+        "It stays at 64.4%",
+        "It becomes exactly 50%"
+      ],
+      "answer": 0,
+      "explanation": "A low temperature makes the likely tokens even more likely. At 1.5 it goes the other way: Maharashtra falls to 22.8%, and 60.2% of the chance goes to tokens outside the top five."
+    },
+    {
+      "id": "end-of-pass",
+      "type": "recall",
+      "prompt": "What does the model produce at the end of each pass through its blocks?",
+      "options": [
+        "A finished sentence",
+        "A chance for every token it knows, 50,257 of them in GPT-2's case",
+        "A list of web pages to read",
+        "A single word, already checked for accuracy"
+      ],
+      "answer": 1,
+      "explanation": "Each pass gives a chance to every token in the vocabulary. One is picked, added to the text, and the whole thing runs again for the next token."
+    },
+    {
+      "id": "why-no-stop",
+      "type": "recall",
+      "prompt": "Why did GPT-2 keep writing instead of stopping after \" Maharashtra\"?",
+      "options": [
+        "It ran out of memory",
+        "Its temperature was too low",
+        "It's a base model, never fine-tuned to end a turn, so its end-of-text token always had a tiny chance",
+        "Someone told it to keep going"
+      ],
+      "answer": 2,
+      "explanation": "GPT-2 gave its end-of-text token less than a hundredth of a percent at every step. Chatbots are fine-tuned on conversations that end with an end-of-turn token, so they learn when to stop (lesson 12)."
+    },
+    {
+      "id": "reasoning-time",
+      "type": "application",
+      "prompt": "A reasoning model takes 20 seconds before it starts answering. Where does that time go, on the journey in this lesson?",
+      "options": [
+        "Searching the whole internet",
+        "Waiting for a person to approve the answer",
+        "Downloading a bigger model",
+        "Writing thinking tokens in the same pick-and-repeat loop, before the answer"
+      ],
+      "answer": 3,
+      "explanation": "Thinking is made of tokens too (lesson 13). The model writes them one at a time in the same loop, often hidden, and only then writes the answer."
+    },
+    {
+      "id": "check-reply",
+      "type": "application",
+      "prompt": "A chatbot tells you, confidently, the departure time of a train you need to catch. What's the best thing to do?",
+      "options": [
+        "Check it on the railway's official app or website before you rely on it",
+        "Trust it: chatbots never sound sure when they're wrong",
+        "Ask it to say the time again in capital letters",
+        "Raise the temperature and ask again"
+      ],
+      "answer": 0,
+      "explanation": "A model writes what's likely, not what it has checked, and it sounds just as sure either way. For anything that matters, check the original source (lessons 6 and 15)."
+    }
+  ]
+}

@@ -72,7 +72,7 @@ export function flowMarkdown(stages: readonly FlowStage[]): string {
   return stages
     .map((stage, index) =>
       [
-        `${index + 1}. ${stage.name}: ${stage.detail}`,
+        `${index + 1}. ${stage.name}${stage.badge ? ` (${stage.badge})` : ""}: ${stage.detail}`,
         ...(stage.parts ?? []).map((part) => `   - ${part.name}: ${part.detail}`),
         ...(stage.result ? [`   You get: ${stage.result}`] : []),
       ].join("\n"),

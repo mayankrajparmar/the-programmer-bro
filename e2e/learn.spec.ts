@@ -17,6 +17,7 @@ const LESSON_12 = `${TRACK}/base-model-to-assistant`;
 const LESSON_13 = `${TRACK}/can-ai-reason`;
 const LESSON_14 = `${TRACK}/multimodal-and-agents`;
 const LESSON_15 = `${TRACK}/responsible-ai`;
+const LESSON_16 = `${TRACK}/capstone`;
 // Correct options for lesson 1's quiz, in order (content/quizzes/what-is-ai.json).
 const CORRECT = [
   "It learns patterns from examples instead of following rules a person wrote",
@@ -41,11 +42,10 @@ test.describe("learning section", () => {
     await expect(page.getByText("0 of 16 lessons done")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /^Module [A-D]/ })).toHaveCount(4);
     await expect(page.getByRole("link", { name: /What is AI, really\?/ })).toBeVisible();
-    // Lessons that aren't written yet are listed, but not linked.
+    // Every lesson in the track is written, so the last one is a link too.
     await expect(
-      page.getByText("Capstone: the journey of one prompt", { exact: true }),
+      page.getByRole("link", { name: /Capstone: the journey of one prompt/ }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: /Capstone: the journey/ })).toHaveCount(0);
     if (!isMobile) {
       const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
       await expect(nav.getByRole("link", { name: "Learn" })).toHaveAttribute(
@@ -348,6 +348,32 @@ test.describe("learning section", () => {
     );
   });
 
+  test("renders lesson 16 with GPT-2's real journey, linked from lesson 15", async ({ page }) => {
+    await page.goto(LESSON_16);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Capstone: the journey of one prompt",
+    );
+    const journey = page.getByRole("list", {
+      name: "The journey of a prompt, from your keyboard to the reply",
+    });
+    await expect(journey.getByRole("heading", { level: 3 })).toHaveCount(9);
+    const tokens = page.getByRole("list", { name: /as 9 GPT-2 tokens, each with its ID/ });
+    await expect(tokens.getByRole("listitem")).toHaveCount(9);
+    const next = page.getByRole("list", { name: "GPT-2's chances for the next token" });
+    await expect(next.getByRole("listitem").first()).toContainText("Maharashtra");
+    await expect(next.getByRole("listitem").first()).toContainText("64.4%");
+    const reply = page.getByRole("list", {
+      name: "Each token GPT-2 picked, in order, with the chance it gave that token",
+    });
+    await expect(reply.getByRole("listitem")).toHaveCount(12);
+    await expect(page.getByRole("cell", { name: "60.2%" })).toBeVisible();
+    await expect(page.locator("#quiz").getByText("Question 1 of 8")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Previous · Lesson 15/ })).toHaveAttribute(
+      "href",
+      LESSON_15,
+    );
+  });
+
   for (const theme of ["dark", "light"] as const) {
     test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("tpb-theme", value), theme);
@@ -369,6 +395,7 @@ test.describe("learning section", () => {
         LESSON_13,
         LESSON_14,
         LESSON_15,
+        LESSON_16,
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

@@ -12,6 +12,12 @@ import { ragPipelineMarkdown } from "./rag-pipeline";
 import { agentRunMarkdown, patchesMarkdown, voiceMarkdown } from "./multimodal-agents";
 import { aimeMarkdown, thinkingMarkdown } from "./reasoning";
 import { analogyBiasMarkdown, biasMarkdown, pasteMarkdown } from "./responsible-ai";
+import {
+  journeyMarkdown,
+  nextChancesMarkdown,
+  promptTokensMarkdown,
+  replyMarkdown,
+} from "./capstone";
 import { searchVsLlmMarkdown } from "./search-vs-llm";
 import { hindiTokensMarkdown, tokenIdsMarkdown } from "./tokens";
 import { blockMarkdown } from "./transformer-block";
@@ -49,4 +55,8 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   BiasDiagram: biasMarkdown,
   AnalogyBiasDiagram: analogyBiasMarkdown,
   PasteDiagram: pasteMarkdown,
+  JourneyDiagram: journeyMarkdown,
+  PromptTokensDiagram: promptTokensMarkdown,
+  NextChancesDiagram: nextChancesMarkdown,
+  ReplyDiagram: replyMarkdown,
 };
