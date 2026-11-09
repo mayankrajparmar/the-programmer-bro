@@ -66,8 +66,8 @@ test.describe("the live site", () => {
     });
   }
 
-  test("answers lessons that aren't written yet with a 404", async ({ request }) => {
-    expect((await request.get("/learn/how-ai-works/capstone")).status()).toBe(404);
+  test("answers lessons that don't exist with a 404", async ({ request }) => {
+    expect((await request.get("/learn/how-ai-works/no-such-lesson")).status()).toBe(404);
   });
 
   test("hides lessons that are still drafts", async ({ request }) => {

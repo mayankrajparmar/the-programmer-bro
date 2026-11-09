@@ -2,6 +2,7 @@ import * as cl100k from "gpt-tokenizer/encoding/cl100k_base";
 import * as o200k from "gpt-tokenizer/encoding/o200k_base";
 import * as r50k from "gpt-tokenizer/encoding/r50k_base";
 import { describe, expect, it } from "vitest";
+import CAPSTONE_QUIZ from "../../../../content/quizzes/capstone.json";
 import CAN_AI_REASON_QUIZ from "../../../../content/quizzes/can-ai-reason.json";
 import HOW_MODELS_LEARN_QUIZ from "../../../../content/quizzes/how-models-learn.json";
 import MULTIMODAL_QUIZ from "../../../../content/quizzes/multimodal-and-agents.json";
@@ -10,6 +11,7 @@ import NEURAL_NETWORKS_QUIZ from "../../../../content/quizzes/neural-networks.js
 import { DIGIT_NETWORK, outputPercent } from "../diagrams/digit-network";
 import { BASE, TRAINING_STAGES } from "../diagrams/base-model";
 import { GPT2, targetShare } from "../diagrams/gpt2-attention";
+import { CAPSTONE, JOURNEY, journeyMarkdown, MODEL, REPLY_TEXT } from "../diagrams/capstone";
 import { LEARN, samosaLoss } from "../diagrams/how-models-learn";
 import {
   AGENT_RUN,
@@ -977,5 +979,119 @@ describe("worked numbers in lesson 15", () => {
     expect(explanations).toContain("₹50,000");
     const answers = RESPONSIBLE_QUIZ.questions.map((q) => q.answer);
     expect(new Set(answers).size).toBe(4);
+  });
+});
+
+describe("worked numbers in lesson 16", () => {
+  const body = getLesson("how-ai-works", "capstone")?.body ?? "";
+  const percent = (value: number) => `${value.toFixed(1)}%`;
+
+  it("splits the prompt with GPT-2's real tokenizer", () => {
+    const ids = r50k.encode(CAPSTONE.prompt);
+    expect(CAPSTONE.tokens.map((token) => token.id)).toEqual(ids);
+    expect(CAPSTONE.tokens.map((token) => token.text)).toEqual(ids.map((id) => r50k.decode([id])));
+    expect(CAPSTONE.tokens.slice(0, 2).map((token) => token.text)).toEqual(["M", "umbai"]);
+    const idsOf = (text: string) =>
+      CAPSTONE.tokens.filter((token) => token.text === text).map((token) => token.id);
+    expect(idsOf(" the")).toEqual([262, 262]);
+    expect(idsOf(" of")).toEqual([286, 286]);
+    expect(body).toContain('like " the" (ID 262) and " of" (ID 286). Each appears twice');
+    expect(body).toContain("our prompt as GPT-2's 9 tokens");
+  });
+
+  it("uses GPT-2's real size", () => {
+    expect(MODEL).toMatchObject({ vocab: 50257, width: 768, layers: 12, heads: 12 });
+    expect(body).toContain("a list of 768 numbers");
+    expect(body).toContain("9 lists of 768 numbers");
+    expect(body).toContain("GPT-2's 12 Transformer blocks");
+    expect(body).toContain("each of the 50,257 tokens GPT-2 knows");
+    expect(body).toContain(`GPT-2's ${Math.round(MODEL.parameters / 1e6)} million parameters`);
+    expect(JOURNEY).toHaveLength(9);
+    expect(journeyMarkdown).toContain("Transformer blocks (lessons 9 and 10)");
+  });
+
+  it("gets the next-token chances right at every temperature", () => {
+    const logits = CAPSTONE.next.map((choice) => choice.logit);
+    expect(logits).toEqual([...logits].sort((a, b) => b - a));
+    for (const t of CAPSTONE.temperatures) {
+      const key = String(t) as "0.5" | "1" | "1.5";
+      const chances = CAPSTONE.next.map((choice) => choice.percent[key]);
+      // Softmax: log(chance) - logit / t is the same for every token (within rounding).
+      const offsets = CAPSTONE.next
+        .filter((choice) => choice.percent[key] >= 1.5)
+        .map((choice) => Math.log(choice.percent[key]) - choice.logit / t);
+      expect(Math.max(...offsets) - Math.min(...offsets), `temperature ${t}`).toBeLessThan(0.05);
+      const total = chances.reduce((sum, c) => sum + c, 0) + CAPSTONE.restPercent[key];
+      expect(total, `temperature ${t}`).toBeCloseTo(100, 0);
+    }
+    // The lesson's table matches the data, row by row.
+    const rows = body
+      .split("\n")
+      .filter((line) => /^\| (Maharashtra|Gujarat|Mad|Karn|Tamil|Everything else) /.test(line))
+      .map((line) =>
+        line
+          .split("|")
+          .slice(1, -1)
+          .map((cell) => cell.trim()),
+      );
+    expect(rows).toEqual([
+      ...CAPSTONE.next.map((choice) => [
+        choice.text.trim(),
+        ...CAPSTONE.temperatures.map((t) => percent(choice.percent[String(t) as "1"])),
+      ]),
+      [
+        "Everything else",
+        ...CAPSTONE.temperatures.map((t) => percent(CAPSTONE.restPercent[String(t) as "1"])),
+      ],
+    ]);
+  });
+
+  it("quotes the chances as the data gives them", () => {
+    const [maharashtra, gujarat, mad] = CAPSTONE.next;
+    expect(maharashtra?.text).toBe(" Maharashtra");
+    expect(body).toContain(
+      `" Maharashtra" is the clear favourite, at ${percent(maharashtra?.percent["1"] ?? 0)}`,
+    );
+    expect(body).toContain(
+      `Gujarat ${percent(gujarat?.percent["1"] ?? 0)} and " Mad" ${percent(mad?.percent["1"] ?? 0)}`,
+    );
+    expect(Math.round(100 - CAPSTONE.restPercent["1"])).toBe(86);
+    expect(body).toContain("The top five get 86% between them");
+    expect(body).toContain(
+      `${percent(CAPSTONE.restPercent["1.5"])} of the chance goes to tokens outside the top five`,
+    );
+    expect(percent(100 - (maharashtra?.percent["1.5"] ?? 0))).toBe("77.2%");
+    expect(body).toContain("something other than Maharashtra 77.2% of the time");
+  });
+
+  it("follows GPT-2's reply, pick by pick", () => {
+    expect(REPLY_TEXT).toBe(" Maharashtra, which is home to the largest number of people of");
+    expect(CAPSTONE.reply.map((token) => token.text)).toEqual(
+      CAPSTONE.reply.map((token) => r50k.decode([token.id])),
+    );
+    // The first pick is the top token from Figure 3.
+    expect(CAPSTONE.reply[0]?.percent).toBe(CAPSTONE.next[0]?.percent["1"]);
+    const after = (text: string) =>
+      CAPSTONE.reply[CAPSTONE.reply.findIndex((token) => token.text === text) + 1];
+    expect(after(" home")).toMatchObject({ text: " to", percent: 99.6 });
+    expect(CAPSTONE.reply.find((token) => token.text === " people")?.percent).toBe(3.7);
+    expect(body).toContain('after " home", the token " to" had 99.6%');
+    expect(body).toContain('" people" was the top choice with just 3.7%');
+    const chance = CAPSTONE.reply.reduce((product, token) => product * (token.percent / 100), 1);
+    expect(Math.round(1 / chance / 1e6)).toBe(2);
+    expect(body).toContain("about 1 in 2 million");
+    // GPT-2 never wanted to stop.
+    expect(Math.max(...CAPSTONE.reply.map((token) => token.endOfText))).toBeLessThan(0.01);
+    expect(body).toContain("less than a hundredth of a percent");
+  });
+
+  it("uses the lesson's numbers in the quiz", () => {
+    const question = CAPSTONE_QUIZ.questions.find((q) => q.id === "low-temperature");
+    expect(question?.options[question.answer]).toBe(
+      `It rises, to ${percent(CAPSTONE.next[0]?.percent["0.5"] ?? 0)}`,
+    );
+    expect(question?.prompt).toContain(percent(CAPSTONE.next[0]?.percent["1"] ?? 0));
+    expect(question?.explanation).toContain(percent(CAPSTONE.restPercent["1.5"]));
+    expect(new Set(CAPSTONE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });

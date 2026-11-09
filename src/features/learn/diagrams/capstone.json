@@ -1,0 +1,173 @@
+{
+  "prompt": "Mumbai is the capital of the state of",
+  "tokens": [
+    {
+      "id": 44,
+      "text": "M"
+    },
+    {
+      "id": 21645,
+      "text": "umbai"
+    },
+    {
+      "id": 318,
+      "text": " is"
+    },
+    {
+      "id": 262,
+      "text": " the"
+    },
+    {
+      "id": 3139,
+      "text": " capital"
+    },
+    {
+      "id": 286,
+      "text": " of"
+    },
+    {
+      "id": 262,
+      "text": " the"
+    },
+    {
+      "id": 1181,
+      "text": " state"
+    },
+    {
+      "id": 286,
+      "text": " of"
+    }
+  ],
+  "temperatures": [0.5, 1, 1.5],
+  "next": [
+    {
+      "id": 41624,
+      "text": " Maharashtra",
+      "logit": -91.9503,
+      "percent": {
+        "0.5": 96.3,
+        "1": 64.4,
+        "1.5": 22.8
+      }
+    },
+    {
+      "id": 30311,
+      "text": " Gujarat",
+      "logit": -93.9569,
+      "percent": {
+        "0.5": 1.7,
+        "1": 8.7,
+        "1.5": 6.0
+      }
+    },
+    {
+      "id": 4627,
+      "text": " Mad",
+      "logit": -94.0337,
+      "percent": {
+        "0.5": 1.5,
+        "1": 8.0,
+        "1.5": 5.7
+      }
+    },
+    {
+      "id": 31625,
+      "text": " Karn",
+      "logit": -95.1379,
+      "percent": {
+        "0.5": 0.2,
+        "1": 2.7,
+        "1.5": 2.7
+      }
+    },
+    {
+      "id": 32519,
+      "text": " Tamil",
+      "logit": -95.2631,
+      "percent": {
+        "0.5": 0.1,
+        "1": 2.3,
+        "1.5": 2.5
+      }
+    }
+  ],
+  "restPercent": {
+    "0.5": 0.2,
+    "1": 14.0,
+    "1.5": 60.2
+  },
+  "reply": [
+    {
+      "id": 41624,
+      "percent": 64.4,
+      "endOfText": 6.5e-5,
+      "text": " Maharashtra"
+    },
+    {
+      "id": 11,
+      "percent": 36.1,
+      "endOfText": 0.0084,
+      "text": ","
+    },
+    {
+      "id": 543,
+      "percent": 18.7,
+      "endOfText": 0.00053,
+      "text": " which"
+    },
+    {
+      "id": 318,
+      "percent": 37.9,
+      "endOfText": 0.00039,
+      "text": " is"
+    },
+    {
+      "id": 1363,
+      "percent": 26.1,
+      "endOfText": 6.4e-5,
+      "text": " home"
+    },
+    {
+      "id": 284,
+      "percent": 99.6,
+      "endOfText": 3.7e-5,
+      "text": " to"
+    },
+    {
+      "id": 262,
+      "percent": 13.8,
+      "endOfText": 0.00011,
+      "text": " the"
+    },
+    {
+      "id": 4387,
+      "percent": 23.1,
+      "endOfText": 3.4e-5,
+      "text": " largest"
+    },
+    {
+      "id": 1271,
+      "percent": 37.3,
+      "endOfText": 7.1e-5,
+      "text": " number"
+    },
+    {
+      "id": 286,
+      "percent": 99.6,
+      "endOfText": 8.4e-5,
+      "text": " of"
+    },
+    {
+      "id": 661,
+      "percent": 3.7,
+      "endOfText": 6.2e-5,
+      "text": " people"
+    },
+    {
+      "id": 286,
+      "percent": 25.3,
+      "endOfText": 0.0032,
+      "text": " of"
+    }
+  ]
+}

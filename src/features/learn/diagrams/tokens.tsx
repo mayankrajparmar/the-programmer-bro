@@ -39,18 +39,35 @@ function Chip({ text, index, id }: { text: string; index: number; id?: number })
   );
 }
 
+/** A text as a row of token chips, with each token's ID underneath when given. */
+export function TokenChips({
+  label,
+  tokens,
+}: {
+  label: string;
+  tokens: readonly { text: string; id?: number }[];
+}) {
+  const withIds = tokens.some((token) => token.id !== undefined);
+  return (
+    <ol
+      aria-label={label}
+      className={cn("m-0 flex list-none flex-wrap p-0", withIds ? "gap-x-2 gap-y-3" : "gap-2")}
+    >
+      {tokens.map((token, index) => (
+        <Chip key={index} text={token.text} id={token.id} index={index} />
+      ))}
+    </ol>
+  );
+}
+
 export function TokenIdsDiagram() {
   return (
     <div className="grid gap-4">
       <p className="m-0 font-mono text-code">{ENGLISH_SENTENCE}</p>
-      <ol
-        aria-label={`“${ENGLISH_SENTENCE}” as ${ENGLISH_TOKENS.length} tokens, each with its ID`}
-        className="m-0 flex list-none flex-wrap gap-x-2 gap-y-3 p-0"
-      >
-        {ENGLISH_TOKENS.map((token, index) => (
-          <Chip key={index} text={token.text} id={token.id} index={index} />
-        ))}
-      </ol>
+      <TokenChips
+        label={`“${ENGLISH_SENTENCE}” as ${ENGLISH_TOKENS.length} tokens, each with its ID`}
+        tokens={ENGLISH_TOKENS}
+      />
     </div>
   );
 }

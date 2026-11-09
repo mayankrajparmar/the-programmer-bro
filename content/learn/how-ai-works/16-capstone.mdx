@@ -1,0 +1,139 @@
+---
+description: Follow one prompt from your keyboard to the reply, step by step, with real numbers from GPT-2 and a link back to every lesson.
+inShort: When you send a prompt, the app wraps it in instructions, and the model splits it into tokens, turns them into numbers, runs them through its layers and picks the next token, again and again until it stops. Every step is something you've already learned in this track.
+lastReviewed: 2026-11-09
+draft: true
+sources:
+  - title: Language Models are Unsupervised Multitask Learners
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+    type: Paper
+    note: The 2019 GPT-2 paper. GPT-2 is the model this lesson follows, trained on about 8 million web pages.
+  - title: Transformer Explainer
+    url: https://poloclub.github.io/transformer-explainer/
+    type: Tool
+    note: Runs the same GPT-2 in your browser, so you can follow this lesson's prompt yourself.
+  - title: LLM Visualization
+    url: https://bbycroft.net/llm
+    type: Tool
+    note: A 3D walk through every step inside a small GPT-style model, then GPT-2 and GPT-3.
+  - title: Large Language Models explained briefly
+    url: https://3blue1brown.com/lessons/mini-llm
+    type: Video
+    note: Grant Sanderson's short video on how LLMs predict the next word, how they're trained and how chatbots are fine-tuned.
+  - title: "[1hr Talk] Intro to Large Language Models"
+    url: https://www.youtube.com/watch?v=zjkBMFhNj_g
+    type: Video
+    note: Andrej Karpathy's one-hour talk on how LLMs are built and used, a good way to review the whole track.
+  - title: Hugging Face LLM Course
+    url: https://huggingface.co/learn/llm-course/en/chapter1/1
+    type: Course
+    note: A free course on using and building with LLMs in code, for when you're ready. It expects good Python.
+---
+
+Over 15 lessons, you've taken an LLM apart: tokens, embeddings, attention, training, fine-tuning, reasoning and tools. Now let's put it back together and follow one prompt all the way, from the moment you press Enter to the last word of the reply.
+
+For the inside of the model, we'll use GPT-2 again (lessons 10 and 12), because it's small enough to run and every number is visible; the big chatbots don't show theirs. Where today's chatbots add extra steps, we'll say so. Our prompt is **"Mumbai is the capital of the state of"**.
+
+## The whole journey at a glance
+
+<Figure caption="Figure 1: the journey of a prompt, with the lessons that explain each step. Steps 3 to 7 happen inside the model.">
+  <JourneyDiagram />
+</Figure>
+
+## Before the model sees anything
+
+When you press Enter, your message leaves your device for the company's computers, which is why lesson 15 said to think before you paste.
+
+Then the app builds the text the model will actually read. A model only ever reads one long run of tokens, so the app writes everything into one text, marked with special tokens (lesson 12): a system message with the app's rules, the conversation so far, and your new message. It may add search results (RAG, lesson 8) or descriptions of tools the model can ask for (lesson 14). All of it has to fit in the context window (lesson 5).
+
+GPT-2 is a base model, so it can't chat (lesson 12). We'll give it a plain sentence to continue, which is all it was trained to do.
+
+## Tokens
+
+<Figure caption="Figure 2: our prompt as GPT-2's 9 tokens, each with its ID. A dot marks a space at the start of a token.">
+  <PromptTokensDiagram />
+</Figure>
+
+Common words get a token of their own, like " the" (ID 262) and " of" (ID 286). Each appears twice, with the same ID both times. "Mumbai" is rarer in the text GPT-2's tokenizer learned from, so it's built from two pieces, "M" and "umbai" (lesson 5).
+
+## From IDs to numbers
+
+Each ID picks out one row from a big table of embeddings: a list of 768 numbers that GPT-2 learned during training (lesson 7). The token's position is added in (lesson 10), so the two " the" tokens start out almost the same, but not quite. Our 9 tokens are now 9 lists of 768 numbers.
+
+## Through the Transformer blocks
+
+The 9 lists now pass through GPT-2's 12 Transformer blocks, one after another (lesson 10). In each block, attention lets every token gather information from the tokens before it, so " state" can take in that this sentence is about "capital" and "Mumbai". Then a small neural network (lesson 9) works on each token's numbers on its own.
+
+By the last block, the numbers for the final token, " of", hold what the model needs to guess what comes next. All this work is done by GPT-2's 124 million parameters, which were set during training (lesson 11).
+
+## A chance for every token
+
+The final numbers are turned into a score for each of the 50,257 tokens GPT-2 knows, and then into chances that add up to 100% (lesson 4). Here are GPT-2's real chances:
+
+<Figure caption="Figure 3: GPT-2's real chances for the token after our prompt. The top five get 86% between them, and the other 50,252 tokens share the remaining 14%.">
+  <NextChancesDiagram />
+</Figure>
+
+" Maharashtra" is the clear favourite, at 64.4%. " Mad" and " Karn" are the first pieces of longer names, Madhya Pradesh and Karnataka. The model never sees whole words, only tokens.
+
+## Pick one, and go round again
+
+Next, one token is picked, and the temperature decides how adventurous the pick is (lesson 4). Here's what GPT-2's real chances become at the three temperatures from lesson 4:
+
+| Next token      | Low (0.5) | Normal (1) | High (1.5) |
+| --------------- | --------- | ---------- | ---------- |
+| Maharashtra     | 96.3%     | 64.4%      | 22.8%      |
+| Gujarat         | 1.7%      | 8.7%       | 6.0%       |
+| Mad             | 1.5%      | 8.0%       | 5.7%       |
+| Karn            | 0.2%      | 2.7%       | 2.7%       |
+| Tamil           | 0.1%      | 2.3%       | 2.5%       |
+| Everything else | 0.2%      | 14.0%      | 60.2%      |
+
+At a high temperature, 60.2% of the chance goes to tokens outside the top five, spread across more than 50,000 of them.
+
+Let's take the top token every time, like a temperature of 0. GPT-2 adds " Maharashtra" to the text, and the whole thing runs again, through all 12 blocks, now with 10 tokens. Then again, and again:
+
+<Figure caption="Figure 4: the reply GPT-2 wrote, one token at a time, always taking its top choice. Each bar is the chance it gave the token it picked.">
+  <ReplyDiagram />
+</Figure>
+
+Some picks were nearly certain: after " home", the token " to" had 99.6%. Others were close calls: " people" was the top choice with just 3.7%. That's why the same prompt can get different replies (lesson 4). At a temperature of 1, the chance of getting exactly this reply again is about 1 in 2 million.
+
+A reasoning model runs this same loop to write its thinking first, often hidden, before it writes the answer (lesson 13).
+
+## Knowing when to stop
+
+GPT-2 would have carried on writing. At every step, it gave its end-of-text token less than a hundredth of a percent. It's a base model, trained only to continue text. A chatbot is fine-tuned on conversations that end with an end-of-turn token (lesson 12), so once its answer is complete, that token becomes its likely next pick, and the app stops there. Meanwhile, the app shows you each piece as it's picked, which is why replies appear a few words at a time.
+
+## The last step is you
+
+The reply starts with "Maharashtra", which is right. But GPT-2 gave Gujarat 8.7% and " Mad" 8.0%, and at a high temperature it would pick something other than Maharashtra 77.2% of the time, writing it just as smoothly. The rest of its reply, about Maharashtra being "home to the largest number of people of", is the model continuing a pattern, not checking a fact. That's lesson 6 in one example: it sounds just as sure either way, so check what matters (lesson 15).
+
+## Where the knowledge came from
+
+Every number above came from GPT-2's parameters, and those came from training (lesson 11). GPT-2 learned from about 8 million web pages, roughly 40 GB of text, by predicting the next token over and over. That's how it learned that "Mumbai is the capital of the state of" is usually followed by "Maharashtra". Today's chatbots go through the same kind of pre-training at a vastly larger scale, then fine-tuning and feedback from people (lesson 12) to become assistants.
+
+## Where to go from here
+
+You now know how the whole thing works, from your keyboard to the reply. Some ways to keep going:
+
+- **Watch it happen.** [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) runs the same GPT-2 in your browser, and [LLM Visualization](https://bbycroft.net/llm) walks you through a small model in 3D.
+- **Review the big picture.** 3Blue1Brown's [short video](https://3blue1brown.com/lessons/mini-llm) and Andrej Karpathy's [one-hour talk](https://www.youtube.com/watch?v=zjkBMFhNj_g) cover the same ground from different angles.
+- **Start building.** Hugging Face's free [LLM Course](https://huggingface.co/learn/llm-course/en/chapter1/1) teaches you to use and build with models in Python.
+- **Keep learning.** Our [Resources](/resources) page has courses, books and tools for every level.
+
+<TryIt>
+
+Open [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) and type our prompt, "Mumbai is the capital of the state of". It runs the same GPT-2, so compare its chances with Figure 3. Drag the temperature slider and watch " Maharashtra" grow and shrink, as in the table above. Then try a prompt of your own, and before you look, guess the top token.
+
+</TryIt>
+
+<KeyTakeaways>
+
+- Before the model sees your prompt, the app wraps it with its rules, the chat so far and sometimes search results or tools, all in one long text.
+- Inside the model, the text becomes tokens, then embeddings, then passes through stacked Transformer blocks of attention and small neural networks.
+- At the end of each pass, the model gives a chance to every token it knows, picks one and goes round again. A chatbot stops at its end-of-turn token.
+- Temperature and close calls are why the same prompt can give different replies.
+- The model writes what's likely, not what it has checked. You're the last step: check what matters.
+
+</KeyTakeaways>

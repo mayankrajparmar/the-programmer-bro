@@ -11,6 +11,12 @@ import {
   BasePatternDiagram,
   TrainingStagesDiagram,
 } from "../diagrams/base-model";
+import {
+  JourneyDiagram,
+  NextChancesDiagram,
+  PromptTokensDiagram,
+  ReplyDiagram,
+} from "../diagrams/capstone";
 import { LlmSizesDiagram } from "../diagrams/llm-sizes";
 import { DigitGuessesDiagram, DigitNetworkDiagram } from "../diagrams/digit-network";
 import { AttentionDiagram, TransformerPipelineDiagram } from "../diagrams/gpt2-attention";
@@ -170,4 +176,8 @@ export const lessonComponents: MDXComponents = {
   BiasDiagram,
   AnalogyBiasDiagram,
   PasteDiagram,
+  JourneyDiagram,
+  PromptTokensDiagram,
+  NextChancesDiagram,
+  ReplyDiagram,
 };
