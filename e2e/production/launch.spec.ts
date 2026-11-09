@@ -57,6 +57,7 @@ test.describe("the live site", () => {
     ["can-ai-reason", "Can AI reason?"],
     ["multimodal-and-agents", "Beyond text: multimodal AI and agents"],
     ["responsible-ai", "Using AI responsibly"],
+    ["capstone", "Capstone: the journey of one prompt"],
   ] as const) {
     test(`publishes ${slug}, without a draft notice`, async ({ page }) => {
       const response = await page.goto(`/learn/how-ai-works/${slug}`);
@@ -129,6 +130,7 @@ test.describe("the live site", () => {
       "/learn/how-ai-works/can-ai-reason",
       "/learn/how-ai-works/multimodal-and-agents",
       "/learn/how-ai-works/responsible-ai",
+      "/learn/how-ai-works/capstone",
       "/news",
       "/privacy",
       "/contact",
