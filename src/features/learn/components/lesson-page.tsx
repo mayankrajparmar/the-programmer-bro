@@ -216,7 +216,7 @@ function PagerCard({
       href={lesson.href}
       className={cn(
         box,
-        "text-text no-underline transition-[border-color,transform] duration-200 ease-tpb hover:-translate-y-[3px] hover:border-border-strong hover:text-text",
+        "tpb-lift text-text no-underline transition-[border-color,translate] duration-200 ease-tpb hover:border-border-strong hover:text-text",
       )}
     >
       {label}

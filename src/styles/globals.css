@@ -208,6 +208,35 @@
   }
 
   /*
+   * Lifts by --lift on hover (cards, the lesson pager, the primary button). Moving an
+   * element moves its hover area too, so a pointer resting near the bottom edge would
+   * fall out, the element would drop back under it, and hover would flicker on and off
+   * every frame. While hovered, an invisible strip below the element fills the gap the
+   * lift leaves. Animate the lift with a transition that includes `translate`.
+   */
+  .tpb-lift {
+    --lift: 3px;
+    position: relative;
+  }
+
+  .tpb-lift:not(:disabled):hover {
+    translate: 0 calc(-1 * var(--lift));
+  }
+
+  /*
+   * Only while hovered: a strip there at rest would start hover below the element and
+   * flicker the same way. Offsets are measured inside the border, so it starts a little
+   * inside the edges and reaches a little past the lift, leaving no 1px gaps.
+   */
+  .tpb-lift:not(:disabled):hover::before {
+    content: "";
+    position: absolute;
+    inset-inline: -2px;
+    top: calc(100% - 2px);
+    height: calc(var(--lift) + 4px);
+  }
+
+  /*
    * Rises in as it scrolls into view; set --i on siblings to stagger them. Driven by
    * the scroll position, so browsers without scroll timelines simply show it.
    */
