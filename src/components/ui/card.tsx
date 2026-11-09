@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 /*
  * The design system's card, shared by news and resource cards: meta line,
  * title, body, and a footer with one link. With `interactive`, the whole card
- * lifts on hover and the CardLink marked `stretch` makes the whole card clickable.
+ * lifts on hover (tpb-lift, so it doesn't flicker) and the CardLink marked `stretch`
+ * makes the whole card clickable.
  */
 
 export function Card({
@@ -23,7 +24,7 @@ export function Card({
       className={cn(
         "grid gap-2 rounded-lg border border-border bg-surface p-4 sm:p-6",
         interactive &&
-          "relative transition-[border-color,transform] duration-200 ease-tpb hover:-translate-y-[3px] hover:border-border-strong",
+          "tpb-lift transition-[border-color,translate] duration-200 ease-tpb hover:border-border-strong",
         className,
       )}
     >

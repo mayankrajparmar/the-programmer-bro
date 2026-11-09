@@ -11,7 +11,7 @@ const buttonStyles = cva(
   [
     "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border",
     "font-display text-label no-underline",
-    "transition-[background-color,border-color,color,transform] duration-[180ms] ease-tpb",
+    "transition-[background-color,border-color,color,translate,scale] duration-[180ms] ease-tpb",
     "active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50",
     "[&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-tpb",
   ],
@@ -19,7 +19,7 @@ const buttonStyles = cva(
     variants: {
       variant: {
         primary:
-          "border-amber bg-amber text-on-amber hover:-translate-y-px hover:border-amber-hover hover:bg-amber-hover hover:text-on-amber",
+          "tpb-lift border-amber bg-amber text-on-amber [--lift:1px] hover:border-amber-hover hover:bg-amber-hover hover:text-on-amber",
         secondary:
           "border-border-strong bg-transparent text-text hover:border-text-muted hover:bg-surface-raised hover:text-text",
         ghost:
