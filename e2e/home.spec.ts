@@ -142,7 +142,10 @@ test.describe("home page", () => {
     await expect(next.getByText("Up next")).toHaveCount(1);
   });
 
-  test("shows labelled sample testimonials on previews, never as real quotes", async ({ page }) => {
+  test("shows labelled sample testimonials on previews, never as real quotes", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/");
     const voices = page.getByRole("region", { name: "What learners say" });
     await expect(voices.getByText("Sample cards, shown on previews only.")).toBeVisible();
@@ -163,14 +166,14 @@ test.describe("home page", () => {
     await expect(voices.getByText("Quote 2 of 3")).toBeAttached();
 
     // Whichever quote is in focus, the copy that screen readers can reach is the one on
-    // screen, with a neighbour on both sides of it.
+    // screen, with a neighbour on both sides of it (phones are too narrow to show them).
     await next.click();
     await next.click();
     await expect(voices.getByText("Quote 1 of 3")).toBeAttached();
     await expect(first).toBeInViewport({ ratio: 0.9 });
     await expect
       .poll(() =>
-        first.evaluate((slide) => {
+        first.evaluate((slide, narrow) => {
           const row = slide.parentElement;
           if (!row) return false;
           const box = slide.getBoundingClientRect();
@@ -178,10 +181,10 @@ test.describe("home page", () => {
           const before = slide.previousElementSibling?.getBoundingClientRect();
           const after = slide.nextElementSibling?.getBoundingClientRect();
           const centred = Math.abs(box.left + box.width / 2 - (frame.left + frame.width / 2)) < 2;
-          return (
-            centred && !!before && before.right > frame.left && !!after && after.left < frame.right
-          );
-        }),
+          const flanked =
+            !!before && before.right > frame.left && !!after && after.left < frame.right;
+          return centred && (narrow || flanked);
+        }, isMobile),
       )
       .toBe(true);
   });
