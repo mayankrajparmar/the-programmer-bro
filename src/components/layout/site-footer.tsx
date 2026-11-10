@@ -17,8 +17,7 @@ export function SiteFooter() {
         <div className="flex max-w-[400px] flex-col items-start gap-4 sm:flex-[1_1_320px]">
           <BrandLockup href="/" />
           <p className="m-0 text-small text-text-muted">
-            Free lessons that teach AI from the basics to expert level, written for developers and
-            students in India.
+            Free lessons that teach AI from the basics to expert level, in plain English.
           </p>
         </div>
 
