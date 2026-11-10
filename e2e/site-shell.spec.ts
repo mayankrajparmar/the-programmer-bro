@@ -22,7 +22,8 @@ test.describe("site layout", () => {
       "Legal",
     ]);
     await expect(nav.getByRole("link", { name: "AI News" })).toHaveAttribute("href", "/news");
-    await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
+    await expect(footer).toContainText("Built token by token by Mayank Raj Parmar");
+    await expect(footer.getByRole("link", { name: "Back to top" })).toHaveCount(0);
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Mayank Raj Parmar" }),
     ).toHaveAttribute("href", "https://me.theprogrammerbro.in");

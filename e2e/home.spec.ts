@@ -148,6 +148,19 @@ test.describe("home page", () => {
     await expect(voices.getByText("Sample cards, shown on previews only.")).toBeVisible();
     await expect(voices.getByRole("listitem")).toHaveCount(3);
     await expect(voices.getByText("Sample", { exact: true })).toHaveCount(3);
+
+    // It's a carousel that moves only when asked: the arrows step through the quotes.
+    const previous = voices.getByRole("button", { name: "Previous quote" });
+    const next = voices.getByRole("button", { name: "Next quote" });
+    await expect(previous).toBeDisabled();
+    await expect(voices.getByText("Quote 1 of 3")).toBeAttached();
+    await next.click();
+    await expect(voices.getByText("Quote 2 of 3")).toBeAttached();
+    await next.click();
+    await expect(voices.getByText("Quote 3 of 3")).toBeAttached();
+    await expect(next).toBeDisabled();
+    await previous.click();
+    await expect(voices.getByText("Quote 2 of 3")).toBeAttached();
   });
 
   test("fits the screen without sideways scrolling", async ({ page }) => {

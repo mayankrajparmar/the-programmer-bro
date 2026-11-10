@@ -547,6 +547,43 @@
   }
 
   /*
+   * The Carousel's row (components/ui/carousel): slides --slide wide that snap to the middle,
+   * with a spacer at each end so the first and last can reach it, and the row's edges faded
+   * so the neighbours seem to slide out of view. The slide in focus sits at full size.
+   */
+  .tpb-carousel {
+    display: flex;
+    gap: var(--space-6);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+  }
+
+  .tpb-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tpb-carousel::before,
+  .tpb-carousel::after {
+    content: "";
+    flex: none;
+    width: calc((100% - var(--slide)) / 2 - var(--space-6));
+  }
+
+  .tpb-slide {
+    flex: none;
+    width: var(--slide);
+    scroll-snap-align: center;
+    transition: scale 0.4s var(--ease-tpb);
+  }
+
+  .tpb-slide[data-active="false"] {
+    scale: 0.94;
+  }
+
+  /*
    * Rises in as it scrolls into view; set --i on siblings to stagger them. Driven by
    * the scroll position, so browsers without scroll timelines simply show it.
    */
