@@ -10,12 +10,13 @@ import type { ComponentProps, PointerEvent } from "react";
  */
 export function Spotlight({ children, ...props }: ComponentProps<"div">) {
   const follow = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "touch") return;
-    for (const card of event.currentTarget.querySelectorAll<HTMLElement>("[data-spot]")) {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty("--spot-x", `${event.clientX - box.left}px`);
-      card.style.setProperty("--spot-y", `${event.clientY - box.top}px`);
-    }
+    if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+    // Only the card under the pointer shows its light, so only that one needs to know where.
+    const card = event.target.closest<HTMLElement>("[data-spot]");
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--spot-x", `${event.clientX - box.left}px`);
+    card.style.setProperty("--spot-y", `${event.clientY - box.top}px`);
   };
 
   return (

@@ -72,7 +72,7 @@ export function PromptMachine({
 
   useEffect(() => {
     const figure = figureRef.current;
-    if (!figure) return;
+    if (!figure || typeof IntersectionObserver === "undefined") return;
     const views = new IntersectionObserver(([entry]) =>
       setOnScreen(Boolean(entry?.isIntersecting)),
     );

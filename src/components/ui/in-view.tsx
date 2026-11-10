@@ -13,7 +13,7 @@ export function InView({ children, ...props }: ComponentProps<"div">) {
 
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || typeof IntersectionObserver === "undefined") return;
     const views = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;

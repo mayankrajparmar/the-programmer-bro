@@ -30,18 +30,21 @@ interface Spark {
 
 export function DotField({
   paused = false,
+  signals = true,
 }: {
   /** Stops the signals; the pointer's light stays, since the visitor causes it. */
   paused?: boolean;
+  /** Set false for a field that only answers the pointer, where there is no Pause button. */
+  signals?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pausedRef = useRef(paused);
+  const pausedRef = useRef(paused || !signals);
   const wakeRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    pausedRef.current = paused;
+    pausedRef.current = paused || !signals;
     wakeRef.current(); // a resting field starts drawing again when play is pressed
-  }, [paused]);
+  }, [paused, signals]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

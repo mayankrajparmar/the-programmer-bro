@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { seoMetadata } from "@/features/seo";
-import { getTracks, LearnPage } from "@/features/learn";
+import { getTracks, getUpcomingTracks, LearnPage } from "@/features/learn";
 
 export const metadata: Metadata = seoMetadata({
   title: "Learn AI for free",
@@ -10,5 +10,5 @@ export const metadata: Metadata = seoMetadata({
 });
 
 export default function Page() {
-  return <LearnPage tracks={getTracks()} />;
+  return <LearnPage tracks={getTracks()} upcoming={getUpcomingTracks()} />;
 }

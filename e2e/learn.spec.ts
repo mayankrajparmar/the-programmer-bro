@@ -32,6 +32,14 @@ test.describe("learning section", () => {
   test("lists the track on /learn", async ({ page }) => {
     await page.goto("/learn");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn");
+    // The track's modules link straight to their lessons, and the next tracks are listed.
+    await expect(page.getByRole("link", { name: /^Inside the model/ })).toHaveAttribute(
+      "href",
+      `${TRACK}#module-c`,
+    );
+    await expect(
+      page.getByRole("region", { name: "Coming next" }).getByRole("listitem"),
+    ).toHaveCount(6);
     await page.getByRole("link", { name: "Open the track" }).click();
     await expect(page).toHaveURL(TRACK);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("How AI Works");
@@ -40,6 +48,9 @@ test.describe("learning section", () => {
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {
     await page.goto(TRACK);
     await expect(page.getByText("0 of 16 lessons done")).toBeVisible();
+    // The track is complete, so it no longer promises new lessons every week.
+    await expect(page.getByText("16 lessons in 4 modules", { exact: true })).toBeVisible();
+    await expect(page.getByText(/every week/)).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 2, name: /^Module [A-D]/ })).toHaveCount(4);
     await expect(page.getByRole("link", { name: /What is AI, really\?/ })).toBeVisible();
     // Every lesson in the track is written, so the last one is a link too.

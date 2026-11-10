@@ -4,8 +4,7 @@ import type { CSSProperties } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InView } from "@/components/ui/in-view";
-import type { Track } from "@/features/learn";
-import { ModuleGlyph } from "./module-glyph";
+import { ModuleGlyph, type Track } from "@/features/learn";
 
 /**
  * What the track teaches, as a path through its modules: a rail that draws itself as the

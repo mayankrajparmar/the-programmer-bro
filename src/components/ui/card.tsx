@@ -33,8 +33,8 @@ export function Card({
         className,
       )}
     >
-      {spot && <span aria-hidden="true" className="tpb-spot-light" />}
       {children}
+      {spot && <span aria-hidden="true" className="tpb-spot-light" />}
     </Element>
   );
 }

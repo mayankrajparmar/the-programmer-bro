@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { PageHero } from "@/components/layout/page-hero";
 import { Callout } from "@/components/ui/callout";
 import { InlineCode } from "@/components/ui/code-block";
 import { Tag } from "@/components/ui/tag";
@@ -24,17 +24,19 @@ const reviewedFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
 });
 
-/** A lesson: header, "In short", the MDX body, the quiz, sources and links to the neighbours. */
+/** A lesson: the page hero, "In short", the MDX body, the quiz, sources and links to the neighbours. */
 export function LessonPage({ lesson }: { lesson: Lesson }) {
   const { Content, headings } = compileMdx(lesson.body);
   const { frontmatter } = lesson;
 
   return (
-    <div className="mx-auto max-w-page px-4 pt-6 sm:px-6">
+    <>
       <JsonLd data={lessonJsonLd(lesson)} />
-      <Breadcrumbs
-        className="tpb-in"
-        items={[
+      <div aria-hidden="true" className="tpb-read-progress" />
+      <PageHero
+        title={lesson.title}
+        titleId="lesson-title"
+        breadcrumbs={[
           { label: "Learn", href: "/learn" },
           { label: lesson.track.title, href: lesson.track.href },
           {
@@ -42,39 +44,26 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
             href: `${lesson.track.href}#module-${lesson.module.id.toLowerCase()}`,
           },
         ]}
-      />
+      >
+        <Tag tone="level">{lesson.track.level}</Tag>
+        <span>
+          Lesson {lesson.number} of {lesson.total}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{lesson.readingMinutes} min read</span>
+        <span aria-hidden="true" className="max-sm:hidden">
+          ·
+        </span>
+        <span>
+          {frontmatter.draft ? "Draft, last reviewed" : `Reviewed by ${site.author.name} on`}{" "}
+          <time dateTime={frontmatter.lastReviewed}>
+            {reviewedFormat.format(new Date(`${frontmatter.lastReviewed}T00:00:00Z`))}
+          </time>
+        </span>
+      </PageHero>
 
-      <div className="flex flex-wrap items-start gap-x-20 gap-y-12">
-        <article className="max-w-lesson min-w-0 flex-[1_1_560px]">
-          <header className="flex flex-col gap-4 pt-4 pb-8">
-            <h1
-              className="tpb-in m-0 font-display text-h1 max-sm:text-[30px]/[38px]"
-              style={delay(0.08)}
-            >
-              {lesson.title}
-            </h1>
-            <div
-              className="tpb-in flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-text-muted"
-              style={delay(0.16)}
-            >
-              <Tag tone="level">{lesson.track.level}</Tag>
-              <span>
-                Lesson {lesson.number} of {lesson.total}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{lesson.readingMinutes} min read</span>
-              <span aria-hidden="true" className="max-sm:hidden">
-                ·
-              </span>
-              <span>
-                {frontmatter.draft ? "Draft, last reviewed" : `Reviewed by ${site.author.name} on`}{" "}
-                <time dateTime={frontmatter.lastReviewed}>
-                  {reviewedFormat.format(new Date(`${frontmatter.lastReviewed}T00:00:00Z`))}
-                </time>
-              </span>
-            </div>
-          </header>
-
+      <div className="mx-auto flex max-w-page flex-wrap items-start gap-x-20 gap-y-12 px-4 pt-8 sm:px-6">
+        <article aria-labelledby="lesson-title" className="max-w-lesson min-w-0 flex-[1_1_560px]">
           {frontmatter.draft && (
             <Callout kind="warn" title="Draft: waiting for review" className="mb-6">
               <p>
@@ -132,14 +121,14 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
 
         {headings.length > 2 && (
           <aside
-            className="tpb-in sticky top-6 ml-auto hidden w-60 flex-none self-start pt-6 lg:block"
+            className="tpb-in sticky top-6 ml-auto hidden w-60 flex-none self-start lg:block"
             style={delay(0.4)}
           >
             <TableOfContents headings={headings} />
           </aside>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
