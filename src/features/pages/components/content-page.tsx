@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { seoMetadata } from "@/features/seo";
 import { compileMdx } from "@/lib/mdx";
+import { PageHero } from "@/components/layout/page-hero";
 import { delay } from "@/lib/motion";
 import type { PageSlug } from "../schema";
 import { getPage } from "../server/pages";
@@ -28,26 +29,24 @@ export function ContentPage({ slug }: { slug: PageSlug }) {
   const { frontmatter, body } = getPage(slug);
   const { Content } = compileMdx(body);
   return (
-    <div className="mx-auto max-w-page px-4 pt-10 sm:px-6 sm:pt-12">
-      <article className="max-w-lesson">
-        <header className="flex flex-col gap-4 pb-8">
-          <h1 className="tpb-in m-0 font-display text-h1 max-sm:text-[30px]/[38px]">
-            {frontmatter.title}
-          </h1>
-          <p className="tpb-in m-0 text-lesson" style={delay(0.08)}>
-            {frontmatter.description}
-          </p>
-          <p className="tpb-in m-0 text-small text-text-muted" style={delay(0.16)}>
-            Last updated{" "}
-            <time dateTime={frontmatter.lastUpdated}>
-              {dateFormat.format(new Date(`${frontmatter.lastUpdated}T00:00:00Z`))}
-            </time>
-          </p>
-        </header>
-        <div className="tpb-prose tpb-in" style={delay(0.24)}>
+    <>
+      <PageHero title={frontmatter.title} titleId="page-title" lead={frontmatter.description}>
+        <span>
+          Last updated{" "}
+          <time dateTime={frontmatter.lastUpdated}>
+            {dateFormat.format(new Date(`${frontmatter.lastUpdated}T00:00:00Z`))}
+          </time>
+        </span>
+      </PageHero>
+      <div className="mx-auto max-w-page px-4 pt-8 sm:px-6 sm:pt-10">
+        <article
+          aria-labelledby="page-title"
+          className="tpb-prose tpb-in max-w-lesson"
+          style={delay(0.3)}
+        >
           <Content components={pageComponents} />
-        </div>
-      </article>
-    </div>
+        </article>
+      </div>
+    </>
   );
 }

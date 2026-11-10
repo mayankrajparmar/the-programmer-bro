@@ -1,14 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
-import { DotGrid } from "@/components/brand/dot-grid";
+import { DotField } from "@/components/brand/dot-field";
 import { buttonVariants } from "@/components/ui/button";
 
 /** The 404 page, in the coming-soon page's style so it works before and after launch. */
 export function NotFoundPage() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-bg text-text">
-      <DotGrid />
+      <DotField signals={false} />
       <main className="relative flex flex-auto flex-col items-center justify-center gap-6 px-4 py-12 text-center sm:px-6 sm:py-16">
         <BrandLockup href="/" />
         <div className="flex flex-col items-center gap-3">

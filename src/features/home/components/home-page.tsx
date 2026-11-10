@@ -1,10 +1,15 @@
-import { ContinueLearning, PROMPT_JOURNEY, type Track, type UpcomingTrack } from "@/features/learn";
+import {
+  ComingNext,
+  ContinueLearning,
+  PROMPT_JOURNEY,
+  type Track,
+  type UpcomingTrack,
+} from "@/features/learn";
 import type { NewsItem } from "@/features/news";
 import { Testimonials, type TestimonialList } from "@/features/testimonials";
 import { founderNode, JsonLd, jsonLdGraph, organizationNode, websiteNode } from "@/features/seo";
 import { STAGES } from "../machine";
 import { ClosingCall } from "./closing-call";
-import { ComingNext } from "./coming-next";
 import { Hero } from "./hero";
 import { LatestNews } from "./latest-news";
 import { LearningPath } from "./learning-path";

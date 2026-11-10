@@ -3,10 +3,12 @@
 import { ArrowRight, CalendarClock, ChevronRight, Circle, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { InView } from "@/components/ui/in-view";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/utils";
 import { summarizeProgress } from "../progress/summary";
 import { useHydrated, useProgress } from "../progress/use-progress";
+import { ModuleGlyph } from "./module-glyph";
 
 /*
  * The interactive half of the track page: the progress panel and the lesson
@@ -44,6 +46,7 @@ export function TrackOverview({
   const total = lessons.length;
   const next = lessons.find((lesson) => lesson.key === upNext);
   const firstVisit = doneCount === 0;
+  const complete = lessons.every((lesson) => lesson.published);
 
   return (
     <>
@@ -81,7 +84,9 @@ export function TrackOverview({
           hydrated &&
           doneCount > 0 && (
             <p className="m-0 font-display text-label">
-              You&apos;re up to date. New lessons arrive every week.
+              {complete
+                ? "You've finished every lesson in this track."
+                : "You're up to date. New lessons arrive every week."}
             </p>
           )
         )}
@@ -93,14 +98,15 @@ export function TrackOverview({
         const headingId = `module-${module.id.toLowerCase()}`;
         return (
           <section key={module.id} aria-labelledby={headingId} className="pt-12">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <h2 id={headingId} className="m-0 scroll-mt-6 font-display text-h2">
+            <InView className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <ModuleGlyph id={module.id} className="h-12 w-[72px] flex-none max-sm:hidden" />
+              <h2 id={headingId} className="m-0 flex-auto scroll-mt-6 font-display text-h2">
                 Module {module.id} · {module.title}
               </h2>
               <span className="text-small text-text-muted">
                 {moduleMeta(module.lessons.length, published, doneHere)}
               </span>
-            </div>
+            </InView>
             <ol className="m-0 list-none overflow-hidden rounded-lg border border-border bg-surface p-0">
               {module.lessons.map((lesson, index) => (
                 <li key={lesson.key} className={cn(index > 0 && "border-t border-border")}>

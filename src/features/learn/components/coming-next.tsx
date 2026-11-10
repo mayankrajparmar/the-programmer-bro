@@ -3,7 +3,7 @@ import { InView } from "@/components/ui/in-view";
 import { LevelMeter } from "@/components/ui/level-meter";
 import { Spotlight } from "@/components/ui/spotlight";
 import { Tag } from "@/components/ui/tag";
-import type { UpcomingTrack } from "@/features/learn";
+import type { UpcomingTrack } from "../schema";
 import { stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 

@@ -522,6 +522,31 @@
   }
 
   /*
+   * A lesson's reading progress: a thin amber bar across the top of the window that fills as
+   * the page scrolls. It follows the scroll position, so it needs scroll timelines; without
+   * them, or with reduced motion (which would freeze it full), it isn't shown.
+   */
+  .tpb-read-progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tpb-read-progress {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 50;
+        height: 3px;
+        background-color: var(--amber);
+        transform-origin: left;
+        animation: tpb-grow linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  /*
    * Rises in as it scrolls into view; set --i on siblings to stagger them. Driven by
    * the scroll position, so browsers without scroll timelines simply show it.
    */

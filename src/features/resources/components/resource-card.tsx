@@ -29,7 +29,7 @@ export function ResourceCard({ resource }: { resource: ResourceView }) {
   const kind = resource.type.toLowerCase();
 
   return (
-    <Card interactive className="flex h-full flex-col">
+    <Card interactive spot className="flex h-full flex-col">
       <span className="inline-flex items-center gap-2 font-display text-label text-text-muted">
         <Icon aria-hidden className="size-4" />
         {resource.type}

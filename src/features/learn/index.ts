@@ -1,7 +1,9 @@
 // Public surface of the learning section: its pages and the content queries routes need.
+export { ComingNext } from "./components/coming-next";
 export { ContinueLearning } from "./components/continue-learning";
 export { LearnPage } from "./components/learn-page";
 export { LessonPage } from "./components/lesson-page";
+export { ModuleGlyph } from "./components/module-glyph";
 export { TrackPage } from "./components/track-page";
 export { PROMPT_JOURNEY, type PromptJourney } from "./journey";
 export {

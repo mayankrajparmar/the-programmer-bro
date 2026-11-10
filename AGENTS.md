@@ -21,6 +21,9 @@ code. The rules that matter most:
 - **Design tokens:** use the token utilities (`bg-surface`, `text-text-muted`, `text-h1`,
   `rounded-md`, ...). Never hard-code colours or font sizes. Don't edit `src/styles/tokens.css`;
   it is generated from `design/tokens.json` by `npm run tokens`.
+- **Page hero:** every page after the home page opens with `PageHero` from
+  `@/components/layout/page-hero` (breadcrumbs, the page's one `h1`, a lead and a line of
+  details over the dot field). Don't write a page header by hand.
 - **Full-site pages** go under `src/app/(site)/`, which adds the header and footer (and hides them
   if `SITE_MODE=coming-soon`, see `src/config/site-mode.ts`). Keep those routes static or give them
   `generateStaticParams`, so the header knows the current section when prerendering.

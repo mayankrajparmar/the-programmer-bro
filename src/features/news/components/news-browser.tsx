@@ -117,7 +117,7 @@ export function NewsBrowser({ stories }: { stories: NewsView[] }) {
                 {day.items.map((story) => (
                   <Fragment key={story.id}>
                     <li>
-                      <NewsCard story={story} />
+                      <NewsCard story={story} spot />
                     </li>
                     {story.id === adAfter && (
                       <li>
