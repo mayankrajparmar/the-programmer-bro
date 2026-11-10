@@ -23,11 +23,11 @@ export function LatestNews({ items, className }: { items: NewsItem[]; className?
       </div>
 
       {stories.length > 0 ? (
-        <ul className="m-0 grid list-none gap-6 p-0 md:grid-cols-2">
+        <ul className="m-0 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
           {stories.map((story, index) => (
             <li
               key={story.id}
-              className="tpb-reveal grid min-w-0 md:[&:last-child:nth-child(odd)]:col-span-2"
+              className="tpb-reveal grid min-w-0 md:max-lg:[&:last-child:nth-child(odd)]:col-span-2"
               style={stagger(index)}
             >
               <NewsCard story={story} />

@@ -3,6 +3,7 @@ export { ContinueLearning } from "./components/continue-learning";
 export { LearnPage } from "./components/learn-page";
 export { LessonPage } from "./components/lesson-page";
 export { TrackPage } from "./components/track-page";
+export { PROMPT_JOURNEY, type PromptJourney } from "./journey";
 export {
   getLearnRoutes,
   getLearnSitemapEntries,

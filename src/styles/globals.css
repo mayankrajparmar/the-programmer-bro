@@ -128,6 +128,64 @@
   }
 }
 
+@keyframes tpb-layer {
+  from {
+    border-color: var(--border);
+    background-color: var(--surface-raised);
+  }
+  45% {
+    border-color: var(--amber);
+    background-color: var(--amber);
+    transform: scaleY(1.3);
+  }
+}
+
+@keyframes tpb-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tpb-node {
+  from {
+    border-color: var(--border-strong);
+    background-color: var(--bg);
+    transform: scale(0.7);
+  }
+}
+
+@keyframes tpb-glyph-on {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tpb-glyph-loop {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  35%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes tpb-glyph-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @layer components {
   /* Rise into place. */
   .tpb-in {
@@ -234,6 +292,182 @@
     inset-inline: -2px;
     top: calc(100% - 2px);
     height: calc(var(--lift) + 4px);
+  }
+
+  /*
+   * The home page's prompt machine (features/home). Each part carries data-state: "pending"
+   * parts wait out of sight, an "active" part plays its entrance, staggered by --i and
+   * delayed by --d, and a "done" part rests. With no data-state playing (before hydration,
+   * or with reduced motion) everything rests, so the machine shows its finished picture.
+   */
+  .tpb-step {
+    --wait: calc(var(--i, 0) * 70ms + var(--d, 0s));
+  }
+
+  .tpb-step[data-state="pending"] {
+    opacity: 0;
+  }
+
+  .tpb-step-fade[data-state="active"] {
+    animation: tpb-fade 0.4s var(--ease-tpb) var(--wait) both;
+  }
+
+  .tpb-step-pop[data-state="active"] {
+    animation: tpb-tok 0.5s var(--ease-tpb-spring) var(--wait) both;
+  }
+
+  /* One typed character: it appears all at once, 38ms after the one before. */
+  .tpb-step-char[data-state="active"] {
+    animation: tpb-fade 0.01s linear calc(var(--i, 0) * 38ms) both;
+  }
+
+  .tpb-step-bar {
+    transform-origin: left;
+  }
+
+  .tpb-step-bar[data-state="active"] {
+    animation: tpb-grow 0.9s var(--ease-tpb) calc(var(--i, 0) * 110ms) both;
+  }
+
+  /* A label above a row that is still waiting. */
+  .tpb-dim {
+    transition: opacity 0.3s var(--ease-tpb);
+  }
+
+  .tpb-dim[data-state="pending"] {
+    opacity: 0.5;
+  }
+
+  /* The typing cursor, there only while the prompt is being typed. */
+  .tpb-cursor {
+    display: none;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: -0.2em;
+    background-color: var(--amber);
+  }
+
+  .tpb-cursor[data-state="active"] {
+    display: inline-block;
+    animation: tpb-blink 0.9s steps(1) infinite;
+  }
+
+  /* One layer of the model: empty until the signal reaches it, then lit. */
+  .tpb-layer {
+    border-color: var(--amber);
+    background-color: var(--amber-subtle);
+  }
+
+  .tpb-layer[data-state="pending"] {
+    border-color: var(--border);
+    background-color: var(--surface-raised);
+  }
+
+  .tpb-layer[data-state="active"] {
+    animation: tpb-layer 0.7s var(--ease-tpb) calc(var(--i, 0) * 150ms) both;
+  }
+
+  /*
+   * The learning path on the home page: a rail that joins the modules and draws itself as it
+   * scrolls into view, down the side on phones and along the top from 1024px. Driven by the
+   * scroll position; without scroll timelines it is simply drawn.
+   */
+  .tpb-path-stop {
+    position: relative;
+    padding-left: 28px;
+  }
+
+  .tpb-path-rail {
+    position: absolute;
+    top: 6px;
+    left: 5px;
+    width: 2px;
+    height: calc(100% + var(--space-6));
+    background-color: var(--border);
+  }
+
+  .tpb-path-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--amber);
+    transform-origin: top left;
+  }
+
+  .tpb-path-stop:last-child > .tpb-path-rail {
+    display: none;
+  }
+
+  .tpb-path-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--amber);
+    border-radius: var(--radius-pill);
+    background-color: var(--amber);
+  }
+
+  @media (min-width: 64rem) {
+    .tpb-path-stop {
+      padding-top: 28px;
+      padding-left: 0;
+    }
+
+    .tpb-path-rail {
+      top: 5px;
+      left: 6px;
+      width: calc(100% + var(--space-6));
+      height: 2px;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .tpb-path-rail::after {
+      animation: tpb-grow-y linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 45%;
+    }
+
+    .tpb-path-node {
+      animation: tpb-node linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 14%;
+    }
+
+    /* Side by side, the stops share one height on screen, so --i staggers them left to right. */
+    @media (min-width: 64rem) {
+      .tpb-path-rail::after {
+        animation-name: tpb-grow;
+        animation-range: cover calc(14% + var(--i, 0) * 8%) cover calc(22% + var(--i, 0) * 8%);
+      }
+
+      .tpb-path-node {
+        animation-range: cover calc(10% + var(--i, 0) * 8%) cover calc(14% + var(--i, 0) * 8%);
+      }
+    }
+  }
+
+  /*
+   * A module's small diagram. Its parts light up in turn (--i) once it scrolls into view
+   * (InView sets data-inview), and keep cycling while its card is hovered or focused.
+   */
+  .tpb-glyph-line {
+    stroke-dasharray: 1;
+  }
+
+  [data-inview="true"] .tpb-glyph-part {
+    animation: tpb-glyph-on 0.5s var(--ease-tpb) calc(0.2s + var(--i, 0) * 0.16s) both;
+  }
+
+  [data-inview="true"] .tpb-glyph-line {
+    animation: tpb-glyph-draw 0.6s var(--ease-tpb) calc(0.2s + var(--i, 0) * 0.16s) both;
+  }
+
+  :is(.tpb-lift:hover, .tpb-lift:focus-within) .tpb-glyph-part {
+    animation: tpb-glyph-loop 2.4s var(--ease-tpb) calc(var(--i, 0) * 0.16s) infinite both;
   }
 
   /*

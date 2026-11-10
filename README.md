@@ -103,7 +103,7 @@ The first time you run browser tests, install Chromium with `npx playwright inst
     │   │   └── index.ts       # The feature's public surface
     │   ├── design-system/     # Internal preview of every shared component
     │   ├── errors/            # 404 page
-    │   ├── home/              # The home page: hero, where to start, how it works, news, next tracks
+    │   ├── home/              # The home page: hero and prompt machine, where to start, learning path, news
     │   ├── learn/             # Tracks, lessons, quizzes and browser-saved progress
     │   │   ├── components/    # Track and lesson pages, MDX components
     │   │   ├── diagrams/      # Lesson diagrams as React components

@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { DotGrid } from "@/components/brand/dot-grid";
-import { TokenDemo } from "@/components/brand/token-demo";
 import { buttonVariants } from "@/components/ui/button";
+import type { PromptJourney } from "@/features/learn";
 import { delay } from "@/lib/motion";
+import { LiveDotField } from "./live-dot-field";
+import { PromptMachine, type StageLessons } from "./prompt-machine";
 
 const HEADLINE: { word: string; mark?: boolean }[] = [
   { word: "Learn" },
@@ -13,16 +14,27 @@ const HEADLINE: { word: string; mark?: boolean }[] = [
   { word: "works" },
 ];
 
-/** The home page's opening: the promise, two ways in, and the tokenizer demo. */
-export function Hero({ start }: { start: { href: string; label: string } }) {
+/**
+ * The home page's opening: the promise, two ways in, and the prompt machine, a real model run
+ * played back over a dot field that lights up under the pointer.
+ */
+export function Hero({
+  start,
+  journey,
+  lessons,
+}: {
+  start: { href: string; label: string };
+  journey: PromptJourney;
+  lessons: StageLessons;
+}) {
   return (
     <div className="relative overflow-hidden border-b border-border">
-      <DotGrid />
+      <LiveDotField />
       <section
         aria-labelledby="hero-title"
-        className="relative mx-auto flex max-w-page flex-wrap items-center gap-12 px-4 py-12 sm:px-6 sm:py-18"
+        className="relative mx-auto flex max-w-page flex-wrap items-center gap-x-12 gap-y-8 px-4 py-12 sm:px-6 sm:py-16"
       >
-        <div className="flex min-w-0 flex-[1_1_480px] flex-col items-start gap-6">
+        <div className="flex min-w-0 flex-[1_1_400px] flex-col items-start gap-6">
           {/* The display style drops to 36px below 640px wide (design-system note). */}
           <h1
             id="hero-title"
@@ -61,9 +73,10 @@ export function Hero({ start }: { start: { href: string; label: string } }) {
           </div>
         </div>
 
-        <TokenDemo
-          caption="One sentence, split into tokens. The split is illustrative: every tokenizer cuts text a little differently."
-          className="tpb-in max-w-none min-w-0 flex-[1_1_440px] p-4 sm:max-w-none sm:p-6"
+        <PromptMachine
+          journey={journey}
+          lessons={lessons}
+          className="tpb-in flex-[1_1_520px] lg:max-w-[620px]"
           style={delay(0.3)}
         />
       </section>

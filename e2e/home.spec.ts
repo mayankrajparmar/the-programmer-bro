@@ -13,17 +13,22 @@ test.describe("home page", () => {
     await page.goto("/");
     await expect(page).toHaveTitle("The Programmer Bro: Learn how AI really works");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn how AI really works");
-    await expect(page.getByRole("link", { name: "Start lesson 1", exact: true })).toHaveAttribute(
+    const hero = page.getByRole("region", { name: "Learn how AI really works" });
+    await expect(hero.getByRole("link", { name: "Start lesson 1", exact: true })).toHaveAttribute(
       "href",
       LESSON_1,
     );
-    await expect(page.getByRole("link", { name: "Read today's AI news" })).toHaveAttribute(
+    await expect(hero.getByRole("link", { name: "Read today's AI news" })).toHaveAttribute(
       "href",
       "/news",
     );
+    // The prompt machine rests on its finished picture (the tests ask for reduced motion).
+    const machine = page.getByRole("figure", { name: "A real run of GPT-2" });
     await expect(
-      page.getByRole("img", { name: /tokenizer and comes out as 8 tokens/ }).first(),
+      machine.getByText(/reads the prompt “Mumbai is the capital of the state of” as 9 tokens/),
     ).toBeAttached();
+    await expect(machine.getByText("64.4%", { exact: true })).toBeVisible();
+    await expect(machine.getByRole("button", { name: "Pause" })).toHaveCount(0);
 
     const start = page.getByRole("region", { name: "Start here" });
     await expect(start.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
@@ -31,6 +36,64 @@ test.describe("home page", () => {
       start.getByRole("link", { name: "Start lesson 1: What is AI, really?" }),
     ).toHaveAttribute("href", LESSON_1);
     expect(errors).toEqual([]);
+  });
+
+  test("lets a visitor step through the prompt machine and open each stage's lesson", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const machine = page.getByRole("figure", { name: "A real run of GPT-2" });
+    await machine.getByRole("button", { name: "Tokens", exact: true }).click();
+    await expect(machine.getByRole("button", { name: "Tokens", exact: true })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    await expect(
+      machine.getByText("The text is cut into 9 tokens, common chunks of text."),
+    ).toBeVisible();
+    await expect(machine.getByRole("link", { name: /^Lesson 5: Tokens/ })).toHaveAttribute(
+      "href",
+      "/learn/how-ai-works/tokens",
+    );
+  });
+
+  test("plays the prompt machine until it is paused", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const machine = page.getByRole("figure", { name: "A real run of GPT-2" });
+    const current = machine.locator('[aria-current="step"]');
+    await expect(current).toHaveText(/Prompt/);
+    await expect(current).toHaveText(/Tokens/, { timeout: 6000 });
+
+    await machine.getByRole("button", { name: "Pause" }).click();
+    const held = (await current.textContent()) ?? "";
+    await page.waitForTimeout(3500); // longer than the next stage would take
+    await expect(current).toHaveText(held);
+    await expect(machine.getByRole("button", { name: "Play" })).toBeVisible();
+  });
+
+  test("shows what the track teaches, module by module", async ({ page }) => {
+    await page.goto("/");
+    const path = page.getByRole("region", { name: "What you'll learn" });
+    await expect(path.getByRole("heading", { level: 3 })).toHaveText([
+      "Big picture",
+      "How an LLM talks",
+      "Inside the model",
+      "Today and next",
+    ]);
+    await expect(path.getByRole("link", { name: "Inside the model" })).toHaveAttribute(
+      "href",
+      "/learn/how-ai-works#module-c",
+    );
+
+    const closing = page.getByRole("region", { name: "Your first lesson takes 6 minutes" });
+    await expect(
+      closing.getByRole("link", { name: "Start lesson 1", exact: true }),
+    ).toHaveAttribute("href", LESSON_1);
+    await expect(closing.getByRole("link", { name: "See all 16 lessons" })).toHaveAttribute(
+      "href",
+      "/learn/how-ai-works",
+    );
   });
 
   test("picks up where a returning learner left off", async ({ page }) => {

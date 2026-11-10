@@ -35,10 +35,11 @@ test.describe("the live site", () => {
       "content",
       /Launching soon/,
     );
-    await expect(page.getByRole("link", { name: "Start lesson 1", exact: true })).toHaveAttribute(
-      "href",
-      "/learn/how-ai-works/what-is-ai",
-    );
+    await expect(
+      page
+        .getByRole("region", { name: "Learn how AI really works" })
+        .getByRole("link", { name: "Start lesson 1", exact: true }),
+    ).toHaveAttribute("href", "/learn/how-ai-works/what-is-ai");
   });
 
   for (const [slug, title] of [

@@ -36,7 +36,9 @@ code. The rules that matter most:
 - **Brand:** the PB logo and wordmark are amber (`public/brand/*-amber.svg`) on dark and light
   backgrounds. Don't redraw, recolour or restyle them.
 - **Motion:** use the `tpb-*` animation classes from `src/styles/globals.css` with `delay()` from
-  `@/lib/motion`. Animations play once, and reduced motion turns them off.
+  `@/lib/motion`. Animations play once, and reduced motion turns them off. The home page's
+  prompt machine and dot field are the only loops: a loop needs a Pause button, stops when it is
+  off screen, and rests on its finished picture with reduced motion or without script.
 - **Accessibility:** tap targets at least 44px, visible focus, one `h1` per page, text alternatives
   for diagrams. The browser tests run axe on every page in both themes.
 - **Data and secrets:** only `NEXT_PUBLIC_*` values may reach the browser. The service-role client
