@@ -142,12 +142,52 @@ test.describe("home page", () => {
     await expect(next.getByText("Up next")).toHaveCount(1);
   });
 
-  test("shows labelled sample testimonials on previews, never as real quotes", async ({ page }) => {
+  test("shows what learners say in a carousel that goes round", async ({ page, isMobile }) => {
     await page.goto("/");
     const voices = page.getByRole("region", { name: "What learners say" });
-    await expect(voices.getByText("Sample cards, shown on previews only.")).toBeVisible();
-    await expect(voices.getByRole("listitem")).toHaveCount(3);
-    await expect(voices.getByText("Sample", { exact: true })).toHaveCount(3);
+    await expect(
+      voices.getByText("In their own words, shared with their permission."),
+    ).toBeVisible();
+    await expect(voices.getByRole("listitem")).toHaveCount(5);
+    await expect(voices.getByRole("listitem").first()).toContainText("Nikhil Kumar");
+    await expect(voices.getByRole("listitem").first()).toContainText("Data Analyst");
+    // Real quotes are never labelled as samples.
+    await expect(voices.getByText("Sample", { exact: true })).toHaveCount(0);
+
+    // It's a carousel that moves only when asked, and it goes round: back from the first
+    // quote is the last, and on from the last is the first.
+    const previous = voices.getByRole("button", { name: "Previous quote" });
+    const next = voices.getByRole("button", { name: "Next quote" });
+    const first = voices.getByRole("listitem").first();
+    await expect(voices.getByText("Quote 1 of 5")).toBeAttached();
+    await previous.click();
+    await expect(voices.getByText("Quote 5 of 5")).toBeAttached();
+    await next.click();
+    await expect(voices.getByText("Quote 1 of 5")).toBeAttached();
+    await next.click();
+    await expect(voices.getByText("Quote 2 of 5")).toBeAttached();
+
+    // Whichever quote is in focus, the copy that screen readers can reach is the one on
+    // screen, with a neighbour on both sides of it (phones are too narrow to show them).
+    for (let press = 0; press < 4; press++) await next.click();
+    await expect(voices.getByText("Quote 1 of 5")).toBeAttached();
+    await expect(first).toBeInViewport({ ratio: 0.9 });
+    await expect
+      .poll(() =>
+        first.evaluate((slide, narrow) => {
+          const row = slide.parentElement;
+          if (!row) return false;
+          const box = slide.getBoundingClientRect();
+          const frame = row.getBoundingClientRect();
+          const before = slide.previousElementSibling?.getBoundingClientRect();
+          const after = slide.nextElementSibling?.getBoundingClientRect();
+          const centred = Math.abs(box.left + box.width / 2 - (frame.left + frame.width / 2)) < 2;
+          const flanked =
+            !!before && before.right > frame.left && !!after && after.left < frame.right;
+          return centred && (narrow || flanked);
+        }, isMobile),
+      )
+      .toBe(true);
   });
 
   test("fits the screen without sideways scrolling", async ({ page }) => {

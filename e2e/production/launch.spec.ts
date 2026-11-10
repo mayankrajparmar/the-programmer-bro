@@ -42,10 +42,11 @@ test.describe("the live site", () => {
     ).toHaveAttribute("href", "/learn/how-ai-works/what-is-ai");
   });
 
-  test("shows no testimonials until real ones are added", async ({ page }) => {
+  test("shows the learners' quotes, and no sample cards", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("region", { name: "Coming next" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "What learners say" })).toHaveCount(0);
+    const voices = page.getByRole("region", { name: "What learners say" });
+    await expect(voices.getByRole("listitem")).toHaveCount(5);
+    await expect(voices.getByRole("listitem").first()).toContainText("Nikhil Kumar");
     await expect(page.getByText("Sample", { exact: true })).toHaveCount(0);
   });
 

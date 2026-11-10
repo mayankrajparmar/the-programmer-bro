@@ -1,4 +1,4 @@
-import { ArrowUp, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { buttonVariants } from "@/components/ui/button";
@@ -13,7 +13,7 @@ const headingClass = "m-0 mb-1 font-display text-label text-text-muted";
 
 /**
  * The foot of every page: who we are and where to follow us, the site's sections and pages
- * in three columns, then the credits and a way back to the top.
+ * in three columns, then the credits.
  */
 export function SiteFooter() {
   return (
@@ -66,16 +66,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6">
-          <FooterCredits className="flex-1 gap-x-6 py-2" />
-          <a
-            href="#top"
-            className={buttonVariants({ variant: "ghost" }, "group -mr-3 text-text max-sm:-ml-3")}
-          >
-            Back to top
-            <ArrowUp aria-hidden className="size-4 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
+        <FooterCredits className="mx-auto max-w-page px-4 py-4 sm:px-6" />
       </div>
     </footer>
   );
