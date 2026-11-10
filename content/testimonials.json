@@ -1,4 +1,35 @@
 {
-  "$comment": "What learners have said about the site, shown on the home page. Only real quotes, in the person's own words, added with their permission: never write one yourself. While this list is empty the section is hidden on the live site, and previews show labelled sample cards.",
-  "testimonials": []
+  "$comment": "What learners have said about the site, shown on the home page. Only real quotes, in the person's own words, added with their permission: never write one yourself. If this list is ever empty the section is hidden on the live site, and previews show labelled sample cards.",
+  "testimonials": [
+    {
+      "id": "nikhil-kumar",
+      "quote": "The Programmer Bro is a great platform for anyone who wants to stay updated with the latest technology and AI trends. I particularly like how complex topics are explained in a simple and easy-to-understand way. It's a useful resource for continuous learning.",
+      "name": "Nikhil Kumar",
+      "role": "Data Analyst"
+    },
+    {
+      "id": "asif-mallik",
+      "quote": "As a software developer, staying updated with new technologies is really important. The Programmer Bro makes it easier to explore AI concepts, discover useful resources, and learn about emerging technologies. A great platform for developers who love learning.",
+      "name": "Asif Mallik",
+      "role": "Software Developer"
+    },
+    {
+      "id": "abhishek-kumar-mahato",
+      "quote": "I really like the way The Programmer Bro presents technical information. The content is easy to follow and helps me discover new tools, technologies, and ideas that I can explore in my app development journey. Definitely worth checking out!",
+      "name": "Abhishek Kumar Mahato",
+      "role": "App Developer"
+    },
+    {
+      "id": "saket-kumar-ranjan",
+      "quote": "The Programmer Bro is a helpful platform for students who want to learn more about technology and artificial intelligence. The explanations are beginner-friendly, and the content makes learning interesting. It's a nice place to explore new things and improve your knowledge.",
+      "name": "Saket Kumar Ranjan",
+      "role": "Student"
+    },
+    {
+      "id": "shekhar-kumar",
+      "quote": "I've found The Programmer Bro useful for exploring the world of technology and AI. It makes learning about new concepts less complicated and encourages me to keep improving my technical knowledge. A good resource for students who are curious about technology.",
+      "name": "Shekhar Kumar",
+      "role": "Student"
+    }
+  ]
 }
