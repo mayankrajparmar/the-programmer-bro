@@ -548,8 +548,8 @@
 
   /*
    * The Carousel's row (components/ui/carousel): slides --slide wide that snap to the middle,
-   * with a spacer at each end so the first and last can reach it, and the row's edges faded
-   * so the neighbours seem to slide out of view. The slide in focus sits at full size.
+   * with a spacer at each end so the outermost can reach it, and the row's edges faded so the
+   * neighbours seem to slide out of view. The slide in focus sits at full size.
    */
   .tpb-carousel {
     display: flex;

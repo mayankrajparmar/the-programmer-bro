@@ -147,20 +147,43 @@ test.describe("home page", () => {
     const voices = page.getByRole("region", { name: "What learners say" });
     await expect(voices.getByText("Sample cards, shown on previews only.")).toBeVisible();
     await expect(voices.getByRole("listitem")).toHaveCount(3);
-    await expect(voices.getByText("Sample", { exact: true })).toHaveCount(3);
+    await expect(voices.getByRole("listitem").getByText("Sample", { exact: true })).toHaveCount(3);
 
-    // It's a carousel that moves only when asked: the arrows step through the quotes.
+    // It's a carousel that moves only when asked, and it goes round: back from the first
+    // quote is the last, and on from the last is the first.
     const previous = voices.getByRole("button", { name: "Previous quote" });
     const next = voices.getByRole("button", { name: "Next quote" });
-    await expect(previous).toBeDisabled();
+    const first = voices.getByRole("listitem").first();
+    await expect(voices.getByText("Quote 1 of 3")).toBeAttached();
+    await previous.click();
+    await expect(voices.getByText("Quote 3 of 3")).toBeAttached();
+    await next.click();
     await expect(voices.getByText("Quote 1 of 3")).toBeAttached();
     await next.click();
     await expect(voices.getByText("Quote 2 of 3")).toBeAttached();
+
+    // Whichever quote is in focus, the copy that screen readers can reach is the one on
+    // screen, with a neighbour on both sides of it.
     await next.click();
-    await expect(voices.getByText("Quote 3 of 3")).toBeAttached();
-    await expect(next).toBeDisabled();
-    await previous.click();
-    await expect(voices.getByText("Quote 2 of 3")).toBeAttached();
+    await next.click();
+    await expect(voices.getByText("Quote 1 of 3")).toBeAttached();
+    await expect(first).toBeInViewport({ ratio: 0.9 });
+    await expect
+      .poll(() =>
+        first.evaluate((slide) => {
+          const row = slide.parentElement;
+          if (!row) return false;
+          const box = slide.getBoundingClientRect();
+          const frame = row.getBoundingClientRect();
+          const before = slide.previousElementSibling?.getBoundingClientRect();
+          const after = slide.nextElementSibling?.getBoundingClientRect();
+          const centred = Math.abs(box.left + box.width / 2 - (frame.left + frame.width / 2)) < 2;
+          return (
+            centred && !!before && before.right > frame.left && !!after && after.left < frame.right
+          );
+        }),
+      )
+      .toBe(true);
   });
 
   test("fits the screen without sideways scrolling", async ({ page }) => {
