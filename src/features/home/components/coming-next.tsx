@@ -1,9 +1,17 @@
-import { Clock } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { InView } from "@/components/ui/in-view";
+import { LevelMeter } from "@/components/ui/level-meter";
+import { Spotlight } from "@/components/ui/spotlight";
 import { Tag } from "@/components/ui/tag";
 import type { UpcomingTrack } from "@/features/learn";
 import { stagger } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-/** The tracks being written after the current one. */
+/**
+ * The tracks being written after the current one, in the order they're planned: a card
+ * each, with how hard it is on a meter that lights up as the section scrolls in. The first
+ * is marked as the one being written now.
+ */
 export function ComingNext({
   tracks,
   after,
@@ -23,24 +31,38 @@ export function ComingNext({
         </h2>
         <p className="m-0 mb-6 text-text-muted">The tracks we&apos;re writing after {after}.</p>
       </div>
-      <ul className="m-0 flex list-none flex-wrap gap-x-12 border-t border-border p-0">
-        {tracks.map((track, index) => (
-          <li
-            key={track.title}
-            className="tpb-reveal flex min-h-16 min-w-0 flex-[1_1_480px] flex-wrap items-center gap-x-4 gap-y-2 border-b border-border py-3"
-            style={stagger(index % 2)}
-          >
-            <span className="flex-[1_1_auto] font-display text-title max-sm:basis-full">
-              {track.title}
-            </span>
-            <Tag tone="level">{track.level}</Tag>
-            <span className="inline-flex w-[116px] flex-none items-center gap-1 text-small text-text-muted">
-              <Clock aria-hidden className="size-4" />
-              Coming soon
-            </span>
-          </li>
-        ))}
-      </ul>
+      <InView>
+        <Spotlight>
+          <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {tracks.map((track, index) => (
+              <li key={track.title} className="tpb-reveal grid min-w-0" style={stagger(index % 3)}>
+                <Card
+                  as="div"
+                  spot
+                  className={cn("content-start gap-3", index === 0 && "border-amber")}
+                >
+                  <div className="flex min-h-6 items-center justify-between gap-3">
+                    <LevelMeter level={track.level} />
+                    <span
+                      className={cn(
+                        "font-display text-label",
+                        index === 0 ? "text-accent-text" : "text-text-muted",
+                      )}
+                    >
+                      {index === 0 ? "Up next" : "Coming soon"}
+                    </span>
+                  </div>
+                  <h3 className="m-0 font-display text-title">{track.title}</h3>
+                  {track.summary && <p className="m-0 text-text-muted">{track.summary}</p>}
+                  <Tag tone="level" className="justify-self-start">
+                    {track.level}
+                  </Tag>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </Spotlight>
+      </InView>
     </section>
   );
 }

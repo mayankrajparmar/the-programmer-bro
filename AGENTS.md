@@ -36,7 +36,9 @@ code. The rules that matter most:
 - **Brand:** the PB logo and wordmark are amber (`public/brand/*-amber.svg`) on dark and light
   backgrounds. Don't redraw, recolour or restyle them.
 - **Motion:** use the `tpb-*` animation classes from `src/styles/globals.css` with `delay()` from
-  `@/lib/motion`. Animations play once, and reduced motion turns them off.
+  `@/lib/motion`. Animations play once, and reduced motion turns them off. The home page's
+  prompt machine and dot field are the only loops: a loop needs a Pause button, stops when it is
+  off screen, and rests on its finished picture with reduced motion or without script.
 - **Accessibility:** tap targets at least 44px, visible focus, one `h1` per page, text alternatives
   for diagrams. The browser tests run axe on every page in both themes.
 - **Data and secrets:** only `NEXT_PUBLIC_*` values may reach the browser. The service-role client
@@ -54,6 +56,9 @@ code. The rules that matter most:
   bare `title`, which would inherit the home page's share title and URL). Structured data goes in
   a `<JsonLd />` and must describe only what the page shows. See "Search engines and AI answer
   engines" in the README.
+- **Testimonials** in `content/testimonials.json` are real quotes from real people, added with
+  their permission. Never write, reword or invent one; the sample cards on previews say what
+  they are and never show on the live site.
 - **Site pages** (About, Privacy, Terms, AI-content disclaimer, Contact) are MDX in
   `content/pages/`. Keep Privacy and Terms true to what the site actually does: if you add
   cookies, analytics, accounts or ads, update them in the same pull request.

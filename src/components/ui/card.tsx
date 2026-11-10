@@ -5,29 +5,35 @@ import { cn } from "@/lib/utils";
  * The design system's card, shared by news and resource cards: meta line,
  * title, body, and a footer with one link. With `interactive`, the whole card
  * lifts on hover (tpb-lift, so it doesn't flicker) and the CardLink marked `stretch`
- * makes the whole card clickable.
+ * makes the whole card clickable. With `spot`, a soft light follows the pointer across
+ * the card when it sits inside a <Spotlight>.
  */
 
 export function Card({
   as: Element = "article",
   interactive = false,
+  spot = false,
   className,
   children,
 }: {
   as?: "article" | "div" | "li";
   interactive?: boolean;
+  spot?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <Element
+      data-spot={spot ? "" : undefined}
       className={cn(
         "grid gap-2 rounded-lg border border-border bg-surface p-4 sm:p-6",
         interactive &&
           "tpb-lift transition-[border-color,translate] duration-200 ease-tpb hover:border-border-strong",
+        spot && "tpb-spot",
         className,
       )}
     >
+      {spot && <span aria-hidden="true" className="tpb-spot-light" />}
       {children}
     </Element>
   );

@@ -61,6 +61,9 @@ test.describe("hover lift", () => {
 
   test("keeps the primary button still with the pointer at its bottom edge", async ({ page }) => {
     await page.goto("/");
-    await expectSteady(page, page.getByRole("link", { name: "Start lesson 1", exact: true }));
+    await expectSteady(
+      page,
+      page.getByRole("link", { name: "Start lesson 1", exact: true }).first(),
+    );
   });
 });

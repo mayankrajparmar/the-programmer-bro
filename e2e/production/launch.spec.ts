@@ -35,10 +35,18 @@ test.describe("the live site", () => {
       "content",
       /Launching soon/,
     );
-    await expect(page.getByRole("link", { name: "Start lesson 1", exact: true })).toHaveAttribute(
-      "href",
-      "/learn/how-ai-works/what-is-ai",
-    );
+    await expect(
+      page
+        .getByRole("region", { name: "Learn how AI really works" })
+        .getByRole("link", { name: "Start lesson 1", exact: true }),
+    ).toHaveAttribute("href", "/learn/how-ai-works/what-is-ai");
+  });
+
+  test("shows no testimonials until real ones are added", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "Coming next" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "What learners say" })).toHaveCount(0);
+    await expect(page.getByText("Sample", { exact: true })).toHaveCount(0);
   });
 
   for (const [slug, title] of [

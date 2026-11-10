@@ -15,6 +15,14 @@ test.describe("site layout", () => {
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Privacy" })).toBeVisible();
     await expect(footer.getByRole("link", { name: /^LinkedIn/ })).toBeVisible();
+    const nav = footer.getByRole("navigation", { name: "Footer" });
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
+      "Explore",
+      "The site",
+      "Legal",
+    ]);
+    await expect(nav.getByRole("link", { name: "AI News" })).toHaveAttribute("href", "/news");
+    await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Mayank Raj Parmar" }),
     ).toHaveAttribute("href", "https://me.theprogrammerbro.in");
