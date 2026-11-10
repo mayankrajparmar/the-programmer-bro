@@ -56,6 +56,9 @@ code. The rules that matter most:
   bare `title`, which would inherit the home page's share title and URL). Structured data goes in
   a `<JsonLd />` and must describe only what the page shows. See "Search engines and AI answer
   engines" in the README.
+- **Testimonials** in `content/testimonials.json` are real quotes from real people, added with
+  their permission. Never write, reword or invent one; the sample cards on previews say what
+  they are and never show on the live site.
 - **Site pages** (About, Privacy, Terms, AI-content disclaimer, Contact) are MDX in
   `content/pages/`. Keep Privacy and Terms true to what the site actually does: if you add
   cookies, analytics, accounts or ads, update them in the same pull request.

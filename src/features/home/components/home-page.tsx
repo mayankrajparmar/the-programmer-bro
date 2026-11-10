@@ -1,5 +1,6 @@
 import { ContinueLearning, PROMPT_JOURNEY, type Track, type UpcomingTrack } from "@/features/learn";
 import type { NewsItem } from "@/features/news";
+import { Testimonials, type TestimonialList } from "@/features/testimonials";
 import { founderNode, JsonLd, jsonLdGraph, organizationNode, websiteNode } from "@/features/seo";
 import { STAGES } from "../machine";
 import { ClosingCall } from "./closing-call";
@@ -24,17 +25,20 @@ function stageLessons(track: Track | null): StageLessons {
 
 /**
  * The home page: the promise beside a real model run played back, where to start (or carry
- * on), what the track teaches, the latest AI news, the tracks coming next, and a last way in.
+ * on), what the track teaches, what learners say, the latest AI news, the tracks coming next,
+ * and a last way in.
  */
 export function HomePage({
   track,
   news,
   upcoming,
+  testimonials,
 }: {
   /** The track to start with: the first one. */
   track: Track | null;
   news: NewsItem[];
   upcoming: UpcomingTrack[];
+  testimonials: TestimonialList;
 }) {
   const first = track?.lessons.find((lesson) => lesson.published);
   const start = first
@@ -48,6 +52,7 @@ export function HomePage({
       <Hero start={start} journey={PROMPT_JOURNEY} lessons={stageLessons(track)} />
       {track && <ContinueLearning track={track} className={`${section} py-12`} />}
       {track && <LearningPath track={track} className={`${section} pb-12`} />}
+      <Testimonials testimonials={testimonials} className={`${section} pb-12`} />
       <LatestNews items={news} className={`${section} pb-12`} />
       <ComingNext tracks={upcoming} after={track?.title ?? "our first track"} className={section} />
       {track && <ClosingCall track={track} start={start} />}

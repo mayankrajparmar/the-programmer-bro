@@ -42,6 +42,13 @@ test.describe("the live site", () => {
     ).toHaveAttribute("href", "/learn/how-ai-works/what-is-ai");
   });
 
+  test("shows no testimonials until real ones are added", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "Coming next" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "What learners say" })).toHaveCount(0);
+    await expect(page.getByText("Sample", { exact: true })).toHaveCount(0);
+  });
+
   for (const [slug, title] of [
     ["what-is-ai", "What is AI, really?"],
     ["history", "From rules to reasoning: a short history"],

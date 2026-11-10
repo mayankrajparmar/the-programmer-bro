@@ -66,7 +66,8 @@ The first time you run browser tests, install Chromium with `npx playwright inst
 │   ├── learn/coming-next.json # Tracks listed under "Coming next" on the home page
 │   ├── pages/                 # About, Privacy, Terms, AI-content disclaimer, Contact (MDX)
 │   ├── news-sources.json      # The feeds the news job reads
-│   └── resources.json         # The hand-picked list on /resources
+│   ├── resources.json         # The hand-picked list on /resources
+│   └── testimonials.json      # Real quotes from learners, shown on the home page
 ├── design/
 │   └── tokens.json            # Design tokens exported from the design system (source of truth)
 ├── e2e/                       # Playwright browser tests
@@ -117,7 +118,8 @@ The first time you run browser tests, install Chromium with `npx playwright inst
     │   │   ├── components/    # The News page: day groups, topic filter, cards
     │   │   ├── server/        # Approved stories, cached and tagged "news"
     │   │   └── topics.ts      # The five topics, shared with the news job
-    │   └── resources/         # /resources: cards with level and type filters
+    │   ├── resources/         # /resources: cards with level and type filters
+    │   └── testimonials/      # "What learners say" on the home page
     ├── lib/                   # Helpers: cn(), theme, motion, code highlighting, MDX, Supabase clients
     ├── proxy.ts               # Runs before /admin requests only: refreshes the session
     └── styles/                # globals.css, generated tokens.css, self-hosted fonts
@@ -227,6 +229,17 @@ Video course, Paper, Tool or Book), `level`, `cost`, and a one or two sentence `
 our own words. Add `length` only when you know it, and `lesson` (a lesson slug) when the resource
 pairs with a lesson. Open the link and check it before adding it. `npm test` validates the file
 and checks that every paired lesson exists.
+
+## Adding a testimonial
+
+"What learners say" on the home page reads `content/testimonials.json`. Add an entry with an
+`id`, the `quote` in the person's own words (20 to 400 characters), their `name`, and
+optionally their `role` and an `https` `url` to their profile or the post it comes from. Only
+add a quote a real person sent or published, and only with their permission: never write one
+for them, and never edit a quote to say more than they said.
+
+While the list is empty the section is hidden on the live site. Previews and local builds
+show three cards labelled "Sample" instead, so the design can still be checked.
 
 ## AI News
 

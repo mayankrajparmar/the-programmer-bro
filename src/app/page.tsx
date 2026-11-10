@@ -4,6 +4,7 @@ import { ComingSoonPage } from "@/features/coming-soon";
 import { HomePage } from "@/features/home";
 import { getTracks, getUpcomingTracks } from "@/features/learn";
 import { getLatestNews } from "@/features/news";
+import { getTestimonials } from "@/features/testimonials";
 
 /* Prerendered from content files and cached news; refreshed when a story is approved. */
 export const ensureStatic = "navigation";
@@ -17,6 +18,7 @@ export default async function Page() {
         track={getTracks()[0] ?? null}
         news={await getLatestNews()}
         upcoming={getUpcomingTracks()}
+        testimonials={getTestimonials()}
       />
     </SiteShell>
   );

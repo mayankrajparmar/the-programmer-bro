@@ -126,6 +126,8 @@ export const ComingNextSchema = z
           .object({
             title: z.string().min(1),
             level: z.enum([...LEVELS, "All levels"]),
+            /** One line on what the track will teach. */
+            summary: z.string().min(10).max(120).optional(),
           })
           .strict(),
       )

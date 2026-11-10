@@ -11,13 +11,24 @@ export const MAIN_NAV: readonly NavLink[] = [
   { label: "Resources", href: "/resources" },
 ];
 
-/** The footer's "The site" column: the pages in content/pages. */
-export const FOOTER_SITE_LINKS: readonly NavLink[] = [
-  { label: "About", href: "/about" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-  { label: "AI-content disclaimer", href: "/ai-content" },
-  { label: "Contact", href: "/contact" },
+/** The footer's columns: the main sections, then the pages in content/pages. */
+export const FOOTER_GROUPS: readonly { title: string; links: readonly NavLink[] }[] = [
+  { title: "Explore", links: MAIN_NAV },
+  {
+    title: "The site",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "AI-content disclaimer", href: "/ai-content" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+    ],
+  },
 ];
 
 /** True when `pathname` is the section at `href` or a page inside it. */

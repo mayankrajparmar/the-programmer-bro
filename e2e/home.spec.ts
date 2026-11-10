@@ -131,9 +131,23 @@ test.describe("home page", () => {
       "/news",
     );
 
+    // The newest story leads with its summary; the two before it show their headlines only.
+    await expect(news.getByRole("article").first()).toContainText("accepts much longer prompts");
+    await expect(news.getByRole("article").nth(1)).not.toContainText("runs a project's test suite");
+
     const next = page.getByRole("region", { name: "Coming next" });
     await expect(next.getByRole("listitem")).toHaveCount(6);
     await expect(next.getByRole("listitem").first()).toContainText("Prompt Engineering");
+    await expect(next.getByRole("listitem").first()).toContainText("Up next");
+    await expect(next.getByText("Up next")).toHaveCount(1);
+  });
+
+  test("shows labelled sample testimonials on previews, never as real quotes", async ({ page }) => {
+    await page.goto("/");
+    const voices = page.getByRole("region", { name: "What learners say" });
+    await expect(voices.getByText("Sample cards, shown on previews only.")).toBeVisible();
+    await expect(voices.getByRole("listitem")).toHaveCount(3);
+    await expect(voices.getByText("Sample", { exact: true })).toHaveCount(3);
   });
 
   test("fits the screen without sideways scrolling", async ({ page }) => {
