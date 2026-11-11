@@ -190,6 +190,22 @@ test.describe("home page", () => {
       .toBe(true);
   });
 
+  test("slides the quotes on by itself until it is paused", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const voices = page.getByRole("region", { name: "What learners say" });
+    await voices.scrollIntoViewIfNeeded();
+    await expect(voices.getByText("Quote 1 of 5")).toBeAttached();
+    await expect(voices.getByText("Quote 2 of 5")).toBeAttached({ timeout: 9000 });
+
+    await voices.getByRole("button", { name: "Pause sliding" }).click();
+    await page.mouse.move(0, 0); // off the carousel, so only the button is holding it
+    const held = await voices.getByText(/^Quote \d of 5$/).textContent();
+    await page.waitForTimeout(6500); // longer than one wait
+    await expect(voices.getByText(/^Quote \d of 5$/)).toHaveText(held ?? "");
+    await expect(voices.getByRole("button", { name: "Resume sliding" })).toBeVisible();
+  });
+
   test("fits the screen without sideways scrolling", async ({ page }) => {
     await page.goto("/");
     const overflow = await page.evaluate(

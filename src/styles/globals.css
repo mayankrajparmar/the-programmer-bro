@@ -583,6 +583,17 @@
     scale: 0.94;
   }
 
+  /* Under the carousel's counter: fills over the wait before it moves on by itself. */
+  .tpb-autoplay-bar {
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: var(--amber);
+    transform-origin: left;
+    animation: tpb-grow linear both;
+  }
+
   /*
    * Rises in as it scrolls into view; set --i on siblings to stagger them. Driven by
    * the scroll position, so browsers without scroll timelines simply show it.

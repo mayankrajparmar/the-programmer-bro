@@ -15,8 +15,8 @@ function initials(name: string): string {
 }
 
 /**
- * What learners say, as a carousel: one quote in focus, its neighbours peeking in from the
- * sides. Renders nothing when there are no quotes to show; sample cards carry a label.
+ * What learners say, as a carousel that moves on every five seconds: one quote in focus, its
+ * neighbours peeking in from the sides. Renders nothing when there are no quotes to show; sample cards carry a label.
  */
 export function Testimonials({
   testimonials: { items, sample },
@@ -32,6 +32,7 @@ export function Testimonials({
       <Spotlight>
         <Carousel
           noun="quote"
+          autoPlayMs={5000}
           header={
             <>
               <h2 id="voices-title" className="m-0 mb-2 font-display text-h2">
