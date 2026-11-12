@@ -1,17 +1,35 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  type FocusEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/reduced-motion";
 import { buttonVariants } from "./button";
 
 /** How long the row must rest before a visitor counts as having stopped scrolling. */
 const SETTLE_MS = 140;
 
+/** Where `row` must scroll to for its slide at `index` (across all copies) to sit in the middle. */
+function offsetOf(row: HTMLElement, index: number): number {
+  const slide = row.children[index] as HTMLElement | undefined;
+  return slide ? slide.offsetLeft - (row.clientWidth - slide.offsetWidth) / 2 : 0;
+}
+
 /**
  * One slide in focus at a time, with a neighbour peeking in on each side, going round
- * without an end. It moves only when the visitor moves it: the arrow buttons, a swipe, the
- * trackpad, or the arrow keys once the row has focus.
+ * without an end. The visitor moves it with the arrow buttons, a swipe, the trackpad, or the
+ * arrow keys once the row has focus.
+ *
+ * With `autoPlayMs` it also moves on by itself. It waits while the pointer is over it or the
+ * keyboard is in it, while it is off screen or the tab is hidden, and for good once its Pause
+ * button is pressed. With reduced motion it never moves by itself.
  *
  * The loop is three copies of the slides in a row. The row rests in the middle copy; when a
  * scroll comes to rest in an outer copy, it jumps to the same slide in the middle one, which
@@ -22,6 +40,7 @@ export function Carousel({
   slides,
   noun,
   header,
+  autoPlayMs,
   className,
 }: {
   slides: { key: string; content: React.ReactNode }[];
@@ -29,8 +48,11 @@ export function Carousel({
   noun: string;
   /** Sits to the left of the arrows, usually the section's heading. */
   header?: React.ReactNode;
+  /** Move to the next slide after this long. Leave out for a carousel that only moves when asked. */
+  autoPlayMs?: number;
   className?: string;
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLUListElement>(null);
   /** The slide in focus, counted across all copies. */
   const nearestRef = useRef(0);
@@ -39,11 +61,15 @@ export function Carousel({
   const loops = count > 1;
   const copies = loops ? [0, 1, 2] : [1];
 
-  /** Where the row must scroll to for the slide at `index` (across all copies) to sit in the middle. */
-  const offsetOf = (row: HTMLElement, index: number) => {
-    const slide = row.children[index] as HTMLElement | undefined;
-    return slide ? slide.offsetLeft - (row.clientWidth - slide.offsetWidth) / 2 : 0;
-  };
+  const reduced = useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => true);
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [tabShown, setTabShown] = useState(true);
+  /** Whether this carousel moves by itself at all, and so shows a Pause button. */
+  const auto = Boolean(autoPlayMs) && loops && !reduced;
+  const running = auto && playing && !hovered && !focused && inView && tabShown;
 
   // Start on the first slide of the middle copy, before the first paint.
   useLayoutEffect(() => {
@@ -99,35 +125,91 @@ export function Carousel({
     };
   }, [count, loops]);
 
-  const step = (by: number) => {
-    const row = rowRef.current;
-    if (!row) return;
-    let target = nearestRef.current + by;
-    // About to leave the middle copy (quick presses can outrun the rest above): move the row
-    // by exactly one copy's width first. The picture doesn't change, and the glide carries on.
-    if (loops && (target < count || target >= count * 2)) {
-      const first = row.children[0] as HTMLElement;
-      const repeat = row.children[count] as HTMLElement;
-      const shift = (repeat.offsetLeft - first.offsetLeft) * (target < count ? 1 : -1);
-      row.scrollTo({ left: row.scrollLeft + shift, behavior: "instant" });
-      target += target < count ? count : -count;
-    }
-    target = Math.min(Math.max(target, 0), row.children.length - 1);
-    nearestRef.current = target;
-    row.scrollTo({
-      left: offsetOf(row, target),
-      behavior: prefersReducedMotion() ? "instant" : "smooth",
+  const step = useCallback(
+    (by: number) => {
+      const row = rowRef.current;
+      if (!row) return;
+      let target = nearestRef.current + by;
+      // About to leave the middle copy (quick presses can outrun the rest above): move the row
+      // by exactly one copy's width first. The picture doesn't change, and the glide carries on.
+      if (loops && (target < count || target >= count * 2)) {
+        const first = row.children[0] as HTMLElement;
+        const repeat = row.children[count] as HTMLElement;
+        const shift = (repeat.offsetLeft - first.offsetLeft) * (target < count ? 1 : -1);
+        row.scrollTo({ left: row.scrollLeft + shift, behavior: "instant" });
+        target += target < count ? count : -count;
+      }
+      target = Math.min(Math.max(target, 0), row.children.length - 1);
+      nearestRef.current = target;
+      row.scrollTo({
+        left: offsetOf(row, target),
+        behavior: prefersReducedMotion() ? "instant" : "smooth",
+      });
+    },
+    [count, loops],
+  );
+
+  // Auto-play: one step each time the wait runs out. A step changes `active`, which starts
+  // the next wait; so does a step the visitor takes, which gives them the full time to read.
+  useEffect(() => {
+    if (!running || !autoPlayMs) return;
+    const timer = window.setTimeout(() => step(1), autoPlayMs);
+    return () => window.clearTimeout(timer);
+  }, [running, autoPlayMs, active, step]);
+
+  // It only plays while it can be seen.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || !auto || typeof IntersectionObserver === "undefined") return;
+    const views = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
+      threshold: 0.5,
     });
+    const onVisibility = () => setTabShown(!document.hidden);
+    views.observe(wrap);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      views.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [auto]);
+
+  // Keyboard focus holds it still; a mouse click on a button doesn't, or it would never start again.
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target.matches(":focus-visible")) setFocused(true);
+  };
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   };
 
   const arrow = buttonVariants({ variant: "secondary" }, "size-11 bg-bg p-0");
 
   return (
-    <div className={className}>
+    <div
+      ref={wrapRef}
+      className={className}
+      onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">{header}</div>
         {loops && (
           <div className="flex items-center gap-2">
+            {auto && (
+              <button
+                type="button"
+                aria-label={playing ? "Pause sliding" : "Resume sliding"}
+                onClick={() => setPlaying(!playing)}
+                className={arrow}
+              >
+                {playing ? (
+                  <Pause aria-hidden className="size-4" />
+                ) : (
+                  <Play aria-hidden className="size-4" />
+                )}
+              </button>
+            )}
             <button
               type="button"
               aria-label={`Previous ${noun}`}
@@ -137,8 +219,8 @@ export function Carousel({
               <ChevronLeft aria-hidden className="size-5" />
             </button>
             <p
-              aria-live="polite"
-              className="m-0 min-w-12 text-center font-display text-label tabular-nums"
+              aria-live={running ? "off" : "polite"}
+              className="relative m-0 min-w-12 text-center font-display text-label tabular-nums"
             >
               <span aria-hidden="true">
                 {active + 1} / {count}
@@ -146,6 +228,15 @@ export function Carousel({
               <span className="sr-only">
                 {noun.charAt(0).toUpperCase() + noun.slice(1)} {active + 1} of {count}
               </span>
+              {/* Fills over the wait before the next slide; starts again with each wait. */}
+              {running && (
+                <span
+                  key={active}
+                  aria-hidden="true"
+                  className="tpb-autoplay-bar"
+                  style={{ animationDuration: `${autoPlayMs}ms` }}
+                />
+              )}
             </p>
             <button
               type="button"
