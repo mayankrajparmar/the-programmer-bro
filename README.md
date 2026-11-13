@@ -360,6 +360,11 @@ Vercel builds every push. Production is `main`; every other branch gets a previe
 - `NEXT_PUBLIC_SITE_URL` overrides the canonical origin, for a staging site.
 - The share image is `src/app/opengraph-image.png` (1200 × 630). Replace the file to change it.
 
+## Roadmap
+
+What we plan to build next, including the plan for offline lessons, is in
+[ROADMAP.md](ROADMAP.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and pull requests.
