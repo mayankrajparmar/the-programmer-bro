@@ -1,6 +1,7 @@
-import { AtSign, ExternalLink, Mail } from "lucide-react";
+import { ExternalLink, Mail } from "lucide-react";
 import type { MDXComponents } from "mdx/types";
 import type { ReactNode } from "react";
+import { SocialIcon } from "@/components/brand/social-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { InlineCode } from "@/components/ui/code-block";
@@ -37,7 +38,7 @@ export function ContactOptions() {
   const options = [
     {
       key: "email",
-      icon: Mail,
+      icon: <Mail aria-hidden className="size-5" />,
       title: "Email",
       body: "For corrections, questions, ideas and data requests. We reply within a few days.",
       href: `mailto:${site.contactEmail}`,
@@ -46,7 +47,7 @@ export function ContactOptions() {
     },
     ...site.social.map((profile) => ({
       key: profile.label,
-      icon: AtSign,
+      icon: <SocialIcon label={profile.label} />,
       title: profile.label,
       body: `Follow along, or send us a message on ${profile.label}.`,
       href: profile.href,
@@ -55,12 +56,12 @@ export function ContactOptions() {
     })),
   ];
   return (
-    <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-      {options.map(({ key, icon: Icon, title, body, href, action, external }, index) => (
-        <li key={key} className={cn("min-w-0", index === 0 && "sm:col-span-2")}>
+    <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 md:grid-cols-3">
+      {options.map(({ key, icon, title, body, href, action, external }, index) => (
+        <li key={key} className={cn("min-w-0", index === 0 && "col-span-full")}>
           <Card className="h-full content-start gap-3">
             <span className="flex size-11 items-center justify-center rounded-md border border-border bg-surface-raised">
-              <Icon aria-hidden className="size-5" />
+              {icon}
             </span>
             <CardTitle as="h2">{title}</CardTitle>
             <CardBody className="text-body">{body}</CardBody>

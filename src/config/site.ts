@@ -22,11 +22,13 @@ export const site = {
     url: "https://me.theprogrammerbro.in",
   },
   /**
-   * The coming-soon page shows a button for each profile listed here, in this order.
-   * Add X and YouTube here when those profiles exist.
+   * Our social profiles, in this order, wherever the site links to them: the footer (as
+   * icons), Contact, the coming-soon page and the organisation's structured data. Add
+   * YouTube here when that profile exists.
    */
   social: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/the-programmer-bro/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/theprogrammerbro/" },
+    { label: "X", href: "https://x.com/programmerbroAI" },
     { label: "Instagram", href: "https://www.instagram.com/theprogrammerbro/" },
   ] as SocialLink[],
 } as const;

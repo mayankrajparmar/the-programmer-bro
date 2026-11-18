@@ -14,7 +14,21 @@ test.describe("site layout", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design system");
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Privacy" })).toBeVisible();
-    await expect(footer.getByRole("link", { name: /^LinkedIn/ })).toBeVisible();
+    // Social profiles are icons, each named for screen readers.
+    const follow = footer.getByRole("list", { name: "Follow us" });
+    await expect(follow.getByRole("link")).toHaveCount(3);
+    await expect(follow.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/company/theprogrammerbro/",
+    );
+    await expect(follow.getByRole("link", { name: /^X / })).toHaveAttribute(
+      "href",
+      "https://x.com/programmerbroAI",
+    );
+    await expect(follow.getByRole("link", { name: /^Instagram/ })).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/theprogrammerbro/",
+    );
     const nav = footer.getByRole("navigation", { name: "Footer" });
     await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
       "Explore",
