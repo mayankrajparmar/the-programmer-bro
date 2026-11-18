@@ -1,6 +1,6 @@
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
+import { SocialIcon } from "@/components/brand/social-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { FOOTER_GROUPS } from "@/config/navigation";
 import { site } from "@/config/site";
@@ -26,20 +26,21 @@ export function SiteFooter() {
             Free lessons that teach AI from the basics to expert level, in plain English.
           </p>
           {site.social.length > 0 && (
-            <ul aria-label="Follow us" className="m-0 flex list-none flex-wrap gap-3 p-0">
+            <ul aria-label="Follow us" className="m-0 flex list-none flex-wrap gap-2 p-0">
               {site.social.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     target="_blank"
                     rel="me noopener"
-                    className={buttonVariants({ variant: "secondary" }, "group bg-bg")}
+                    aria-label={`${link.label} (opens in a new tab)`}
+                    title={link.label}
+                    className={buttonVariants(
+                      { variant: "secondary" },
+                      "size-11 bg-bg p-0 text-text hover:border-amber hover:text-accent-text",
+                    )}
                   >
-                    {link.label} <span className="sr-only">(opens in a new tab)</span>
-                    <ExternalLink
-                      aria-hidden
-                      className="size-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
+                    <SocialIcon label={link.label} />
                   </a>
                 </li>
               ))}

@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import { SocialIcon } from "@/components/brand/social-icon";
 import { buttonVariants } from "@/components/ui/button";
 import type { SocialLink } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function FollowLinks({
                 "group w-full bg-bg px-3 py-3 sm:w-auto sm:px-5",
               )}
             >
+              <SocialIcon label={link.label} className="size-4" />
               {link.label} <span className="sr-only">(opens in a new tab)</span>
               <ExternalLink
                 aria-hidden

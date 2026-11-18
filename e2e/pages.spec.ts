@@ -31,6 +31,10 @@ test.describe("site pages", () => {
       "target",
       "_blank",
     );
+    await expect(page.getByRole("link", { name: /^Visit X/ })).toHaveAttribute(
+      "href",
+      "https://x.com/programmerbroAI",
+    );
   });
 
   for (const theme of ["dark", "light"] as const) {
