@@ -7,6 +7,7 @@ import { InView } from "@/components/ui/in-view";
 import { LevelMeter } from "@/components/ui/level-meter";
 import { Spotlight } from "@/components/ui/spotlight";
 import { Tag } from "@/components/ui/tag";
+import { stagger } from "@/lib/motion";
 import type { UpcomingTrack } from "../schema";
 import type { Track } from "../server/content";
 import { ComingNext } from "./coming-next";
@@ -30,7 +31,7 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
             {tracks.map((track) => {
               const published = track.lessons.filter((lesson) => lesson.published).length;
               return (
-                <li key={track.slug} className="tpb-in grid min-w-0">
+                <InView as="li" key={track.slug} className="tpb-rise-card grid min-w-0">
                   <Card
                     as="div"
                     spot
@@ -58,8 +59,12 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
 
                     <InView>
                       <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-                        {track.modules.map((module) => (
-                          <li key={module.id} className="grid min-w-0">
+                        {track.modules.map((module, index) => (
+                          <li
+                            key={module.id}
+                            className="tpb-rise-card grid min-w-0"
+                            style={stagger(index + 2)}
+                          >
                             <Link
                               href={`${track.href}#module-${module.id.toLowerCase()}`}
                               className="tpb-lift flex min-h-[88px] items-center gap-4 rounded-md border border-border bg-surface-raised p-3 text-text no-underline transition-[border-color,translate] duration-200 ease-tpb [--lift:2px] hover:border-border-strong hover:text-text"
@@ -78,7 +83,7 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
                       </ol>
                     </InView>
                   </Card>
-                </li>
+                </InView>
               );
             })}
           </ul>

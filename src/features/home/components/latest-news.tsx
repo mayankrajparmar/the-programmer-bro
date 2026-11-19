@@ -1,6 +1,7 @@
 import { ArrowRight, Newspaper } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { InView } from "@/components/ui/in-view";
 import { Spotlight } from "@/components/ui/spotlight";
 import { NewsCard, toNewsView, type NewsItem } from "@/features/news";
 import { stagger } from "@/lib/motion";
@@ -13,13 +14,13 @@ import { cn } from "@/lib/utils";
 export function LatestNews({ items, className }: { items: NewsItem[]; className?: string }) {
   const stories = items.slice(0, 3).map(toNewsView);
   return (
-    <section aria-labelledby="news-title" className={className}>
-      <div className="tpb-reveal mb-6 flex flex-wrap items-end justify-between gap-3">
+    <InView as="section" aria-labelledby="news-title" className={className}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="news-title" className="m-0 mb-2 font-display text-h2">
+          <h2 id="news-title" className="tpb-rise-mask m-0 mb-2 font-display text-h2">
             Latest AI news
           </h2>
-          <p className="m-0 text-text-muted">
+          <p className="tpb-rise m-0 text-text-muted" style={stagger(1)}>
             Summarised in plain English, each story linked to its source.
           </p>
         </div>
@@ -39,12 +40,12 @@ export function LatestNews({ items, className }: { items: NewsItem[]; className?
               <li
                 key={story.id}
                 className={cn(
-                  "tpb-reveal grid min-w-0",
+                  "tpb-rise-card grid min-w-0",
                   index > 0 && "lg:col-span-5",
                   index === 0 && (stories.length > 1 ? "lg:col-span-7" : "lg:col-span-12"),
                   index === 0 && stories.length > 2 && "lg:row-span-2",
                 )}
-                style={stagger(index)}
+                style={stagger(index + 2)}
               >
                 <NewsCard story={story} size={index === 0 ? "lead" : "compact"} spot />
               </li>
@@ -68,6 +69,6 @@ export function LatestNews({ items, className }: { items: NewsItem[]; className?
           <ArrowRight aria-hidden className="size-4 group-hover:translate-x-[3px]" />
         </Link>
       </div>
-    </section>
+    </InView>
   );
 }

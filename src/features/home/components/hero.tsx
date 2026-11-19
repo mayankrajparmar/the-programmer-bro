@@ -28,11 +28,13 @@ export function Hero({
   lessons: StageLessons;
 }) {
   return (
-    <div className="relative overflow-hidden border-b border-border">
-      <LiveDotField />
+    <div className="tpb-parallax relative overflow-hidden border-b border-border">
+      <div className="tpb-parallax-back">
+        <LiveDotField />
+      </div>
       <section
         aria-labelledby="hero-title"
-        className="relative mx-auto flex max-w-page flex-wrap items-center gap-x-12 gap-y-8 px-4 py-12 sm:px-6 sm:py-16"
+        className="tpb-parallax-front relative mx-auto flex max-w-page flex-wrap items-center gap-x-12 gap-y-8 px-4 py-12 sm:px-6 sm:py-16"
       >
         <div className="flex min-w-0 flex-[1_1_400px] flex-col items-start gap-6">
           {/* The display style drops to 36px below 640px wide (design-system note). */}

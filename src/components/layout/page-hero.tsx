@@ -5,7 +5,7 @@ import { delay } from "@/lib/motion";
 /**
  * The band that opens every page after the home page: breadcrumbs, the page's one h1 rising
  * in word by word, a lead paragraph and a line of details, over the dot field that lights up
- * under the pointer. `aside` sits to the right of the text on wide screens.
+ * under the pointer. As the page scrolls, the field drifts behind and the text rises away. `aside` sits to the right of the text on wide screens.
  */
 export function PageHero({
   title,
@@ -28,9 +28,11 @@ export function PageHero({
   const after = 0.1 + words.length * 0.05;
 
   return (
-    <div className="relative overflow-hidden border-b border-border">
-      <DotField signals={false} />
-      <header className="relative mx-auto flex max-w-page flex-wrap items-end justify-between gap-x-12 gap-y-6 px-4 pb-10 sm:px-6 sm:pb-12">
+    <div className="tpb-parallax relative overflow-hidden border-b border-border">
+      <div className="tpb-parallax-back">
+        <DotField signals={false} />
+      </div>
+      <header className="tpb-parallax-front relative mx-auto flex max-w-page flex-wrap items-end justify-between gap-x-12 gap-y-6 px-4 pb-10 sm:px-6 sm:pb-12">
         <div className="flex max-w-lesson min-w-0 flex-[1_1_480px] flex-col items-start gap-4">
           {breadcrumbs ? (
             <Breadcrumbs className="tpb-in pt-6" items={breadcrumbs} />

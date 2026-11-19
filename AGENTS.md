@@ -42,7 +42,9 @@ code. The rules that matter most:
   `@/lib/motion`. Animations play once, and reduced motion turns them off. The home page's
   prompt machine, dot field and testimonial carousel are the only things that move by
   themselves: each needs a Pause button, stops when it is off screen, and rests (the carousel
-  stays put) with reduced motion or without script.
+  stays put) with reduced motion or without script. Sections rise in as they scroll into view:
+  wrap them in `<InView>` and mark the parts `tpb-rise`, `tpb-rise-card` or `tpb-rise-mask`
+  (headings); bands with a dot field use `tpb-parallax`. Never hide content any other way.
 - **Accessibility:** tap targets at least 44px, visible focus, one `h1` per page, text alternatives
   for diagrams. The browser tests run axe on every page in both themes.
 - **Data and secrets:** only `NEXT_PUBLIC_*` values may reach the browser. The service-role client
