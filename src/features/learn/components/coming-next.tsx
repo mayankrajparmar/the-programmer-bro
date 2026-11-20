@@ -24,18 +24,24 @@ export function ComingNext({
 }) {
   if (tracks.length === 0) return null;
   return (
-    <section aria-labelledby="next-title" className={className}>
-      <div className="tpb-reveal">
-        <h2 id="next-title" className="m-0 mb-2 font-display text-h2">
+    <InView as="section" aria-labelledby="next-title" className={className}>
+      <div>
+        <h2 id="next-title" className="tpb-rise-mask m-0 mb-2 font-display text-h2">
           Coming next
         </h2>
-        <p className="m-0 mb-6 text-text-muted">The tracks we&apos;re writing after {after}.</p>
+        <p className="tpb-rise m-0 mb-6 text-text-muted" style={stagger(1)}>
+          The tracks we&apos;re writing after {after}.
+        </p>
       </div>
-      <InView>
+      <div>
         <Spotlight>
           <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {tracks.map((track, index) => (
-              <li key={track.title} className="tpb-reveal grid min-w-0" style={stagger(index % 3)}>
+              <li
+                key={track.title}
+                className="tpb-rise-card grid min-w-0"
+                style={stagger(index + 2)}
+              >
                 <Card
                   as="div"
                   spot
@@ -62,7 +68,7 @@ export function ComingNext({
             ))}
           </ul>
         </Spotlight>
-      </InView>
-    </section>
+      </div>
+    </InView>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { InView } from "@/components/ui/in-view";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { summarizeProgress } from "../progress/summary";
 import { useHydrated, useProgress } from "../progress/use-progress";
@@ -97,17 +98,23 @@ export function TrackOverview({
         const doneHere = module.lessons.filter((lesson) => done.has(lesson.key)).length;
         const headingId = `module-${module.id.toLowerCase()}`;
         return (
-          <section key={module.id} aria-labelledby={headingId} className="pt-12">
-            <InView className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <InView as="section" key={module.id} aria-labelledby={headingId} className="pt-12">
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               <ModuleGlyph id={module.id} className="h-12 w-[72px] flex-none max-sm:hidden" />
-              <h2 id={headingId} className="m-0 flex-auto scroll-mt-6 font-display text-h2">
+              <h2
+                id={headingId}
+                className="tpb-rise-mask m-0 flex-auto scroll-mt-6 font-display text-h2"
+              >
                 Module {module.id} · {module.title}
               </h2>
-              <span className="text-small text-text-muted">
+              <span className="tpb-rise text-small text-text-muted" style={stagger(1)}>
                 {moduleMeta(module.lessons.length, published, doneHere)}
               </span>
-            </InView>
-            <ol className="m-0 list-none overflow-hidden rounded-lg border border-border bg-surface p-0">
+            </div>
+            <ol
+              className="tpb-rise-card m-0 list-none overflow-hidden rounded-lg border border-border bg-surface p-0"
+              style={stagger(2)}
+            >
               {module.lessons.map((lesson, index) => (
                 <li key={lesson.key} className={cn(index > 0 && "border-t border-border")}>
                   <LessonRow
@@ -125,7 +132,7 @@ export function TrackOverview({
                 </li>
               ))}
             </ol>
-          </section>
+          </InView>
         );
       })}
     </>

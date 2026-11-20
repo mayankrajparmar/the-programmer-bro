@@ -595,22 +595,116 @@
   }
 
   /*
-   * Rises in as it scrolls into view; set --i on siblings to stagger them. Driven by
-   * the scroll position, so browsers without scroll timelines simply show it.
+   * Rising in on scroll. Inside an <InView>, each part marked tpb-rise (a block),
+   * tpb-rise-card (a card, which also grows a little) or tpb-rise-mask (a heading, which
+   * slides up from behind its own edge) waits out of sight until the InView comes into view,
+   * then plays once, staggered by --i. Parts wait only under html[data-motion], which the head
+   * script sets when motion isn't reduced, so without script nothing is ever hidden.
    */
+  html[data-motion]
+    [data-inview-group]:not([data-inview])
+    :is(.tpb-rise, .tpb-rise-card, .tpb-rise-mask),
+  html[data-motion] [data-inview-group]:not([data-inview]):is(.tpb-rise, .tpb-rise-card) {
+    opacity: 0;
+  }
+
+  html[data-motion] [data-inview]:is(.tpb-rise, .tpb-rise-card) {
+    animation: tpb-rise-card 0.9s var(--ease-tpb) calc(var(--i, 0) * 90ms) both;
+  }
+
+  html[data-motion] [data-inview] .tpb-rise {
+    animation: tpb-rise-in 0.8s var(--ease-tpb) calc(var(--i, 0) * 90ms + var(--d, 0s)) both;
+  }
+
+  html[data-motion] [data-inview] .tpb-rise-card {
+    animation: tpb-rise-card 0.9s var(--ease-tpb) calc(var(--i, 0) * 90ms + var(--d, 0s)) both;
+  }
+
+  html[data-motion] [data-inview] .tpb-rise-mask {
+    animation: tpb-rise-mask 0.9s var(--ease-tpb) var(--d, 0s) both;
+  }
+
+  /*
+   * Parallax. A band marked tpb-parallax (the hero, every page hero, the closing band) names
+   * its own pass across the screen; inside it, tpb-parallax-back (the dot field) drifts the
+   * other way, so it seems further away, and tpb-parallax-front (the band's content) rises
+   * and fades a little as the band leaves the top. Driven by the scroll position, so browsers
+   * without scroll timelines, and reduced motion, simply hold still.
+   */
+  .tpb-parallax-back {
+    position: absolute;
+    inset: -12% 0;
+    pointer-events: none;
+  }
+
   @supports (animation-timeline: view()) {
-    .tpb-reveal {
-      animation: tpb-reveal linear both;
+    .tpb-parallax {
+      view-timeline: --tpb-band block;
+    }
+
+    .tpb-parallax-back {
+      animation: tpb-drift linear both;
+      animation-timeline: --tpb-band;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .tpb-parallax-front {
+      animation: tpb-leave linear both;
+      animation-timeline: --tpb-band;
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* A lesson's figures, callouts and tables ease in as they enter; the prose stays still. */
+    .tpb-prose > :is(figure, aside, section, .tpb-table) {
+      animation: tpb-rise-in linear both;
       animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 4%) entry calc(40% + var(--i, 0) * 4%);
+      animation-range: entry 0% entry 70%;
     }
   }
 }
 
-@keyframes tpb-reveal {
+@keyframes tpb-rise-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(32px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes tpb-rise-card {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+    filter: blur(6px);
+  }
+}
+
+@keyframes tpb-rise-mask {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(60%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-50%);
+    transform: none;
+  }
+}
+
+@keyframes tpb-drift {
+  from {
+    transform: translateY(-9%);
+  }
+  to {
+    transform: translateY(9%);
+  }
+}
+
+@keyframes tpb-leave {
+  to {
+    opacity: 0.2;
+    transform: translateY(-56px);
   }
 }
 

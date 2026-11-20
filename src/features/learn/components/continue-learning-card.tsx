@@ -3,8 +3,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { InView } from "@/components/ui/in-view";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Tag } from "@/components/ui/tag";
+import { stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { summarizeProgress } from "../progress/summary";
 import { useProgress } from "../progress/use-progress";
@@ -60,11 +62,14 @@ export function ContinueLearningCard({
   }
 
   return (
-    <section aria-labelledby="continue-title" className={className}>
-      <h2 id="continue-title" className="m-0 mb-6 font-display text-h2">
+    <InView as="section" aria-labelledby="continue-title" className={className}>
+      <h2 id="continue-title" className="tpb-rise-mask m-0 mb-6 font-display text-h2">
         {started ? "Continue learning" : "Start here"}
       </h2>
-      <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 rounded-lg border border-border bg-surface p-4 sm:p-6">
+      <div
+        className="tpb-rise-card flex flex-wrap items-center justify-between gap-x-12 gap-y-6 rounded-lg border border-border bg-surface p-4 sm:p-6"
+        style={stagger(1)}
+      >
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="m-0 font-display text-h3">{track.title}</h3>
@@ -100,6 +105,6 @@ export function ContinueLearningCard({
           <p className="m-0 text-small text-text-muted">{note}</p>
         </div>
       </div>
-    </section>
+    </InView>
   );
 }

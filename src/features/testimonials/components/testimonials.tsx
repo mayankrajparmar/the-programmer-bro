@@ -1,8 +1,10 @@
 import { Quote } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Carousel } from "@/components/ui/carousel";
+import { InView } from "@/components/ui/in-view";
 import { Spotlight } from "@/components/ui/spotlight";
 import { Tag } from "@/components/ui/tag";
+import { stagger } from "@/lib/motion";
 import type { TestimonialList } from "../server/testimonials";
 
 /** The first letters of up to two words of a name, for the round badge beside it. */
@@ -28,17 +30,23 @@ export function Testimonials({
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="voices-title" aria-roledescription="carousel" className={className}>
+    <InView
+      as="section"
+      aria-labelledby="voices-title"
+      aria-roledescription="carousel"
+      className={className}
+    >
       <Spotlight>
         <Carousel
           noun="quote"
           autoPlayMs={5000}
+          rowClassName="tpb-rise-card [--i:2]"
           header={
             <>
-              <h2 id="voices-title" className="m-0 mb-2 font-display text-h2">
+              <h2 id="voices-title" className="tpb-rise-mask m-0 mb-2 font-display text-h2">
                 What learners say
               </h2>
-              <p className="m-0 text-text-muted">
+              <p className="tpb-rise m-0 text-text-muted" style={stagger(1)}>
                 {sample
                   ? "Sample cards, shown on previews only. The live site hides this section until real quotes are added."
                   : "In their own words, shared with their permission."}
@@ -85,6 +93,6 @@ export function Testimonials({
           }))}
         />
       </Spotlight>
-    </section>
+    </InView>
   );
 }

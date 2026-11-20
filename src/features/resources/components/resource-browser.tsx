@@ -4,8 +4,9 @@ import { ArrowRight, Check, SearchX } from "lucide-react";
 import { Fragment, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { AdSlot } from "@/components/ui/ad-slot";
+import { InView } from "@/components/ui/in-view";
 import { LEVELS, type Level } from "@/config/levels";
-import { delay } from "@/lib/motion";
+import { delay, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { emptyMessage, filterResources } from "../filter";
 import { RESOURCE_TYPES, type ResourceType } from "../types";
@@ -35,9 +36,14 @@ export function ResourceBrowser({ resources }: { resources: ResourceView[] }) {
         <ul className="m-0 mt-4 grid list-none gap-6 p-0 md:grid-cols-2">
           {shown.map((resource, index) => (
             <Fragment key={resource.id}>
-              <li className="min-w-0">
+              <InView
+                as="li"
+                className="tpb-rise-card min-w-0"
+                // Side by side on wider screens, so the right-hand card follows the left.
+                style={stagger(index % 2)}
+              >
                 <ResourceCard resource={resource} />
-              </li>
+              </InView>
               {/* Ads go after the third card, once they switch on in Stage 4. */}
               {index === 2 && <AdSlot className="my-0 max-w-none md:col-span-2" />}
             </Fragment>

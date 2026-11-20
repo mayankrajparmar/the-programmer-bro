@@ -2,8 +2,10 @@ import Link from "next/link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { SocialIcon } from "@/components/brand/social-icon";
 import { buttonVariants } from "@/components/ui/button";
+import { InView } from "@/components/ui/in-view";
 import { FOOTER_GROUPS } from "@/config/navigation";
 import { site } from "@/config/site";
+import { stagger } from "@/lib/motion";
 import { FooterCredits } from "./footer-credits";
 
 const linkClass =
@@ -19,8 +21,8 @@ export function SiteFooter() {
   return (
     <footer className="relative mt-16 bg-surface">
       <div aria-hidden="true" className="tpb-edge" />
-      <div className="mx-auto grid max-w-page gap-10 px-4 pt-10 pb-8 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="flex max-w-[400px] flex-col items-start gap-4">
+      <InView className="mx-auto grid max-w-page gap-10 px-4 pt-10 pb-8 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="tpb-rise flex max-w-[400px] flex-col items-start gap-4">
           <BrandLockup href="/" />
           <p className="m-0 text-text-muted">
             Free lessons that teach AI from the basics to expert level, in plain English.
@@ -49,8 +51,8 @@ export function SiteFooter() {
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
-          {FOOTER_GROUPS.map((group) => (
-            <div key={group.title}>
+          {FOOTER_GROUPS.map((group, index) => (
+            <div key={group.title} className="tpb-rise" style={stagger(index + 1)}>
               <h2 className={headingClass}>{group.title}</h2>
               <ul className="m-0 list-none p-0">
                 {group.links.map((link) => (
@@ -64,7 +66,7 @@ export function SiteFooter() {
             </div>
           ))}
         </nav>
-      </div>
+      </InView>
 
       <div className="border-t border-border">
         <FooterCredits className="mx-auto max-w-page px-4 py-4 sm:px-6" />

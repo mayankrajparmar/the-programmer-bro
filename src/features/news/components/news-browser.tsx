@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronDown, Newspaper } from "lucide-react";
 import { Fragment, useState, useSyncExternalStore } from "react";
 import { AdSlot } from "@/components/ui/ad-slot";
 import { buttonVariants } from "@/components/ui/button";
+import { InView } from "@/components/ui/in-view";
 import { adsEnabled } from "@/config/ads";
 import { delay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -116,9 +117,9 @@ export function NewsBrowser({ stories }: { stories: NewsView[] }) {
               >
                 {day.items.map((story) => (
                   <Fragment key={story.id}>
-                    <li>
+                    <InView as="li" className="tpb-rise-card">
                       <NewsCard story={story} spot />
-                    </li>
+                    </InView>
                     {story.id === adAfter && (
                       <li>
                         <AdSlot className="my-0 max-w-none" />

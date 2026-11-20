@@ -1,14 +1,21 @@
 "use client";
 
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type HTMLAttributes, useEffect, useRef, useState } from "react";
+
+type Tag = "div" | "section" | "ul" | "ol" | "li" | "header";
 
 /**
- * A div that sets `data-inview="true"` the first time it scrolls into view, so CSS can start
- * an animation at that moment (see the tpb-glyph classes). Without script it never sets it,
- * and its contents simply rest in their finished state.
+ * An element that sets `data-inview="true"` the first time it scrolls into view, so CSS can
+ * start an animation at that moment: the tpb-rise classes (sections and cards rising in) and
+ * the tpb-glyph classes (module diagrams). Without script it never sets it, and everything
+ * inside simply rests in its finished state; see `motionInitScript`.
  */
-export function InView({ children, ...props }: ComponentProps<"div">) {
-  const ref = useRef<HTMLDivElement>(null);
+export function InView({
+  as: Element = "div",
+  children,
+  ...props
+}: HTMLAttributes<HTMLElement> & { as?: Tag }) {
+  const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
 
   useEffect(() => {
@@ -20,15 +27,21 @@ export function InView({ children, ...props }: ComponentProps<"div">) {
         setSeen(true);
         views.disconnect();
       },
-      { threshold: 0.25 },
+      // Once its top is a little way up the screen, however tall it is.
+      { rootMargin: "0px 0px -12% 0px" },
     );
     views.observe(element);
     return () => views.disconnect();
   }, []);
 
   return (
-    <div ref={ref} data-inview={seen ? "true" : undefined} {...props}>
+    <Element
+      ref={ref as React.Ref<never>}
+      data-inview-group=""
+      data-inview={seen ? "true" : undefined}
+      {...props}
+    >
       {children}
-    </div>
+    </Element>
   );
 }

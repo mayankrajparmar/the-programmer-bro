@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { allowIndexing, site } from "@/config/site";
 import { isLive } from "@/config/site-mode";
+import { motionInitScript } from "@/lib/reduced-motion";
 import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/globals.css";
@@ -51,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Applies a saved light/dark choice before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Lets content rise in as it scrolls into view, unless motion is reduced. */}
+        <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
       </head>
       <body>{children}</body>
     </html>

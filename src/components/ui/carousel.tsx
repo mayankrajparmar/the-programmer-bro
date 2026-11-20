@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/reduced-motion";
+import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
 /** How long the row must rest before a visitor counts as having stopped scrolling. */
@@ -42,6 +43,7 @@ export function Carousel({
   header,
   autoPlayMs,
   className,
+  rowClassName,
 }: {
   slides: { key: string; content: React.ReactNode }[];
   /** What one slide is, in lower case, for the labels: "quote" gives "Next quote". */
@@ -51,6 +53,8 @@ export function Carousel({
   /** Move to the next slide after this long. Leave out for a carousel that only moves when asked. */
   autoPlayMs?: number;
   className?: string;
+  /** Extra classes for the row of slides, e.g. an entrance animation. */
+  rowClassName?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLUListElement>(null);
@@ -254,7 +258,10 @@ export function Carousel({
         ref={rowRef}
         tabIndex={0}
         aria-label={`${noun}s`}
-        className="tpb-carousel relative m-0 list-none p-0 py-1 [--slide:86%] sm:[--slide:68%] lg:[--slide:52%]"
+        className={cn(
+          "tpb-carousel relative m-0 list-none p-0 py-1 [--slide:86%] sm:[--slide:68%] lg:[--slide:52%]",
+          rowClassName,
+        )}
       >
         {copies.flatMap((copy) =>
           slides.map((slide, index) => (
