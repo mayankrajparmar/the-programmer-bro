@@ -1,0 +1,93 @@
+{
+  "$comment": "The Track 2 lesson plan, approved as a path before any lesson is written. Order here is lesson order. A lesson becomes a page when its NN-slug.mdx file and content/quizzes/<slug>.json exist; until then it shows as coming soon.",
+  "slug": "prompt-engineering",
+  "order": 2,
+  "title": "Prompt Engineering",
+  "description": "Write prompts that get useful, reliable answers, from your first prompt to tested prompts for coding and everyday work.",
+  "level": "Beginner",
+  "modules": [
+    {
+      "id": "A",
+      "title": "Foundations",
+      "lessons": [
+        {
+          "slug": "what-is-a-prompt",
+          "title": "What is a prompt, really?",
+          "summary": "What the model actually sees, and why the same question worded two ways gets different answers"
+        },
+        {
+          "slug": "say-what-you-want",
+          "title": "Say exactly what you want",
+          "summary": "Name the task, the reader, the format and the length"
+        },
+        {
+          "slug": "context-and-why",
+          "title": "Give context and the reason why",
+          "summary": "The ‘new colleague’ test, and why giving the reason behind a rule helps"
+        },
+        {
+          "slug": "examples",
+          "title": "Show, don't just tell: examples",
+          "summary": "Add a few varied examples, and spot when the model copies them too closely"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Techniques",
+      "lessons": [
+        {
+          "slug": "roles-and-system-prompts",
+          "title": "Roles and system prompts",
+          "summary": "Use a role to set tone and focus, and know what a role can't do"
+        },
+        {
+          "slug": "structure-long-prompts",
+          "title": "Structure a long prompt",
+          "summary": "Keep instructions apart from material, with the document first and the question last"
+        },
+        {
+          "slug": "room-to-think",
+          "title": "Give the model room to think",
+          "summary": "Ask for reasoning before the answer, and know when a reasoning model doesn't need it"
+        },
+        {
+          "slug": "output-format",
+          "title": "Get the format you need",
+          "summary": "Ask for a table, a list or JSON by showing the shape you want"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Real work",
+      "lessons": [
+        {
+          "slug": "prompt-chaining",
+          "title": "Break big tasks into steps",
+          "summary": "Split one big prompt into outline, draft and review"
+        },
+        {
+          "slug": "prompts-for-coding",
+          "title": "Prompts for coding",
+          "summary": "Give the code, the error, what you expected and your limits, and ask for a plan first"
+        },
+        {
+          "slug": "honest-answers",
+          "title": "Keep answers honest",
+          "summary": "Let the model say ‘I don't know’, answer only from your text, and spot instructions hidden in pasted text"
+        },
+        {
+          "slug": "test-your-prompts",
+          "title": "Test and improve your prompts",
+          "summary": "Build a small test set, change one thing at a time and compare"
+        },
+        {
+          "slug": "capstone",
+          "title": "Capstone: build a prompt from start to finish",
+          "summary": "Take one real task from a rough first prompt to a tested one"
+        }
+      ]
+    }
+  ]
+}

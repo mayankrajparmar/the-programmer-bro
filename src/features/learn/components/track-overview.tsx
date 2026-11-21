@@ -9,6 +9,7 @@ import { stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { summarizeProgress } from "../progress/summary";
 import { useHydrated, useProgress } from "../progress/use-progress";
+import { trackStatus } from "../status";
 import { ModuleGlyph } from "./module-glyph";
 
 /*
@@ -34,9 +35,11 @@ export interface TrackModuleView {
 }
 
 export function TrackOverview({
+  trackSlug,
   trackTitle,
   modules,
 }: {
+  trackSlug: string;
   trackTitle: string;
   modules: TrackModuleView[];
 }) {
@@ -47,51 +50,67 @@ export function TrackOverview({
   const total = lessons.length;
   const next = lessons.find((lesson) => lesson.key === upNext);
   const firstVisit = doneCount === 0;
-  const complete = lessons.every((lesson) => lesson.published);
+  const status = trackStatus(lessons);
 
   return (
     <>
-      <section
-        aria-label="Your progress"
-        className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6"
-      >
-        <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-2">
-          <div className="flex max-w-[640px] items-center gap-4">
-            <ProgressBar
-              label={`${trackTitle} progress`}
-              value={doneCount}
-              max={total}
-              valueText={`${doneCount} of ${total} lessons done`}
-              className="flex-auto"
-            />
-            <span className="flex-none font-display text-label">
-              {doneCount} of {total} lessons done
-            </span>
-          </div>
-          <p className="m-0 text-small text-text-muted">
-            {firstVisit
-              ? "We'll save your progress in this browser."
-              : "Your progress is saved in this browser."}
-          </p>
-        </div>
-        {next ? (
-          <Link href={next.href} className={buttonVariants({ variant: "primary" }, "group px-5")}>
-            {firstVisit && next.number === 1
-              ? "Start lesson 1"
-              : `${firstVisit ? "Start" : "Continue"}: Lesson ${next.number}`}
-            <ArrowRight aria-hidden className="size-4 group-hover:translate-x-[3px]" />
-          </Link>
-        ) : (
-          hydrated &&
-          doneCount > 0 && (
-            <p className="m-0 font-display text-label">
-              {complete
-                ? "You've finished every lesson in this track."
-                : "You're up to date. New lessons arrive every week."}
+      {status === "planned" ? (
+        <section
+          aria-label="About this path"
+          className="tpb-in flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-amber bg-surface p-4 sm:p-6"
+        >
+          <CalendarClock aria-hidden className="size-6 flex-none text-accent-text" />
+          <div className="grid min-w-0 flex-[1_1_420px] gap-1">
+            <p className="m-0 font-display text-label">This is the path the lessons will follow.</p>
+            <p className="m-0 text-small text-text-muted">
+              We&apos;re writing them now. Each lesson opens here as soon as it&apos;s ready, with
+              its quiz.
             </p>
-          )
-        )}
-      </section>
+          </div>
+        </section>
+      ) : (
+        <section
+          aria-label="Your progress"
+          className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6"
+        >
+          <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-2">
+            <div className="flex max-w-[640px] items-center gap-4">
+              <ProgressBar
+                label={`${trackTitle} progress`}
+                value={doneCount}
+                max={total}
+                valueText={`${doneCount} of ${total} lessons done`}
+                className="flex-auto"
+              />
+              <span className="flex-none font-display text-label">
+                {doneCount} of {total} lessons done
+              </span>
+            </div>
+            <p className="m-0 text-small text-text-muted">
+              {firstVisit
+                ? "We'll save your progress in this browser."
+                : "Your progress is saved in this browser."}
+            </p>
+          </div>
+          {next ? (
+            <Link href={next.href} className={buttonVariants({ variant: "primary" }, "group px-5")}>
+              {firstVisit && next.number === 1
+                ? "Start lesson 1"
+                : `${firstVisit ? "Start" : "Continue"}: Lesson ${next.number}`}
+              <ArrowRight aria-hidden className="size-4 group-hover:translate-x-[3px]" />
+            </Link>
+          ) : (
+            hydrated &&
+            doneCount > 0 && (
+              <p className="m-0 font-display text-label">
+                {status === "complete"
+                  ? "You've finished every lesson in this track."
+                  : "You're up to date. More lessons are on the way."}
+              </p>
+            )
+          )}
+        </section>
+      )}
 
       {modules.map((module) => {
         const published = module.lessons.filter((lesson) => lesson.published).length;
@@ -100,7 +119,11 @@ export function TrackOverview({
         return (
           <InView as="section" key={module.id} aria-labelledby={headingId} className="pt-12">
             <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <ModuleGlyph id={module.id} className="h-12 w-[72px] flex-none max-sm:hidden" />
+              <ModuleGlyph
+                track={trackSlug}
+                id={module.id}
+                className="h-12 w-[72px] flex-none max-sm:hidden"
+              />
               <h2
                 id={headingId}
                 className="tpb-rise-mask m-0 flex-auto scroll-mt-6 font-display text-h2"

@@ -2,11 +2,6 @@
   "$comment": "Tracks we're writing next, shown under \"Coming next\" on the home page. Remove a track from this list when its folder (content/learn/<slug>/track.json) is added.",
   "tracks": [
     {
-      "title": "Prompt Engineering",
-      "level": "Beginner",
-      "summary": "Write prompts that get useful, reliable answers."
-    },
-    {
       "title": "Building with LLM APIs",
       "level": "Intermediate",
       "summary": "Call a model from your own code and build a small app around it."

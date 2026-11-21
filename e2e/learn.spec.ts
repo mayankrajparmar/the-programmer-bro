@@ -39,10 +39,33 @@ test.describe("learning section", () => {
     );
     await expect(
       page.getByRole("region", { name: "Coming next" }).getByRole("listitem"),
-    ).toHaveCount(6);
+    ).toHaveCount(5);
+    // Prompt Engineering is listed as a path, with no lessons out yet.
+    await expect(page.getByRole("link", { name: "See the lesson path" })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering",
+    );
+    await expect(page.getByText("13 lessons planned in 3 modules.")).toBeVisible();
     await page.getByRole("link", { name: "Open the track" }).click();
     await expect(page).toHaveURL(TRACK);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("How AI Works");
+  });
+
+  test("shows the Prompt Engineering path with every lesson coming soon", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
+    await expect(page.getByText("13 lessons planned in 3 modules", { exact: true })).toBeVisible();
+    await expect(page.getByText("This is the path the lessons will follow.")).toBeVisible();
+    await expect(page.getByText(/every week/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: /^Module [A-C]/ })).toHaveCount(3);
+    await expect(page.getByText("What is a prompt, really?")).toBeVisible();
+    // No lesson is out, so nothing in the path is a link and there's nothing to start.
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /What is a prompt/ }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^Start lesson/ })).toHaveCount(0);
+    const lesson = await page.goto("/learn/prompt-engineering/what-is-a-prompt");
+    expect(lesson?.status()).toBe(404);
   });
 
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {

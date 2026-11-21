@@ -14,6 +14,7 @@ import {
   type Quiz,
   type UpcomingTrack,
 } from "../schema";
+import { trackStatus } from "../status";
 
 /*
  * Reads the learning content from content/ at build time:
@@ -48,6 +49,8 @@ export interface LessonSummary {
 
 export interface Track {
   slug: string;
+  /** Position among the tracks, from track.json; 1 is the first. */
+  order: number;
   title: string;
   description: string;
   level: Level;
@@ -188,6 +191,7 @@ function loadTrack(trackSlug: string, includeDrafts: boolean): LoadedTrack {
     files,
     track: {
       slug: plan.slug,
+      order: plan.order,
       title: plan.title,
       description: plan.description,
       level: plan.level,
@@ -233,6 +237,22 @@ export function getUpcomingTracks(): UpcomingTrack[] {
   return tracks;
 }
 
+/**
+ * What the home page lists as coming next: tracks whose lesson path is on the site but
+ * have no lesson out yet, linked to that path, then the tracks in coming-next.json.
+ */
+export function getComingNext(): UpcomingTrack[] {
+  const planned = getTracks()
+    .filter((track) => trackStatus(track.lessons) === "planned")
+    .map((track) => ({
+      title: track.title,
+      level: track.level,
+      summary: track.description,
+      href: track.href,
+    }));
+  return [...planned, ...getUpcomingTracks()];
+}
+
 export function getTrackSlugs(): string[] {
   if (!existsSync(LEARN_DIR)) return [];
   return readdirSync(LEARN_DIR, { withFileTypes: true })
@@ -243,8 +263,11 @@ export function getTrackSlugs(): string[] {
     .sort();
 }
 
+/** Every track, in the order their track.json files give. */
 export function getTracks(): Track[] {
-  return getTrackSlugs().flatMap((slug) => loaded(slug)?.track ?? []);
+  return getTrackSlugs()
+    .flatMap((slug) => loaded(slug)?.track ?? [])
+    .sort((a, b) => a.order - b.order);
 }
 
 export function getTrack(slug: string): Track | null {

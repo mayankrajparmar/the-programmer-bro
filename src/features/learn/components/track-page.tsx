@@ -2,6 +2,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { LevelMeter } from "@/components/ui/level-meter";
 import { Tag } from "@/components/ui/tag";
 import { JsonLd } from "@/features/seo";
+import { trackCountLine } from "../status";
 import { lessonKey } from "../progress/progress-store";
 import type { Track } from "../server/content";
 import { trackJsonLd } from "../server/structured-data";
@@ -24,8 +25,6 @@ export function TrackPage({ track }: { track: Track }) {
     })),
   }));
 
-  const complete = track.lessons.every((lesson) => lesson.published);
-
   return (
     <>
       <JsonLd data={trackJsonLd(track)} />
@@ -36,14 +35,11 @@ export function TrackPage({ track }: { track: Track }) {
       >
         <LevelMeter level={track.level} />
         <Tag tone="level">{track.level}</Tag>
-        <span>
-          {track.lessons.length} lessons in {track.modules.length} modules
-          {!complete && ", new lessons every week"}
-        </span>
+        <span>{trackCountLine(track.lessons, track.modules.length)}</span>
       </PageHero>
 
       <div className="mx-auto max-w-page px-4 pt-8 sm:px-6 sm:pt-10">
-        <TrackOverview trackTitle={track.title} modules={modules} />
+        <TrackOverview trackSlug={track.slug} trackTitle={track.title} modules={modules} />
       </div>
     </>
   );

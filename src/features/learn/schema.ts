@@ -15,6 +15,8 @@ export const TrackSchema = z
   .object({
     $comment: z.string().optional(),
     slug,
+    /** Where the track sits among the tracks: 1 is the first, the one the home page leads with. */
+    order: z.number().int().min(1),
     title: z.string().min(1),
     description: z.string().min(1),
     level: z.enum(LEVELS),
@@ -138,7 +140,10 @@ export const ComingNextSchema = z
 export type TrackFile = z.infer<typeof TrackSchema>;
 export type LessonFrontmatter = z.infer<typeof LessonFrontmatterSchema>;
 export type Quiz = z.infer<typeof QuizSchema>;
-export type UpcomingTrack = z.infer<typeof ComingNextSchema>["tracks"][number];
+export type UpcomingTrack = z.infer<typeof ComingNextSchema>["tracks"][number] & {
+  /** Set for a track whose lesson path is already on the site. */
+  href?: string;
+};
 export type QuizQuestion = Quiz["questions"][number];
 export type Source = LessonFrontmatter["sources"][number];
 export type { Level };

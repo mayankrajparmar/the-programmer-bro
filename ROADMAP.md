@@ -7,7 +7,8 @@ its own approval, before any code is written.
 ## Stage 2
 
 - **Prompt Engineering track.** 13 beginner lessons on writing prompts that get useful,
-  reliable answers. A plan was drafted on 10 November 2026 and is on hold.
+  reliable answers. The lesson path is on the site (`/learn/prompt-engineering`); the
+  lessons themselves are next.
 - **Prompt Hub.** A page of tested prompts that visitors can search, copy and adapt. Planned
   together with the track, so each lesson adds its prompts to the hub.
 - **Practice.** A place to try prompts on a real model, on the site. It joins the main menu

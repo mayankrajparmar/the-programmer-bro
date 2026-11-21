@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { InView } from "@/components/ui/in-view";
 import { LevelMeter } from "@/components/ui/level-meter";
@@ -45,6 +47,7 @@ export function ComingNext({
                 <Card
                   as="div"
                   spot
+                  interactive={Boolean(track.href)}
                   className={cn("content-start gap-3", index === 0 && "border-amber")}
                 >
                   <div className="flex min-h-6 items-center justify-between gap-3">
@@ -58,11 +61,28 @@ export function ComingNext({
                       {index === 0 ? "Up next" : "Coming soon"}
                     </span>
                   </div>
-                  <h3 className="m-0 font-display text-title">{track.title}</h3>
+                  <h3 className="m-0 font-display text-title">
+                    {track.href ? (
+                      <Link
+                        href={track.href}
+                        className="text-text no-underline after:absolute after:inset-0 after:rounded-lg hover:text-text"
+                      >
+                        {track.title}
+                      </Link>
+                    ) : (
+                      track.title
+                    )}
+                  </h3>
                   {track.summary && <p className="m-0 text-text-muted">{track.summary}</p>}
-                  <Tag tone="level" className="justify-self-start">
-                    {track.level}
-                  </Tag>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Tag tone="level">{track.level}</Tag>
+                    {track.href && (
+                      <span className="inline-flex items-center gap-1 font-display text-label text-accent-text">
+                        See the lesson path
+                        <ArrowRight aria-hidden className="size-4" />
+                      </span>
+                    )}
+                  </div>
                 </Card>
               </li>
             ))}

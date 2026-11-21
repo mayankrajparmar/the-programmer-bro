@@ -94,6 +94,18 @@ export function lessonJsonLd(lesson: Lesson): JsonLdGraph {
 
 export function trackJsonLd(track: Track): JsonLdGraph {
   const published = track.lessons.filter((lesson) => lesson.published);
+  // A lesson path with nothing published yet isn't a course anyone can take, so it isn't
+  // described as one: just the page and where it sits.
+  if (published.length === 0) {
+    return jsonLdGraph(
+      pageNode(track.href, track.title),
+      trail(track.href, [
+        { name: "Learn", path: "/learn" },
+        { name: track.title, path: track.href },
+      ]),
+      websiteNode(),
+    );
+  }
   return jsonLdGraph(
     pageNode(track.href, track.title, { mainEntity: { "@id": courseId(track.href) } }),
     {

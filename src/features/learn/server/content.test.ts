@@ -9,6 +9,7 @@ import {
   getPublishedLessons,
   getTrack,
   getTracks,
+  getComingNext,
   getUpcomingTracks,
 } from "./content";
 
@@ -19,8 +20,25 @@ import {
 describe("learning content", () => {
   const tracks = getTracks();
 
-  it("loads every track without errors", () => {
-    expect(tracks.length).toBeGreaterThan(0);
+  it("loads every track without errors, in the order their plans give", () => {
+    expect(tracks.map((track) => track.slug)).toEqual(["how-ai-works", "prompt-engineering"]);
+    expect(new Set(tracks.map((track) => track.order)).size).toBe(tracks.length);
+  });
+
+  it("publishes the Prompt Engineering path before any of its lessons", () => {
+    const track = tracks.find((t) => t.slug === "prompt-engineering");
+    expect(track?.modules.map((module) => module.title)).toEqual([
+      "Foundations",
+      "Techniques",
+      "Real work",
+    ]);
+    expect(track?.lessons).toHaveLength(13);
+  });
+
+  it("leads the home page's coming-next list with a track whose path is up", () => {
+    const [first, ...rest] = getComingNext();
+    expect(first).toMatchObject({ title: "Prompt Engineering", href: "/learn/prompt-engineering" });
+    expect(rest.every((track) => !track.href)).toBe(true);
   });
 
   it("compiles every written lesson as MDX, the way the lesson page does", () => {
