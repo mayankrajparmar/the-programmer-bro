@@ -47,7 +47,7 @@ export function LearningPath({ track, className }: { track: Track; className?: s
               <span aria-hidden="true" className="tpb-path-rail" />
               <span aria-hidden="true" className="tpb-path-node" />
               <Card as="div" interactive className="content-start gap-3">
-                <ModuleGlyph id={module.id} className="mb-1 block" />
+                <ModuleGlyph track={track.slug} id={module.id} className="mb-1 block" />
                 <h3 className="m-0 font-display text-title">
                   <Link
                     href={`${track.href}#module-${module.id.toLowerCase()}`}

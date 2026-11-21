@@ -42,6 +42,14 @@ describe("learning structured data", () => {
     });
     expect(course.hasPart).toHaveLength(track.lessons.filter((l) => l.published).length);
   });
+
+  it("doesn't call a lesson path with nothing published a course", () => {
+    const track = getTrack("prompt-engineering");
+    if (!track) throw new Error("track is missing");
+    const types = trackJsonLd(track)["@graph"].flatMap((entry) => entry["@type"]);
+    expect(types).not.toContain("Course");
+    expect(types).toContain("BreadcrumbList");
+  });
 });
 
 /*
@@ -59,7 +67,7 @@ describe("Google's structured data rules", () => {
       if (!lesson) throw new Error(summary.href);
       expect(typed(lessonJsonLd(lesson), "Course"), summary.href).toEqual([]);
     }
-    for (const track of getTracks()) {
+    for (const track of getTracks().filter((t) => t.lessons.some((l) => l.published))) {
       const courses = typed(trackJsonLd(track), "Course");
       expect(courses).toHaveLength(1);
       expect(courses[0]).toMatchObject({

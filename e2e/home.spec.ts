@@ -138,6 +138,10 @@ test.describe("home page", () => {
     const next = page.getByRole("region", { name: "Coming next" });
     await expect(next.getByRole("listitem")).toHaveCount(6);
     await expect(next.getByRole("listitem").first()).toContainText("Prompt Engineering");
+    await expect(next.getByRole("link", { name: "Prompt Engineering" })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering",
+    );
     await expect(next.getByRole("listitem").first()).toContainText("Up next");
     await expect(next.getByText("Up next")).toHaveCount(1);
   });

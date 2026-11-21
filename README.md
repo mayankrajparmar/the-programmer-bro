@@ -174,7 +174,9 @@ backgrounds. Don't recolour, stretch or add effects to them.
 
 Lessons are MDX files in the repo, so every change is reviewed in a pull request. The plan for
 a track lives in `content/learn/<track>/track.json`; a planned lesson shows as "Coming soon"
-until its file exists.
+until its file exists. A track's `order` sets where it sits among the tracks (1 is the one the
+home page leads with). A track with no lessons out yet is a lesson path: /learn and the home
+page's "Coming next" link to it, and it isn't described as a course until a lesson is out.
 
 1. Create `content/learn/how-ai-works/NN-<slug>.mdx`, where `NN` is the lesson's number in the
    plan (for example `05-tokens.mdx`). Start it with this frontmatter:

@@ -10,6 +10,7 @@ import { Tag } from "@/components/ui/tag";
 import { stagger } from "@/lib/motion";
 import type { UpcomingTrack } from "../schema";
 import type { Track } from "../server/content";
+import { trackCountLine, trackStatus } from "../status";
 import { ComingNext } from "./coming-next";
 import { ModuleGlyph } from "./module-glyph";
 
@@ -29,7 +30,6 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
         <Spotlight>
           <ul className="m-0 grid list-none gap-6 p-0">
             {tracks.map((track) => {
-              const published = track.lessons.filter((lesson) => lesson.published).length;
               return (
                 <InView as="li" key={track.slug} className="tpb-rise-card grid min-w-0">
                   <Card
@@ -41,18 +41,26 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
                       <div className="flex flex-wrap items-center gap-3">
                         <LevelMeter level={track.level} />
                         <Tag tone="level">{track.level}</Tag>
+                        {trackStatus(track.lessons) === "planned" && <Tag>Coming soon</Tag>}
                       </div>
                       <h2 className="m-0 font-display text-h2">{track.title}</h2>
                       <p className="m-0">{track.description}</p>
                       <p className="m-0 text-small text-text-muted">
-                        {track.lessons.length} lessons in {track.modules.length} modules
-                        {published < track.lessons.length && `, ${published} out now`}.
+                        {trackCountLine(track.lessons, track.modules.length)}.
                       </p>
                       <Link
                         href={track.href}
-                        className={buttonVariants({ variant: "primary" }, "group px-5")}
+                        className={buttonVariants(
+                          {
+                            variant:
+                              trackStatus(track.lessons) === "planned" ? "secondary" : "primary",
+                          },
+                          "group px-5",
+                        )}
                       >
-                        Open the track
+                        {trackStatus(track.lessons) === "planned"
+                          ? "See the lesson path"
+                          : "Open the track"}
                         <ArrowRight aria-hidden className="size-4 group-hover:translate-x-[3px]" />
                       </Link>
                     </div>
@@ -69,7 +77,11 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
                               href={`${track.href}#module-${module.id.toLowerCase()}`}
                               className="tpb-lift flex min-h-[88px] items-center gap-4 rounded-md border border-border bg-surface-raised p-3 text-text no-underline transition-[border-color,translate] duration-200 ease-tpb [--lift:2px] hover:border-border-strong hover:text-text"
                             >
-                              <ModuleGlyph id={module.id} className="h-12 w-[72px] flex-none" />
+                              <ModuleGlyph
+                                track={track.slug}
+                                id={module.id}
+                                className="h-12 w-[72px] flex-none"
+                              />
                               <span className="grid min-w-0 gap-0.5">
                                 <span className="font-display text-label">{module.title}</span>
                                 <span className="text-small text-text-muted">

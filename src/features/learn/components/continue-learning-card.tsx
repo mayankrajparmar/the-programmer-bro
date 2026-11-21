@@ -58,7 +58,7 @@ export function ContinueLearningCard({
     action = { href: track.href, label: "Review the track", primary: false };
     note = track.lessons.every((lesson) => lesson.published)
       ? "You're up to date. You've finished every lesson in this track."
-      : "You're up to date. New lessons arrive every week.";
+      : "You're up to date. More lessons are on the way.";
   }
 
   return (

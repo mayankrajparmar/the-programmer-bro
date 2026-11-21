@@ -33,7 +33,7 @@ afterEach(cleanup);
 
 describe("TrackOverview", () => {
   it("invites a first-time visitor to start lesson 1", () => {
-    render(<TrackOverview trackTitle="Track" modules={modules} />);
+    render(<TrackOverview trackSlug="how-ai-works" trackTitle="Track" modules={modules} />);
     expect(screen.getByText("0 of 3 lessons done")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Start lesson 1/ }).getAttribute("href")).toBe(
       "/learn/t/l1",
@@ -49,7 +49,7 @@ describe("TrackOverview", () => {
         lessons: { "t/l1": { bestScore: 5, total: 6, attempts: 1, completedAt: "2026-10-28" } },
       }),
     );
-    render(<TrackOverview trackTitle="Track" modules={modules} />);
+    render(<TrackOverview trackSlug="how-ai-works" trackTitle="Track" modules={modules} />);
     expect(screen.getByText("1 of 3 lessons done")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Continue: Lesson 2/ })).toBeTruthy();
 
@@ -60,7 +60,7 @@ describe("TrackOverview", () => {
   });
 
   it("lists unwritten lessons as coming soon, without a link", () => {
-    render(<TrackOverview trackTitle="Track" modules={modules} />);
+    render(<TrackOverview trackSlug="how-ai-works" trackTitle="Track" modules={modules} />);
     expect(screen.queryByRole("link", { name: /Lesson title 3/ })).toBeNull();
     expect(screen.getAllByText("Coming soon").length).toBeGreaterThan(0);
     expect(screen.getByText("1 lesson · coming soon")).toBeTruthy();

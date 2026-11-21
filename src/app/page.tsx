@@ -2,7 +2,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { isLive } from "@/config/site-mode";
 import { ComingSoonPage } from "@/features/coming-soon";
 import { HomePage } from "@/features/home";
-import { getTracks, getUpcomingTracks } from "@/features/learn";
+import { getTracks, getComingNext } from "@/features/learn";
 import { getLatestNews } from "@/features/news";
 import { getTestimonials } from "@/features/testimonials";
 
@@ -17,7 +17,7 @@ export default async function Page() {
       <HomePage
         track={getTracks()[0] ?? null}
         news={await getLatestNews()}
-        upcoming={getUpcomingTracks()}
+        upcoming={getComingNext()}
         testimonials={getTestimonials()}
       />
     </SiteShell>

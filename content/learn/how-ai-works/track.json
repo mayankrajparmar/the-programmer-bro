@@ -1,6 +1,7 @@
 {
   "$comment": "The Track 1 lesson plan. Order here is lesson order. A lesson becomes a page when its NN-slug.mdx file and content/quizzes/<slug>.json exist; until then it shows as coming soon.",
   "slug": "how-ai-works",
+  "order": 1,
   "title": "How AI Works",
   "description": "16 lessons that take you from ‘what is AI?’ to how reasoning models think. About 2 hours in total.",
   "level": "Beginner",

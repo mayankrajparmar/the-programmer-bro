@@ -6,6 +6,7 @@ export { LessonPage } from "./components/lesson-page";
 export { ModuleGlyph } from "./components/module-glyph";
 export { TrackPage } from "./components/track-page";
 export { PROMPT_JOURNEY, type PromptJourney } from "./journey";
+export { trackStatus, type TrackStatus } from "./status";
 export {
   getLearnRoutes,
   getLearnSitemapEntries,
@@ -15,6 +16,7 @@ export {
   getTrack,
   getTracks,
   getTrackSlugs,
+  getComingNext,
   getUpcomingTracks,
   type Lesson,
   type LessonSummary,
