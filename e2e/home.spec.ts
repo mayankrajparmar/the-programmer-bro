@@ -135,13 +135,12 @@ test.describe("home page", () => {
     await expect(news.getByRole("article").first()).toContainText("accepts much longer prompts");
     await expect(news.getByRole("article").nth(1)).not.toContainText("runs a project's test suite");
 
+    // Previews show Prompt Engineering's first lesson (a draft), so that track is under way and
+    // has left "Coming next". The live site still leads with its path: see e2e/production.
     const next = page.getByRole("region", { name: "Coming next" });
-    await expect(next.getByRole("listitem")).toHaveCount(6);
-    await expect(next.getByRole("listitem").first()).toContainText("Prompt Engineering");
-    await expect(next.getByRole("link", { name: "Prompt Engineering" })).toHaveAttribute(
-      "href",
-      "/learn/prompt-engineering",
-    );
+    await expect(next.getByRole("listitem")).toHaveCount(5);
+    await expect(next.getByText("Prompt Engineering")).toHaveCount(0);
+    await expect(next.getByRole("listitem").first()).toContainText("Building with LLM APIs");
     await expect(next.getByRole("listitem").first()).toContainText("Up next");
     await expect(next.getByText("Up next")).toHaveCount(1);
   });

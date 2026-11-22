@@ -44,10 +44,12 @@ describe("learning structured data", () => {
   });
 
   it("doesn't call a lesson path with nothing published a course", () => {
+    // Prompt Engineering has only a draft so far: a course on previews, a path on the live site.
     const track = getTrack("prompt-engineering");
     if (!track) throw new Error("track is missing");
     const types = trackJsonLd(track)["@graph"].flatMap((entry) => entry["@type"]);
-    expect(types).not.toContain("Course");
+    const published = track.lessons.some((lesson) => lesson.published);
+    expect(types.includes("Course")).toBe(published);
     expect(types).toContain("BreadcrumbList");
   });
 });

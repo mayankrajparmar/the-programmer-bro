@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { type BarRow, ChanceBars, percentText } from "./chance-bars";
 import CAPSTONE from "./capstone.json";
 import { Flow, type FlowStage, flowMarkdown } from "./flow";
 import GPT2_DATA from "./gpt2-attention.json";
@@ -90,15 +90,6 @@ export function PromptTokensDiagram() {
   );
 }
 
-const percentText = (percent: number) => `${percent.toFixed(1)}%`;
-
-interface BarRow {
-  text: string;
-  percent: number;
-  /** A summary row ("the other tokens"): plain muted text and a grey bar. */
-  muted?: boolean;
-}
-
 /** The five most likely next tokens at temperature 1, then everything else. */
 export const NEXT_ROWS: readonly BarRow[] = [
   ...CAPSTONE.next.map((choice) => ({ text: choice.text, percent: choice.percent["1"] })),
@@ -108,39 +99,6 @@ export const NEXT_ROWS: readonly BarRow[] = [
     muted: true,
   },
 ];
-
-/** Tokens with their chances, as bars on a 0–100% scale. */
-function ChanceBars({ label, rows }: { label: string; rows: readonly BarRow[] }) {
-  return (
-    <ol aria-label={label} className="m-0 grid list-none gap-2 p-0">
-      {rows.map((row, index) => (
-        <li
-          key={`${index}-${row.text}`}
-          className="grid grid-cols-[minmax(0,9rem)_1fr_3.25rem] items-center gap-2 text-small sm:grid-cols-[11rem_1fr_3.5rem]"
-        >
-          {row.muted ? (
-            <span className="text-text-muted">{row.text}</span>
-          ) : (
-            <span className="font-mono text-code-small whitespace-pre">
-              {row.text.startsWith(" ") && <span className="text-text-muted">·</span>}
-              {row.text.trimStart()}
-            </span>
-          )}
-          <span aria-hidden className="h-3 border-l border-border-strong">
-            <span
-              className={cn(
-                "block h-full min-w-px rounded-r-sm",
-                row.muted ? "bg-border-strong" : "bg-amber",
-              )}
-              style={{ width: `${row.percent}%` }}
-            />
-          </span>
-          <span className="text-right tabular-nums">{percentText(row.percent)}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function NextChancesDiagram() {
   return (

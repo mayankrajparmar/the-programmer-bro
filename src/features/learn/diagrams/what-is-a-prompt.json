@@ -1,0 +1,67 @@
+{
+  "seeds": [1, 2, 3, 4, 5],
+  "prompts": {
+    "bare": {
+      "prompt": "I had a cup of",
+      "tokens": 5,
+      "top": [
+        {
+          "text": " coffee",
+          "percent": 38.2
+        },
+        {
+          "text": " tea",
+          "percent": 27.0
+        },
+        {
+          "text": " water",
+          "percent": 1.4
+        },
+        {
+          "text": " jo",
+          "percent": 1.2
+        },
+        {
+          "text": " wine",
+          "percent": 1.0
+        },
+        {
+          "text": " milk",
+          "percent": 0.9
+        }
+      ],
+      "draws": [" coffee", " coffee", " water", " spice", " tea"]
+    },
+    "context": {
+      "prompt": "Every morning at the chai stall near the station, I had a cup of",
+      "tokens": 16,
+      "top": [
+        {
+          "text": " tea",
+          "percent": 49.6
+        },
+        {
+          "text": " coffee",
+          "percent": 16.7
+        },
+        {
+          "text": " water",
+          "percent": 3.1
+        },
+        {
+          "text": " milk",
+          "percent": 1.8
+        },
+        {
+          "text": " hot",
+          "percent": 1.8
+        },
+        {
+          "text": " soup",
+          "percent": 1.2
+        }
+      ],
+      "draws": [" tea", " coffee", " water", " Coffee", " tea"]
+    }
+  }
+}

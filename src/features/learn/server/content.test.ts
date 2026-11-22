@@ -36,9 +36,19 @@ describe("learning content", () => {
   });
 
   it("leads the home page's coming-next list with a track whose path is up", () => {
+    // Prompt Engineering's first lesson is a draft: previews show it, so there the track is
+    // under way and leaves "Coming next"; the live site still lists its path first.
+    const track = tracks.find((t) => t.slug === "prompt-engineering");
     const [first, ...rest] = getComingNext();
-    expect(first).toMatchObject({ title: "Prompt Engineering", href: "/learn/prompt-engineering" });
-    expect(rest.every((track) => !track.href)).toBe(true);
+    if (track?.lessons.some((lesson) => lesson.published)) {
+      expect(getComingNext().every((upcoming) => !upcoming.href)).toBe(true);
+    } else {
+      expect(first).toMatchObject({
+        title: "Prompt Engineering",
+        href: "/learn/prompt-engineering",
+      });
+      expect(rest.every((upcoming) => !upcoming.href)).toBe(true);
+    }
   });
 
   it("compiles every written lesson as MDX, the way the lesson page does", () => {

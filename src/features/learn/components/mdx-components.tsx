@@ -31,6 +31,7 @@ import { AnalogyBiasDiagram, BiasDiagram, PasteDiagram } from "../diagrams/respo
 import { BlockDiagram } from "../diagrams/transformer-block";
 import { SearchVsLlmDiagram } from "../diagrams/search-vs-llm";
 import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
+import { ChatAsTextDiagram, ContextChancesDiagram } from "../diagrams/what-is-a-prompt";
 
 /*
  * What lesson MDX can use, following the lesson template (hook, concept,
@@ -180,4 +181,6 @@ export const lessonComponents: MDXComponents = {
   PromptTokensDiagram,
   NextChancesDiagram,
   ReplyDiagram,
+  ChatAsTextDiagram,
+  ContextChancesDiagram,
 };

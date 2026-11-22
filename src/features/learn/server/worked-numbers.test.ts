@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import * as cl100k from "gpt-tokenizer/encoding/cl100k_base";
 import * as o200k from "gpt-tokenizer/encoding/o200k_base";
 import * as r50k from "gpt-tokenizer/encoding/r50k_base";
@@ -28,6 +30,15 @@ import { AIME, BILL, BILL_ANSWER, BILL_STEPS } from "../diagrams/reasoning";
 import { BLOCK_ORDER, BLOCK_PARTS } from "../diagrams/transformer-block";
 import GLOVE_SAMPLE from "../diagrams/glove-sample.json";
 import { BIAS, biasMarkdown, leanText } from "../diagrams/responsible-ai";
+import {
+  CHAT,
+  CHAT_TEXT,
+  CONTEXT_TEST,
+  chanceRows,
+  CUE,
+  PARTS,
+} from "../diagrams/what-is-a-prompt";
+import PROMPT_QUIZ from "../../../../content/quizzes/what-is-a-prompt.json";
 import { MEANING_MAP } from "../diagrams/meaning-map";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
@@ -1093,5 +1104,91 @@ describe("worked numbers in lesson 16", () => {
     expect(question?.prompt).toContain(percent(CAPSTONE.next[0]?.percent["1"] ?? 0));
     expect(question?.explanation).toContain(percent(CAPSTONE.restPercent["1.5"]));
     expect(new Set(CAPSTONE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 1", () => {
+  // Read from the file, so the checks also run in production builds, which hide drafts.
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/01-what-is-a-prompt.mdx"),
+    "utf8",
+  );
+  const { bare, context } = CONTEXT_TEST.prompts;
+  const percent = (value: number) => `${value.toFixed(1)}%`;
+  const chance = (run: typeof bare, word: string) =>
+    run.top.find((token) => token.text === ` ${word}`)?.percent ?? 0;
+
+  it("writes the chat out in Zephyr's real chat template", () => {
+    expect(CHAT_TEXT).toBe(
+      [
+        "<|system|>",
+        "You are a helpful assistant. Today's date is 22 November 2026.</s>",
+        "<|user|>",
+        "I'm opening a chai stall outside a college in Pune.</s>",
+        "<|assistant|>",
+        "That sounds like a great spot! How can I help?</s>",
+        "<|user|>",
+        "Suggest a name for it.</s>",
+        "<|assistant|>",
+        "",
+      ].join("\n"),
+    );
+    // The figure's labelled parts are the whole text, in order, and end with the cue.
+    expect(PARTS.map((part) => part.text).join("")).toBe(CHAT_TEXT);
+    expect(PARTS.at(-1)?.text).toBe(CUE);
+    expect(CHAT.map((message) => message.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(body).toContain("`<|assistant|>`");
+  });
+
+  it("uses GPT-2's real tokens and the prompts the text describes", () => {
+    expect(bare.prompt).toBe("I had a cup of");
+    expect(context.prompt).toBe("Every morning at the chai stall near the station, I had a cup of");
+    for (const run of [bare, context]) {
+      expect(r50k.encode(run.prompt).length).toBe(run.tokens);
+      expect(run.prompt.endsWith("I had a cup of")).toBe(true);
+      expect(run.draws).toHaveLength(CONTEXT_TEST.seeds.length);
+      // The top tokens come in order, and the "every other token" row makes 100%.
+      const percents = run.top.map((token) => token.percent);
+      expect(percents).toEqual([...percents].sort((a, b) => b - a));
+    }
+    for (const name of ["bare", "context"] as const) {
+      const total = chanceRows(name).reduce((sum, row) => sum + row.percent, 0);
+      expect(total).toBeCloseTo(100, 5);
+    }
+  });
+
+  it("quotes GPT-2's chances and draws as they are", () => {
+    // No context: coffee first, then tea. With context: the order flips.
+    expect(bare.top[0]?.text).toBe(" coffee");
+    expect(bare.top[1]?.text).toBe(" tea");
+    expect(context.top[0]?.text).toBe(" tea");
+    expect(context.top[1]?.text).toBe(" coffee");
+    expect(body).toContain(
+      `"coffee" is the most likely next word, at ${percent(chance(bare, "coffee"))}, with "tea" at ${percent(chance(bare, "tea"))}`,
+    );
+    expect(body).toContain(
+      `"tea" jumps to ${percent(chance(context, "tea"))} and "coffee" drops to ${percent(chance(context, "coffee"))}`,
+    );
+    const drawn = (word: string) =>
+      context.draws.filter((draw) => draw.trim().toLowerCase() === word).length;
+    expect([drawn("tea"), drawn("coffee"), drawn("water")]).toEqual([2, 2, 1]);
+    expect(body).toContain('gave "tea" twice, "coffee" twice and "water" once');
+    expect(bare.top.some((token) => token.text === " jo")).toBe(true);
+    const quiz = PROMPT_QUIZ.questions.find((q) => q.id === "chai-context");
+    expect(quiz?.explanation).toContain(
+      `from ${percent(chance(bare, "tea"))} to ${percent(chance(context, "tea"))}`,
+    );
+  });
+
+  it("gets the published study numbers right", () => {
+    // Sclar et al.: up to 76 accuracy points with Llama 2 (13B); the example adds up.
+    expect(96 - 20).toBe(76);
+    expect(body).toContain("varied by up to 76 **percentage points**");
+    expect(body).toContain("going from 20% to 96% is a rise of 76 percentage points");
+    // Meincke et al.: 198 GPQA Diamond questions, 100 times each, about 5 points above chance.
+    expect(body).toContain("each of 198 hard, four-option science questions 100 times");
+    expect(body).toContain("about 5 percentage points better than picking answers at random");
+    expect(body).toContain("by around 60 percentage points");
+    expect(new Set(PROMPT_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });
