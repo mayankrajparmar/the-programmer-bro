@@ -1,0 +1,109 @@
+{
+  "lesson": "what-is-a-prompt",
+  "questions": [
+    {
+      "id": "what-is-a-prompt",
+      "type": "recall",
+      "prompt": "What is a prompt?",
+      "options": [
+        "A secret command that unlocks a model's hidden abilities",
+        "All the text a model reads before it writes its answer",
+        "The first word of the model's reply",
+        "A setting that controls how random the answer is"
+      ],
+      "answer": 1,
+      "explanation": "A prompt is the input that guides what the model produces. For a chatbot, that's all the text it reads before it answers, and its answer is a continuation of that text."
+    },
+    {
+      "id": "system-prompt",
+      "type": "recall",
+      "prompt": "What is a system prompt in a chat app?",
+      "options": [
+        "Instructions from the app's maker, added before your first message, that you don't see",
+        "The error message an app shows when the model crashes",
+        "The first question you ask in a new chat",
+        "A summary the model writes at the end of every chat"
+      ],
+      "answer": 0,
+      "explanation": "The app adds its own instructions at the start of the text. You never see them, but the model reads them every time. Anthropic's published system prompt for its Claude apps runs to thousands of words."
+    },
+    {
+      "id": "chat-template",
+      "type": "recall",
+      "prompt": "What does a chat template do?",
+      "options": [
+        "It translates your message into English before the model reads it",
+        "It checks your message for spelling mistakes",
+        "It joins the system prompt, the chat so far and your message into one text, with markers for who said what",
+        "It decides which of several models will answer you"
+      ],
+      "answer": 2,
+      "explanation": "A model reads one piece of text. The chat template writes the whole chat out as that text, with special markers like <|user|> and <|assistant|>, and ends with a cue that the assistant's reply starts here."
+    },
+    {
+      "id": "new-chat-it",
+      "type": "application",
+      "prompt": "Meera tells a chatbot about her bakery in Indore and gets help with prices. The next day she opens a new chat and types \"Write a tagline for it.\" The tagline has nothing to do with bakeries. What's the most likely reason?",
+      "options": [
+        "The model forgot her bakery overnight because it was retrained",
+        "The model ignores anything shorter than ten words",
+        "Taglines are too creative for a chatbot to write well",
+        "In a new chat, yesterday's messages aren't part of the text, so \"it\" means nothing to the model"
+      ],
+      "answer": 3,
+      "explanation": "The model doesn't remember chats on its own; the app sends the whole chat again each time. In a new chat, the bakery isn't in the text, so the model has to guess what \"it\" is. Anything that matters has to be written down."
+    },
+    {
+      "id": "chai-context",
+      "type": "recall",
+      "prompt": "In the lesson's test, adding \"Every morning at the chai stall near the station,\" before \"I had a cup of\" changed GPT-2's top guess from coffee to tea. What does that show?",
+      "options": [
+        "GPT-2 was retrained on Indian text between the two runs",
+        "The words in the prompt change the chances of every word that comes after them",
+        "GPT-2 always picks the last noun it saw",
+        "Longer prompts always give correct answers"
+      ],
+      "answer": 1,
+      "explanation": "Nothing about the model changed, only the text. \"tea\" went from 27.0% to 49.6%. The five draws still included coffee and water, though: better context makes an answer more likely, not certain."
+    },
+    {
+      "id": "same-prompt-twice",
+      "type": "application",
+      "prompt": "Arjun asks a chatbot exactly the same question twice, in two new chats, and gets two different answers. Which explanation fits best?",
+      "options": [
+        "Chatbots pick each token at random, weighted by the chances, so the same prompt can lead to different text",
+        "The chatbot noticed he asked before and changed its answer on purpose",
+        "One of the answers must have come from a search engine",
+        "Different answers mean the chatbot is broken"
+      ],
+      "answer": 0,
+      "explanation": "Most chatbots sample: they pick each token at random, weighted by its chance. The same prompt gives the same chances, but the picks can differ, and one different pick sends the rest of the answer somewhere else."
+    },
+    {
+      "id": "please-study",
+      "type": "recall",
+      "prompt": "Wharton researchers compared starting with \"Please answer the following question\" and \"I order you to answer the following question\". What did they find?",
+      "options": [
+        "\"Please\" always gave better answers",
+        "Ordering the model always gave better answers",
+        "On some single questions the share of right answers moved by around 60 percentage points, up for some and down for others, but across all questions it cancelled out",
+        "The wording made no difference to any question"
+      ],
+      "answer": 2,
+      "explanation": "Politeness helped on some questions and hurt on others, by a lot, while the total stayed about the same. Small wording changes can matter, and you can't always predict which way, which is why prompts need testing."
+    },
+    {
+      "id": "intern-prompt",
+      "type": "application",
+      "prompt": "You want a chatbot's help planning a 3-day trip. Which prompt follows this lesson best?",
+      "options": [
+        "\"Plan a trip.\"",
+        "\"You are the world's greatest travel agent. Plan the best trip ever.\"",
+        "\"Plan a trip. Be very accurate and don't make mistakes.\"",
+        "\"Plan a 3-day trip to Udaipur in December for my parents, who are in their 60s and don't like long walks. Budget ₹40,000 for both, not counting trains. Before you answer, ask me up to 3 questions about anything else you need.\""
+      ],
+      "answer": 3,
+      "explanation": "The model only knows what's in the text. The last prompt says where, when, who it's for, what to avoid and the budget, and invites the model to ask about anything still missing. The others leave it guessing."
+    }
+  ]
+}

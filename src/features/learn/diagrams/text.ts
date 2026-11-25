@@ -21,6 +21,7 @@ import {
 import { searchVsLlmMarkdown } from "./search-vs-llm";
 import { hindiTokensMarkdown, tokenIdsMarkdown } from "./tokens";
 import { blockMarkdown } from "./transformer-block";
+import { chatAsTextMarkdown, contextChancesMarkdown } from "./what-is-a-prompt";
 
 /**
  * Every diagram's content as Markdown, keyed by its MDX component name. The Markdown
@@ -59,4 +60,6 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   PromptTokensDiagram: promptTokensMarkdown,
   NextChancesDiagram: nextChancesMarkdown,
   ReplyDiagram: replyMarkdown,
+  ChatAsTextDiagram: chatAsTextMarkdown,
+  ContextChancesDiagram: contextChancesMarkdown,
 };

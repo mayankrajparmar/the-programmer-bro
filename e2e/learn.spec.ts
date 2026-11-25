@@ -40,32 +40,36 @@ test.describe("learning section", () => {
     await expect(
       page.getByRole("region", { name: "Coming next" }).getByRole("listitem"),
     ).toHaveCount(5);
-    // Prompt Engineering is listed as a path, with no lessons out yet.
-    await expect(page.getByRole("link", { name: "See the lesson path" })).toHaveAttribute(
-      "href",
-      "/learn/prompt-engineering",
-    );
-    await expect(page.getByText("13 lessons planned in 3 modules.")).toBeVisible();
-    await page.getByRole("link", { name: "Open the track" }).click();
+    // Previews show Prompt Engineering's draft lesson, so it's listed as a track, not a path.
+    const tracks = page.getByRole("link", { name: "Open the track" });
+    await expect(tracks).toHaveCount(2);
+    await expect(tracks.nth(1)).toHaveAttribute("href", "/learn/prompt-engineering");
+    await expect(page.getByRole("link", { name: "See the lesson path" })).toHaveCount(0);
+    await tracks.first().click();
     await expect(page).toHaveURL(TRACK);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("How AI Works");
   });
 
-  test("shows the Prompt Engineering path with every lesson coming soon", async ({ page }) => {
+  test("shows Prompt Engineering's first lesson, a draft, on previews", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
-    await expect(page.getByText("13 lessons planned in 3 modules", { exact: true })).toBeVisible();
-    await expect(page.getByText("This is the path the lessons will follow.")).toBeVisible();
-    await expect(page.getByText(/every week/)).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: /^Module [A-C]/ })).toHaveCount(3);
-    await expect(page.getByText("What is a prompt, really?")).toBeVisible();
-    // No lesson is out, so nothing in the path is a link and there's nothing to start.
-    await expect(
-      page.getByRole("main").getByRole("link", { name: /What is a prompt/ }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /^Start lesson/ })).toHaveCount(0);
-    const lesson = await page.goto("/learn/prompt-engineering/what-is-a-prompt");
-    expect(lesson?.status()).toBe(404);
+    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/what-is-a-prompt",
+    );
+    // The other twelve are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Say exactly what you want/ })).toHaveCount(0);
+    await page
+      .getByRole("link", { name: /^Start lesson 1/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL("/learn/prompt-engineering/what-is-a-prompt");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a prompt, really?");
+    // Both figures: the chat as the model reads it, and GPT-2's real chances and draws.
+    await expect(page.getByRole("region", { name: /as the model reads it/ })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Five draws" })).toHaveCount(2);
   });
 
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {
@@ -430,6 +434,8 @@ test.describe("learning section", () => {
         LESSON_14,
         LESSON_15,
         LESSON_16,
+        "/learn/prompt-engineering",
+        "/learn/prompt-engineering/what-is-a-prompt",
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })
