@@ -43,13 +43,12 @@ describe("learning structured data", () => {
     expect(course.hasPart).toHaveLength(track.lessons.filter((l) => l.published).length);
   });
 
-  it("doesn't call a lesson path with nothing published a course", () => {
-    // Prompt Engineering has only a draft so far: a course on previews, a path on the live site.
+  it("calls a track a course only once it has a published lesson", () => {
     const track = getTrack("prompt-engineering");
     if (!track) throw new Error("track is missing");
     const types = trackJsonLd(track)["@graph"].flatMap((entry) => entry["@type"]);
-    const published = track.lessons.some((lesson) => lesson.published);
-    expect(types.includes("Course")).toBe(published);
+    expect(track.lessons.some((lesson) => lesson.published)).toBe(true);
+    expect(types).toContain("Course");
     expect(types).toContain("BreadcrumbList");
   });
 });
