@@ -1108,7 +1108,7 @@ describe("worked numbers in lesson 16", () => {
 });
 
 describe("worked numbers in Prompt Engineering lesson 1", () => {
-  // Read from the file, so the checks also run in production builds, which hide drafts.
+  // Read from the file, so the checks don't depend on how lessons are loaded.
   const body = readFileSync(
     path.join(process.cwd(), "content/learn/prompt-engineering/01-what-is-a-prompt.mdx"),
     "utf8",

@@ -156,29 +156,24 @@ test.describe("the live site", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  test("keeps Prompt Engineering a lesson path while its first lesson is a draft", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const next = page.getByRole("region", { name: "Coming next" });
-    await expect(next.getByRole("listitem").first()).toContainText("Prompt Engineering");
-    await expect(next.getByRole("link", { name: "Prompt Engineering" })).toHaveAttribute(
-      "href",
-      "/learn/prompt-engineering",
-    );
-
-    await page.goto("/learn");
-    await expect(page.getByRole("link", { name: "See the lesson path" })).toHaveAttribute(
-      "href",
-      "/learn/prompt-engineering",
-    );
+  test("publishes Prompt Engineering's first lesson, without a draft notice", async ({ page }) => {
+    const response = await page.goto("/learn/prompt-engineering/what-is-a-prompt");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a prompt, really?");
+    await expect(page.getByText("Draft: waiting for review")).toHaveCount(0);
 
     await page.goto("/learn/prompt-engineering");
-    await expect(page.getByText("13 lessons planned in 3 modules", { exact: true })).toBeVisible();
-    await expect(page.getByText("What is a prompt, really?")).toBeVisible();
-    await expect(
-      page.getByRole("main").getByRole("link", { name: /What is a prompt/ }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /^Start lesson/ })).toHaveCount(0);
+    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Start lesson 1/ }).first()).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/what-is-a-prompt",
+    );
+
+    // The track is under way, so it has left "Coming next" and is listed with the tracks.
+    await page.goto("/");
+    const next = page.getByRole("region", { name: "Coming next" });
+    await expect(next.getByText("Prompt Engineering")).toHaveCount(0);
+    await page.goto("/learn");
+    await expect(page.getByRole("link", { name: "Open the track" })).toHaveCount(2);
   });
 });

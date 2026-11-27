@@ -40,7 +40,7 @@ test.describe("learning section", () => {
     await expect(
       page.getByRole("region", { name: "Coming next" }).getByRole("listitem"),
     ).toHaveCount(5);
-    // Previews show Prompt Engineering's draft lesson, so it's listed as a track, not a path.
+    // Prompt Engineering has a lesson out, so it's listed as a track, not a path.
     const tracks = page.getByRole("link", { name: "Open the track" });
     await expect(tracks).toHaveCount(2);
     await expect(tracks.nth(1)).toHaveAttribute("href", "/learn/prompt-engineering");
@@ -50,7 +50,7 @@ test.describe("learning section", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("How AI Works");
   });
 
-  test("shows Prompt Engineering's first lesson, a draft, on previews", async ({ page }) => {
+  test("shows Prompt Engineering's first lesson", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
     await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
