@@ -1,0 +1,55 @@
+name: Prompt lab
+
+# Runs one experiment from content/prompt-lab/ on Gemini and commits the saved replies to
+# the branch it was started on. Start it by hand from the Actions tab: pick a lesson's
+# branch (never main) and type the experiment's name. See jobs/prompt-lab.ts.
+
+on:
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: "Experiment name, like say-what-you-want (content/prompt-lab/<name>.json)"
+        type: string
+        required: true
+
+concurrency:
+  group: prompt-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    name: Run the experiment and save the replies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Saved runs go through a pull request like everything else, so main is never written to.
+      - name: Refuse to run on main
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          echo "::error::Start the prompt lab on a lesson's branch, not main."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The name goes through an environment variable, never straight into the script.
+      - run: node jobs/prompt-lab.ts "$EXPERIMENT"
+        env:
+          EXPERIMENT: ${{ inputs.experiment }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Optional repository variable, shared with the news job.
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      - name: Commit the saved replies
+        env:
+          EXPERIMENT: ${{ inputs.experiment }}
+        run: |
+          git config user.name "Mayank Raj Parmar"
+          git config user.email "mayankrajparmar@gmail.com"
+          git add "content/prompt-lab/$EXPERIMENT.runs.json"
+          git commit -m "Save prompt-lab runs for $EXPERIMENT"
+          git push
