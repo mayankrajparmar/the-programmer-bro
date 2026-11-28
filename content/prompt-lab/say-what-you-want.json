@@ -1,0 +1,16 @@
+{
+  "lesson": "say-what-you-want",
+  "runs": 5,
+  "prompts": [
+    {
+      "id": "vague",
+      "label": "Vague prompt",
+      "text": "Write about UPI."
+    },
+    {
+      "id": "brief",
+      "label": "Full brief",
+      "text": "Explain what UPI is to my grandmother. She has a smartphone and uses WhatsApp, but she has never paid for anything with her phone. Write one paragraph of about 100 words in simple English, with no technical terms, and end with one safety tip."
+    }
+  ]
+}
