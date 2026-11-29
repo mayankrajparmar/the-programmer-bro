@@ -1,0 +1,121 @@
+---
+description: Name the task, the reader, the format and the length, and see what that changed in ten real replies from Gemini.
+inShort: A short prompt leaves the model to guess who the answer is for, what shape it takes and how long it is. Say those four things and you get what you need, though you still check the facts.
+lastReviewed: 2026-11-29
+draft: true
+sources:
+  - title: Prompting best practices
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+    type: Docs
+    note: Anthropic's guide. Its "Be clear and direct" section says to be specific about the output format and constraints you want.
+  - title: Prompt design strategies
+    url: https://ai.google.dev/gemini-api/docs/prompting-strategies
+    type: Docs
+    note: Google's guide for Gemini, with examples of setting a reply's length and format, and what happens when you don't.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the ten replies in this lesson, through Google's Gemini API.
+  - title: UPI FAQs
+    url: https://npci.org.in/what-we-do/UPI/faqs
+    type: Docs
+    note: NPCI's answers to common questions about UPI, including how long a UPI PIN is. Used to check the replies' facts.
+---
+
+Your grandmother has heard everyone at the family wedding talking about UPI, and she asks you what it is. You're busy, so you ask a chatbot: "Write about UPI."
+
+What comes back is a long article, with headings, bullet points and a section on UPI's global expansion. It's the kind of thing you'd read on a business news site. It isn't wrong, exactly. It just isn't for her.
+
+The model did what you asked. You asked for very little, so it guessed the rest. In this lesson you'll learn the four things to tell it so it doesn't have to guess, and see the difference they made in ten real replies.
+
+## Four things to say
+
+[What is a prompt, really?](/learn/prompt-engineering/what-is-a-prompt) showed that the model only knows what's written in its prompt. "Write about UPI" leaves almost everything out, so the model fills each gap with its usual choice. Four gaps matter most:
+
+- **The task:** what you want done. "Explain", "summarise", "compare" and "list" ask for different things. "Write about" asks for nothing in particular.
+- **The reader:** who the answer is for, and what they already know. A banker, a Class 6 student and your grandmother need three different explanations of the same thing.
+- **The format:** the shape of the answer, such as one paragraph, five bullet points, a table or a WhatsApp message. Also any style rules, like "in simple English" or "end with one safety tip".
+- **The length:** how long it should be, in words, sentences or items. "About 100 words" is clearer than "short".
+
+Google's prompting guide for Gemini puts it this way: when a prompt "didn't specify the format", the model "chose a format for you". Anthropic's guide gives the same advice in one line: "Be specific about the output format and constraints you want."
+
+<Analogy>
+
+It's like giving clothes to a tailor in Lajpat Nagar. "Make me a kurta" gets you a kurta, in whatever size, cut and length the tailor usually makes. "A cotton kurta for my father, knee-length, with a collar, ready by Saturday" gets you the one you need. The tailor's skill didn't change. You just told them what you wanted.
+
+</Analogy>
+
+## A real test: "Write about UPI" against a full brief
+
+We sent two prompts to Gemini 3.5 Flash-Lite, a small, fast model from Google, five times each. The first was "Write about UPI." The second was a full **brief**, a prompt that says all four things:
+
+<Figure caption="Figure 1: the full brief, with its four parts marked. The reader takes the most words, because that's what the model can't guess.">
+  <BriefPartsDiagram />
+</Figure>
+
+Each of the ten runs was a fresh chat, with no system prompt and the model's default settings, on 29 November 2026. Here's what came back:
+
+<Figure caption="Figure 2: the length and layout of all ten real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab. Bars share one scale. A different model, or the same one on another day, will give different replies.">
+  <BriefResultsDiagram />
+</Figure>
+
+**The vague prompt got an article.** Its five replies ran from 510 to 712 words, a median of 572. **Median** means the middle value: half the replies were shorter and half were longer. Every reply had 5 to 7 headings and 13 to 15 bullet points, and four of the five had sections called "How UPI Works", "Key Features of UPI" and "Global Expansion". That's a fair answer for a stranger who wants everything. It's far too much for one curious grandmother.
+
+**The brief got an answer.** Its five replies ran from 100 to 114 words, a median of 106. None had a heading or a bullet point, all five ended with a safety tip, and four of the five were a single paragraph. Here's the first one, word for word:
+
+> Imagine UPI as a magical digital wallet living right inside your phone, much like how WhatsApp holds your messages. Instead of opening your heavy purse, counting paper money, and waiting for change at the vegetable shop, UPI lets you send money directly from your bank account to the shopkeeper's phone instantly using a secret password. It is completely safe, works 24 hours a day, and means you never have to worry about carrying cash or exact change again. **Safety tip:** Never share your secret UPI password or pin with anyone, not even if they claim to be from the bank.
+
+Notice how much of it came from the brief. The comparison to WhatsApp came from "uses WhatsApp". The vegetable shop and the purse came from "has never paid for anything with her phone". The model didn't get cleverer. It got more to work with.
+
+## What the brief didn't fix
+
+A better brief gets you the answer's shape. It doesn't promise every detail is right.
+
+**Length is a target, not a limit.** "About 100 words" gave 100, 100, 106, 108 and 114. If a limit really matters, such as a form that accepts 100 words and no more, write "no more than 100 words" and count before you paste. Models aren't good at counting their own words, partly because they read and write in tokens, not words (you met tokens in [Tokens: the LLM's alphabet](/learn/how-ai-works/tokens)).
+
+**The format wasn't always followed exactly.** One reply put its safety tip in a second paragraph, although the brief asked for one.
+
+**The facts still need checking.** Two of the five replies told grandmother her PIN is a "four-digit" number. NPCI, the organisation that runs UPI, says a UPI PIN is "a 4-6 digit pass code". A short slip like that is easy to miss, and you'll learn ways to catch it in [Keep answers honest](/learn/prompt-engineering/honest-answers).
+
+<Callout kind="tip">
+
+Say what you want, not only what you don't. Anthropic's guide suggests "Your response should be composed of smoothly flowing prose paragraphs" instead of "Do not use markdown". "One paragraph in simple English" tells the model what to aim for. "Don't make it complicated" only tells it what to avoid.
+
+</Callout>
+
+## Two prompts to keep
+
+Here are the four parts as two fill-in-the-blanks prompts. Replace everything in square brackets.
+
+**Explain a topic at my level:**
+
+```text
+Explain [the topic] to [who the reader is and what they already know]. Write [the format, such as one paragraph or 5 bullet points] of about [length] in simple English. Use one everyday example, and end with [what they should take away or do next].
+```
+
+**Summarise for a busy reader:**
+
+```text
+Summarise the text below for [who the reader is], who has 2 minutes and needs to [what they have to decide or do]. Give 3 bullet points, each under 20 words, then one line that starts "What to do:". If the text doesn't say something, don't guess.
+
+[paste the text here]
+```
+
+<TryIt>
+
+1. Find a prompt you typed into a chatbot this week, the shorter the better.
+2. Write down its task, reader, format and length. Which of the four did you leave out?
+3. Add the missing parts and run both versions in a new chat each.
+4. Compare the two answers. Which one could you use as it is? Then count its words, and check one fact in it.
+
+</TryIt>
+
+<KeyTakeaways>
+
+- A short prompt doesn't get a short answer. It gets the model's usual answer, for a reader it has to guess.
+- A good brief names four things: the task, the reader, the format and the length.
+- In our test, "Write about UPI" got 510 to 712 words with headings and bullet points every time. The full brief got 100 to 114 words in plain paragraphs, all ending with the safety tip it asked for.
+- The reader is usually the part that needs the most words, because it's what the model can't guess.
+- A better brief fixes the shape of the answer, not its facts. Check lengths and facts before you use the reply.
+
+</KeyTakeaways>

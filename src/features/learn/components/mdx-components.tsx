@@ -31,6 +31,7 @@ import { AnalogyBiasDiagram, BiasDiagram, PasteDiagram } from "../diagrams/respo
 import { BlockDiagram } from "../diagrams/transformer-block";
 import { SearchVsLlmDiagram } from "../diagrams/search-vs-llm";
 import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
+import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
 import { ChatAsTextDiagram, ContextChancesDiagram } from "../diagrams/what-is-a-prompt";
 
 /*
@@ -182,5 +183,7 @@ export const lessonComponents: MDXComponents = {
   NextChancesDiagram,
   ReplyDiagram,
   ChatAsTextDiagram,
+  BriefPartsDiagram,
+  BriefResultsDiagram,
   ContextChancesDiagram,
 };
