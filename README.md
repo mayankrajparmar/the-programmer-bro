@@ -67,6 +67,7 @@ The first time you run browser tests, install Chromium with `npx playwright inst
 │   ├── pages/                 # About, Privacy, Terms, AI-content disclaimer, Contact (MDX)
 │   ├── news-sources.json      # The feeds the news job reads
 │   ├── resources.json         # The hand-picked list on /resources
+│   ├── prompt-lab/            # Prompt-lab experiments (<name>.json) and their saved replies
 │   └── testimonials.json      # Real quotes from learners, shown on the home page
 ├── design/
 │   └── tokens.json            # Design tokens exported from the design system (source of truth)
@@ -75,7 +76,9 @@ The first time you run browser tests, install Chromium with `npx playwright inst
 │   └── production/            # Tests for a production build (drafts and internal pages hidden)
 ├── jobs/
 │   ├── news-ingest.ts         # The news job: run by GitHub Actions every four hours
-│   └── news/                  # Fetching, filtering, de-duplicating, summarising, saving; with tests
+│   ├── news/                  # Fetching, filtering, de-duplicating, summarising, saving; with tests
+│   ├── prompt-lab.ts          # Runs a lesson's prompts on Gemini and saves the replies
+│   └── prompt-lab/            # Experiments, the run loop, the Gemini client and the report; with tests
 ├── public/
 │   └── brand/                 # Logo and wordmark SVGs, app icons
 ├── scripts/
@@ -223,6 +226,28 @@ lesson 9 with `digit-network.py`, which trains a small network and saves its res
 with `gpt2-attention.py`, which runs the real GPT-2, and lesson 11 with `how-models-learn.py`,
 which reuses lesson 9's network from `tiny_network.py`, and lesson 12 with `base-model.py`, and Prompt Engineering lesson 1 with `what-is-a-prompt.py`;
 lessons 10 and 12 and Prompt Engineering lesson 1 run GPT-2 through `gpt2_runtime.py`).
+
+### Real model replies: the prompt lab
+
+Prompt Engineering lessons compare prompts on a real chat model, so every reply they quote is a
+real one. The prompt lab runs them and saves the replies in the repository, where tests can
+recount them.
+
+1. On the lesson's branch, add `content/prompt-lab/<name>.json` with the lesson's slug, how many
+   times to run each prompt (1 to 10) and the prompts, each with an `id`, a `label` and the exact
+   `text` to send. Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
+2. Push the branch, then in GitHub open **Actions → Prompt lab → Run workflow**, choose the
+   lesson's branch (it refuses `main`) and type the name. It runs every prompt on Gemini
+   (`gemini-3.5-flash-lite`, or the `GEMINI_MODEL` variable) with the `GEMINI_API_KEY` secret the
+   news job uses. Each run is a new chat with no system prompt and the model's default settings.
+   It commits `content/prompt-lab/<name>.runs.json` to the branch and shows the word counts on
+   the run's page. If any call fails, it saves nothing.
+3. Write the lesson from the saved replies, name the model and the date, and test every number
+   it states in `worked-numbers.test.ts` (`countWords` and `replyShape` in `src/lib/words.ts`
+   help). A unit test fails if a prompt is edited after it was run, so run the lab again then.
+
+A commit pushed by the workflow doesn't start CI, so push another commit (or the lesson itself)
+afterwards to get the checks and a fresh preview.
 
 ## Adding a resource
 

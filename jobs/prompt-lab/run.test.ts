@@ -1,0 +1,170 @@
+import { describe, expect, it, vi } from "vitest";
+import { hashPrompt, parseExperiment, runsMatch, type Experiment } from "./experiment.ts";
+import { formatReport } from "./report.ts";
+import { GenerateError, runExperiment, type Generate } from "./run.ts";
+
+const experiment: Experiment = {
+  lesson: "say-what-you-want",
+  runs: 2,
+  prompts: [
+    { id: "vague", label: "Vague prompt", text: "Write about UPI." },
+    { id: "brief", label: "Full brief", text: "Explain UPI in 100 words." },
+  ],
+};
+
+const noWait = () => Promise.resolve();
+const at = () => new Date("2026-11-28T10:00:00Z");
+
+describe("runExperiment", () => {
+  it("runs every prompt the set number of times and saves the replies in order", async () => {
+    const seen: string[] = [];
+    const generate: Generate = async (prompt) => {
+      seen.push(prompt);
+      return { text: `  reply ${seen.length}\n`, modelVersion: "gemini-test-001" };
+    };
+    const runs = await runExperiment({
+      experiment,
+      name: "say-what-you-want",
+      model: "gemini-test",
+      generate,
+      wait: noWait,
+      now: at,
+    });
+    expect(seen).toEqual([
+      "Write about UPI.",
+      "Write about UPI.",
+      "Explain UPI in 100 words.",
+      "Explain UPI in 100 words.",
+    ]);
+    expect(runs).toEqual({
+      experiment: "say-what-you-want",
+      lesson: "say-what-you-want",
+      model: "gemini-test",
+      modelVersion: "gemini-test-001",
+      ranAt: "2026-11-28T10:00:00.000Z",
+      settings: { temperature: "model default", systemPrompt: "none", history: "none" },
+      prompts: [
+        {
+          ...experiment.prompts[0],
+          hash: hashPrompt("Write about UPI."),
+          replies: ["reply 1", "reply 2"],
+        },
+        {
+          ...experiment.prompts[1],
+          hash: hashPrompt("Explain UPI in 100 words."),
+          replies: ["reply 3", "reply 4"],
+        },
+      ],
+    });
+    expect(runsMatch(experiment, runs)).toBe(true);
+  });
+
+  it("waits between calls, so a per-minute limit isn't hit", async () => {
+    const wait = vi.fn(noWait);
+    await runExperiment({
+      experiment,
+      name: "x",
+      model: "m",
+      generate: async () => ({ text: "ok" }),
+      wait,
+      spacingMs: 4000,
+    });
+    // Four calls, three gaps between them.
+    expect(wait.mock.calls).toEqual([[4000], [4000], [4000]]);
+  });
+
+  it("tries a call again after an error that may pass", async () => {
+    let calls = 0;
+    const generate: Generate = async () => {
+      calls++;
+      if (calls === 1) throw new GenerateError("HTTP 503", { retry: true });
+      return { text: "ok" };
+    };
+    const runs = await runExperiment({ experiment, name: "x", model: "m", generate, wait: noWait });
+    expect(calls).toBe(5);
+    expect(runs.prompts.flatMap((prompt) => prompt.replies)).toEqual(["ok", "ok", "ok", "ok"]);
+  });
+
+  it("treats an empty reply as a failure instead of saving it", async () => {
+    const generate = vi.fn<Generate>(async () => ({ text: "   " }));
+    await expect(
+      runExperiment({ experiment, name: "x", model: "m", generate, wait: noWait, attempts: 2 }),
+    ).rejects.toThrow("empty reply");
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops at once when over the quota, without retrying", async () => {
+    const generate = vi.fn<Generate>(async () => {
+      throw new GenerateError("over the free-tier quota", { retry: false });
+    });
+    await expect(
+      runExperiment({ experiment, name: "x", model: "m", generate, wait: noWait }),
+    ).rejects.toThrow("quota");
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("parseExperiment", () => {
+  it("accepts a good experiment and keeps only the known fields", () => {
+    const withExtra = {
+      ...experiment,
+      prompts: [{ ...experiment.prompts[0], extra: true }],
+    };
+    expect(parseExperiment("say-what-you-want", withExtra).prompts).toEqual([
+      experiment.prompts[0],
+    ]);
+  });
+
+  it("lists every problem it finds", () => {
+    expect(() =>
+      parseExperiment("Bad Name", {
+        lesson: "x",
+        runs: 20,
+        prompts: [
+          { id: "a", label: "A", text: "" },
+          { id: "a", label: "", text: "Hi" },
+        ],
+      }),
+    ).toThrow(
+      'Experiment "Bad Name": the name "Bad Name" must be lowercase words with hyphens; runs must be a whole number from 1 to 10; prompts[0].text is missing; prompts[1].id "a" is used twice; prompts[1].label is missing.',
+    );
+  });
+});
+
+describe("runsMatch", () => {
+  it("notices a prompt that changed after it was run", async () => {
+    const runs = await runExperiment({
+      experiment,
+      name: "x",
+      model: "m",
+      generate: async () => ({ text: "ok" }),
+      wait: noWait,
+    });
+    const changed = {
+      ...experiment,
+      prompts: [experiment.prompts[0]!, { ...experiment.prompts[1]!, text: "Explain UPI." }],
+    };
+    expect(runsMatch(changed, runs)).toBe(false);
+    expect(runsMatch({ ...experiment, runs: 3 }, runs)).toBe(false);
+  });
+});
+
+describe("formatReport", () => {
+  it("shows each prompt with its word counts and layout per run", async () => {
+    const replies = ["## UPI\n\n- Fast\n- Free", "UPI is a way to pay from your phone."];
+    let index = 0;
+    const runs = await runExperiment({
+      experiment: { ...experiment, prompts: [experiment.prompts[0]!] },
+      name: "say-what-you-want",
+      model: "gemini-test",
+      generate: async () => ({ text: replies[index++]! }),
+      wait: noWait,
+      now: at,
+    });
+    const report = formatReport(runs);
+    expect(report).toContain("Model: gemini-test, 2026-11-28T10:00:00.000Z.");
+    expect(report).toContain("Words per reply: 3, 9 (median 6).");
+    expect(report).toContain("| 1 | 3 | 1 | 2 | 0 |");
+    expect(report).toContain("| 2 | 9 | 0 | 0 | 1 |");
+  });
+});
