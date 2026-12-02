@@ -1,0 +1,104 @@
+{
+  "lesson": "say-what-you-want",
+  "questions": [
+    {
+      "id": "four-parts",
+      "type": "recall",
+      "prompt": "Which four things does a good brief name?",
+      "options": [
+        "The model, the date, the temperature and the language",
+        "The task, the reader, the format and the length",
+        "A role, a reward, a deadline and a warning",
+        "The topic, three keywords, a hashtag and an emoji"
+      ],
+      "answer": 1,
+      "explanation": "The task says what to do, the reader says who it's for, the format says what shape it takes, and the length says how long it should be. Leave any of them out and the model fills the gap with its usual choice."
+    },
+    {
+      "id": "vague-result",
+      "type": "recall",
+      "prompt": "In the lesson's test, what did \"Write about UPI.\" get from Gemini, five times out of five?",
+      "options": [
+        "A long article of 510 to 712 words, with headings and bullet points",
+        "A single sentence",
+        "A question asking who the answer was for",
+        "A refusal to answer"
+      ],
+      "answer": 0,
+      "explanation": "With nothing to say who it was for or how long it should be, the model wrote its usual answer: an article for a general reader, with 5 to 7 headings and 13 to 15 bullet points every time."
+    },
+    {
+      "id": "reader-part",
+      "type": "recall",
+      "prompt": "In the full brief, which part took the most words?",
+      "options": ["The task", "The length", "The reader", "The format"],
+      "answer": 2,
+      "explanation": "\"To my grandmother. She has a smartphone and uses WhatsApp, but she has never paid for anything with her phone.\" The reader is what the model can't guess, so it usually needs the most words, and it's where the WhatsApp comparison in the replies came from."
+    },
+    {
+      "id": "about-100",
+      "type": "application",
+      "prompt": "Riya's college form accepts a statement of no more than 150 words. Which prompt and habit fits the lesson best?",
+      "options": [
+        "\"Write a short statement.\" and paste the reply straight in",
+        "\"Write about 150 words.\" and paste the reply straight in",
+        "\"Write a statement. Make it good.\" and cut it later if it's too long",
+        "\"Write no more than 150 words.\" and count the words before pasting"
+      ],
+      "answer": 3,
+      "explanation": "In the test, \"about 100 words\" gave 100 to 114 words: a target, not a limit. When a limit is real, say \"no more than\" and still count, because models aren't good at counting their own words."
+    },
+    {
+      "id": "facts-still",
+      "type": "recall",
+      "prompt": "Two of the five replies to the full brief said a UPI PIN is \"four-digit\". What does that show?",
+      "options": [
+        "The brief was too long, so the model got confused",
+        "A better brief fixes the shape of an answer, but you still need to check its facts",
+        "Gemini can't be used for questions about money",
+        "The model was told to make a mistake"
+      ],
+      "answer": 1,
+      "explanation": "NPCI says a UPI PIN is \"a 4-6 digit pass code\". The brief got the length, format and reader right, but a short factual slip still got through, so check facts before you use a reply."
+    },
+    {
+      "id": "fix-the-prompt",
+      "type": "application",
+      "prompt": "Imran types \"Tell me about mutual funds.\" He wants something he can forward to his younger brother, who has just started his first job. Which change helps most?",
+      "options": [
+        "Add \"Please\" at the start",
+        "Ask the same question again in a new chat",
+        "Say who his brother is and what he knows, and ask for 5 short bullet points under 100 words in total",
+        "Write \"Be very detailed and thorough\""
+      ],
+      "answer": 2,
+      "explanation": "That adds the reader, the format and the length. \"Be very detailed\" pushes towards the long article he doesn't want, and asking again gives another guess at the same missing details."
+    },
+    {
+      "id": "say-do",
+      "type": "recall",
+      "prompt": "Anthropic's guide suggests saying what you want, not only what you don't. Which instruction does that?",
+      "options": [
+        "\"Write in plain paragraphs, with no headings.\"",
+        "\"Don't make it complicated.\"",
+        "\"Do not use markdown.\"",
+        "\"Avoid long sentences and don't add lists.\""
+      ],
+      "answer": 0,
+      "explanation": "\"Write in plain paragraphs\" names the format to aim for. The others only say what to avoid, which leaves the model to guess what you'd like instead."
+    },
+    {
+      "id": "summarise-busy",
+      "type": "application",
+      "prompt": "Your manager has 2 minutes before a call and needs the three main points of a 6-page vendor proposal. Which prompt follows this lesson?",
+      "options": [
+        "\"Summarise this.\"",
+        "\"You are the world's best summariser. Summarise this proposal perfectly.\"",
+        "\"Read this and tell me everything important.\"",
+        "\"Summarise this proposal for my manager, who has 2 minutes and must decide whether to call the vendor back. Give 3 bullet points under 20 words each, then one line starting 'What to do:'.\""
+      ],
+      "answer": 3,
+      "explanation": "It names the task (summarise), the reader and what they must decide, the format (3 bullet points and a next step) and the length (under 20 words each). The others leave the model to guess all four."
+    }
+  ]
+}

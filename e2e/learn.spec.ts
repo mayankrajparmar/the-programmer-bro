@@ -53,14 +53,21 @@ test.describe("learning section", () => {
   test("shows Prompt Engineering's first lesson", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
-    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    // Lesson 2 is a draft, which previews show; the live site counts 1 (e2e/production).
+    await expect(page.getByText("4 lessons · 2 out now")).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/what-is-a-prompt",
     );
-    // The other twelve are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Say exactly what you want/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Say exactly what you want/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/say-what-you-want",
+    );
+    // The other eleven are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Give context and the reason why/ })).toHaveCount(
+      0,
+    );
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -70,6 +77,19 @@ test.describe("learning section", () => {
     // Both figures: the chat as the model reads it, and GPT-2's real chances and draws.
     await expect(page.getByRole("region", { name: /as the model reads it/ })).toBeVisible();
     await expect(page.getByRole("list", { name: "Five draws" })).toHaveCount(2);
+  });
+
+  test("shows lesson 2's real replies, measured", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/say-what-you-want");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Say exactly what you want");
+    // Figure 2: five runs of each prompt, with every reply's word count.
+    for (const name of ["Vague prompt", "Full brief"]) {
+      const panel = page.getByRole("region", { name });
+      await expect(
+        panel.getByRole("list", { name: "Words in each reply" }).getByRole("listitem"),
+      ).toHaveCount(5);
+    }
+    await expect(page.getByRole("list", { name: "Key" }).getByRole("listitem")).toHaveCount(4);
   });
 
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {
@@ -436,6 +456,7 @@ test.describe("learning section", () => {
         LESSON_16,
         "/learn/prompt-engineering",
         "/learn/prompt-engineering/what-is-a-prompt",
+        "/learn/prompt-engineering/say-what-you-want",
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

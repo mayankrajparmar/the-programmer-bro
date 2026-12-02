@@ -39,6 +39,15 @@ import {
   PARTS,
 } from "../diagrams/what-is-a-prompt";
 import PROMPT_QUIZ from "../../../../content/quizzes/what-is-a-prompt.json";
+import BRIEF_QUIZ from "../../../../content/quizzes/say-what-you-want.json";
+import { countWords, replyShape } from "@/lib/words";
+import {
+  BRIEF_PARTS,
+  BRIEF_RUNS,
+  rangeText,
+  ranOn,
+  replyStats,
+} from "../diagrams/say-what-you-want";
 import { MEANING_MAP } from "../diagrams/meaning-map";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
@@ -1190,5 +1199,102 @@ describe("worked numbers in Prompt Engineering lesson 1", () => {
     expect(body).toContain("about 5 percentage points better than picking answers at random");
     expect(body).toContain("by around 60 percentage points");
     expect(new Set(PROMPT_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 2", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/02-say-what-you-want.mdx"),
+    "utf8",
+  );
+  const vague = replyStats("vague");
+  const brief = replyStats("brief");
+  const range = ([low, high]: readonly [number, number]) => `${low} to ${high}`;
+
+  it("comes from five real runs of each prompt, on the model and date the lesson names", () => {
+    expect(BRIEF_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(body).toContain("Gemini 3.5 Flash-Lite");
+    expect(ranOn).toBe("29 November 2026");
+    expect(body).toContain(`on ${ranOn}`);
+    expect(BRIEF_RUNS.settings).toEqual({
+      temperature: "model default",
+      systemPrompt: "none",
+      history: "none",
+    });
+    expect(body).toContain("a fresh chat, with no system prompt and the model's default settings");
+    expect(vague.replies).toHaveLength(5);
+    expect(brief.replies).toHaveLength(5);
+    expect(vague.prompt).toBe("Write about UPI.");
+  });
+
+  it("cuts the brief into its four parts, with the reader the longest", () => {
+    expect(BRIEF_PARTS.map((piece) => piece.text).join("")).toBe(brief.prompt);
+    expect(new Set(BRIEF_PARTS.map((piece) => piece.part))).toEqual(
+      new Set(["task", "reader", "format", "length"]),
+    );
+    const wordsIn = (part: string) =>
+      BRIEF_PARTS.filter((piece) => piece.part === part).reduce(
+        (sum, piece) => sum + countWords(piece.text),
+        0,
+      );
+    expect(wordsIn("reader")).toBeGreaterThan(
+      Math.max(wordsIn("task"), wordsIn("format"), wordsIn("length")),
+    );
+  });
+
+  it("states each reply's length and layout as counted from the saved text", () => {
+    expect(body).toContain(
+      `five replies ran from ${range(vague.wordRange)} words, a median of ${vague.medianWords}`,
+    );
+    expect(body).toContain(
+      `Every reply had ${range(vague.headingRange)} headings and ${range(vague.listRange)} bullet points`,
+    );
+    expect(body).toContain(
+      `five replies ran from ${range(brief.wordRange)} words, a median of ${brief.medianWords}`,
+    );
+    expect(rangeText(brief.headingRange)).toBe("0");
+    expect(rangeText(brief.listRange)).toBe("0");
+    expect(body).toContain("None had a heading or a bullet point");
+    expect(brief.paragraphs.filter((count) => count === 1)).toHaveLength(4);
+    expect(body).toContain("four of the five were a single paragraph");
+    expect(brief.replies.every((reply) => reply.includes("**Safety tip:**"))).toBe(true);
+    expect(body).toContain("all five ended with a safety tip");
+    expect(body).toContain(
+      `"About 100 words" gave ${[...brief.words]
+        .sort((a, b) => a - b)
+        .join(", ")
+        .replace(/, (\d+)$/, " and $1")}`,
+    );
+    for (const [low, high] of [vague.wordRange, brief.wordRange]) {
+      expect(
+        BRIEF_QUIZ.questions.map((q) => q.prompt + q.explanation + q.options.join()).join(),
+      ).toContain(`${low} to ${high}`);
+      expect(high).toBeGreaterThan(low);
+    }
+  });
+
+  it("names the sections four of the vague replies had", () => {
+    for (const section of ["How UPI Works", "Key Features of UPI", "Global Expansion"]) {
+      const withIt = vague.replies.filter((reply) => reply.includes(section));
+      expect(withIt, section).toHaveLength(4);
+      expect(body).toContain(`"${section}"`);
+    }
+  });
+
+  it("quotes the first brief reply word for word", () => {
+    const first = brief.replies[0]!;
+    expect(countWords(first)).toBe(100);
+    expect(body).toContain(`> ${first}`);
+    expect(replyShape(first).paragraphs).toBe(1);
+  });
+
+  it("counts the PIN slip and checks it against NPCI", () => {
+    const fourDigit = brief.replies.filter((reply) => /four-digit/.test(reply));
+    expect(fourDigit).toHaveLength(2);
+    expect(body).toContain(
+      'Two of the five replies told grandmother her PIN is a "four-digit" number',
+    );
+    expect(body).toContain('"a 4-6 digit pass code"');
+    expect(new Set(BRIEF_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });
