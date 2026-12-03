@@ -156,14 +156,21 @@ test.describe("the live site", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  test("publishes Prompt Engineering's first lesson, without a draft notice", async ({ page }) => {
-    const response = await page.goto("/learn/prompt-engineering/what-is-a-prompt");
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a prompt, really?");
-    await expect(page.getByText("Draft: waiting for review")).toHaveCount(0);
+  test("publishes Prompt Engineering's first two lessons, without a draft notice", async ({
+    page,
+  }) => {
+    for (const [slug, title] of [
+      ["what-is-a-prompt", "What is a prompt, really?"],
+      ["say-what-you-want", "Say exactly what you want"],
+    ]) {
+      const response = await page.goto(`/learn/prompt-engineering/${slug}`);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title!);
+      await expect(page.getByText("Draft: waiting for review")).toHaveCount(0);
+    }
 
     await page.goto("/learn/prompt-engineering");
-    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    await expect(page.getByText("4 lessons · 2 out now")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Start lesson 1/ }).first()).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/what-is-a-prompt",
