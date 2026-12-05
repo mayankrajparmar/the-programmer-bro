@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countWords, median, replyShape } from "./words";
+import { countBlanks, countWords, median, replyShape } from "./words";
 
 describe("countWords", () => {
   it("counts words as a reader would, without markup", () => {
@@ -49,5 +49,13 @@ describe("median", () => {
     expect(median([5, 1, 3])).toBe(3);
     expect(median([4, 1, 3, 2])).toBe(2.5);
     expect(median([])).toBeNaN();
+  });
+});
+
+describe("countBlanks", () => {
+  it("counts bracketed blanks, but not links", () => {
+    expect(countBlanks("Hi [Manager's Name], from [Start Date] to [End Date].")).toBe(3);
+    expect(countBlanks("See [the guide](https://example.com) for more.")).toBe(0);
+    expect(countBlanks("No blanks here.")).toBe(0);
   });
 });

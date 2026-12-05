@@ -5,17 +5,21 @@ import { CopyButton } from "./copy-button";
 /**
  * The design system's CodeBlock: highlighted code with its language (or a
  * filename) and a Copy button. Highlighting happens at build time. Long lines
- * scroll sideways; code never wraps.
+ * of code scroll sideways and never wrap; set `wrap` for prose, such as a prompt
+ * to copy, so it can be read without scrolling.
  */
 export async function CodeBlock({
   code,
   lang = "text",
   filename,
+  wrap = false,
   className,
 }: {
   code: string;
   lang?: CodeLanguage;
   filename?: string;
+  /** Wrap long lines instead of scrolling: for prose, never for code. */
+  wrap?: boolean;
   className?: string;
 }) {
   const html = await highlight(code, lang);
@@ -24,6 +28,7 @@ export async function CodeBlock({
     <figure
       className={cn(
         "tpb-code m-0 overflow-hidden rounded-md border border-border bg-surface-code text-text",
+        wrap && "tpb-code-wrap",
         className,
       )}
     >
