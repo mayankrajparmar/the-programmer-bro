@@ -1,0 +1,21 @@
+{
+  "lesson": "context-and-why",
+  "runs": 5,
+  "prompts": [
+    {
+      "id": "bare",
+      "label": "No background",
+      "text": "Write a leave request email to my manager."
+    },
+    {
+      "id": "context",
+      "label": "With background",
+      "text": "Write a leave request email to my manager, Priya. I'm a frontend developer on the payments team. I need leave from 13 to 15 January for my sister's wedding in Jaipur. Our sprint ends on 12 January, so my work will be finished before I go, and Arjun has agreed to cover my code reviews. Priya and I are on first-name terms. Keep it short."
+    },
+    {
+      "id": "reason",
+      "label": "With background and the reason for the rule",
+      "text": "Write a leave request email to my manager, Priya. I'm a frontend developer on the payments team. I need leave from 13 to 15 January for my sister's wedding in Jaipur. Our sprint ends on 12 January, so my work will be finished before I go, and Arjun has agreed to cover my code reviews. Priya and I are on first-name terms. Keep it short, because Priya reads email on her phone between meetings."
+    }
+  ]
+}

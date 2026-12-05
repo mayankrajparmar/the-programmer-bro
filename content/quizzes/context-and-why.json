@@ -1,0 +1,109 @@
+{
+  "lesson": "context-and-why",
+  "questions": [
+    {
+      "id": "colleague-test",
+      "type": "recall",
+      "prompt": "What is the \"new colleague\" test for a prompt?",
+      "options": [
+        "Ask a colleague to write the prompt for you",
+        "Picture someone smart who joined today reading it: if they'd be confused or need to ask questions, the model will be too",
+        "Send the prompt to the model twice and compare the answers",
+        "Make the prompt sound as polite as you would to a new colleague"
+      ],
+      "answer": 1,
+      "explanation": "Anthropic's guide calls it the key test: show your prompt to a colleague with little context on the task. Whatever they'd need to ask you is background the model needs too."
+    },
+    {
+      "id": "bare-result",
+      "type": "recall",
+      "prompt": "In the lesson's test, what did \"Write a leave request email to my manager.\" get from Gemini?",
+      "options": [
+        "A short, ready-to-send email every time",
+        "A question asking for the dates",
+        "Five templates with 13 to 36 blanks in square brackets, two of them offering three versions",
+        "A refusal, because it didn't know the manager"
+      ],
+      "answer": 2,
+      "explanation": "With no background, the model couldn't know the manager, the dates or who was covering, so it left them as blanks like [Start Date] and [Manager's Name]. None of the five could be sent as it was."
+    },
+    {
+      "id": "your-name",
+      "type": "recall",
+      "prompt": "Every reply written with background still ended with \"[Your Name]\". Why?",
+      "options": [
+        "The model isn't allowed to write names",
+        "The prompt was too long for the model to read to the end",
+        "Names always have to be added by hand",
+        "The prompt gave every other fact, but never said the writer's name"
+      ],
+      "answer": 3,
+      "explanation": "Every blank in the bare replies was a fact the model couldn't know. Once the prompt gave a fact, its blank disappeared. The writer's name was the one fact it never gave."
+    },
+    {
+      "id": "reason-why",
+      "type": "recall",
+      "prompt": "According to Anthropic's guide, why does giving the reason behind a rule help?",
+      "options": [
+        "The model can generalize from the explanation, because it knows what the rule is for",
+        "Longer prompts always get better answers",
+        "The model ignores rules that have no reason",
+        "Reasons make the model reply faster"
+      ],
+      "answer": 0,
+      "explanation": "The guide's example is \"NEVER use ellipses\" rewritten as \"the reply will be read aloud by a text-to-speech engine, so never use ellipses…\". Knowing the purpose, the model can apply the idea to cases the rule didn't name."
+    },
+    {
+      "id": "reason-result",
+      "type": "recall",
+      "prompt": "In the test, what did adding \"because Priya reads email on her phone between meetings\" to \"Keep it short\" do?",
+      "options": [
+        "It made the replies twice as long",
+        "It made them a little shorter: a median of 66 words against 72, with five runs each, so a hint rather than proof",
+        "It made no difference at all to any reply",
+        "It stopped the model from writing a subject line"
+      ],
+      "answer": 1,
+      "explanation": "All five replies with the reason were 63 to 68 words, and none was longer than the shortest reply without it. Five runs each is too few to prove much, which is why the lesson calls it a hint."
+    },
+    {
+      "id": "urgent",
+      "type": "application",
+      "prompt": "A model's draft says \"Arjun will cover any urgent code reviews\", but you told it \"Arjun has agreed to cover my code reviews\". What should you do?",
+      "options": [
+        "Send it: the model knows how leave emails should sound",
+        "Ask the model to make the email longer",
+        "Remove \"urgent\" before sending, because it changes what you've promised",
+        "Add more emojis so the mistake is less noticeable"
+      ],
+      "answer": 2,
+      "explanation": "Half the emails in the test added \"urgent\", a word the prompt never used. It narrows what Arjun is covering. Always check a reply against what you actually said before you send it."
+    },
+    {
+      "id": "add-background",
+      "type": "application",
+      "prompt": "Kavya asks a chatbot: \"Write a message asking my landlord to fix something.\" Which addition follows this lesson best?",
+      "options": [
+        "\"Make it really good.\"",
+        "\"You are an expert letter writer.\"",
+        "\"Write it in perfect English.\"",
+        "\"The kitchen tap in my flat in Pune has leaked since Monday. My landlord, Mr Desai, prefers WhatsApp. I've paid rent on time for two years. Keep it polite and short, because he replies quickly to short messages.\""
+      ],
+      "answer": 3,
+      "explanation": "It gives the facts the model can't know (what's broken, since when, who the landlord is), the relationship, and a rule with its reason. The others don't tell the model anything about Kavya's situation."
+    },
+    {
+      "id": "rule-with-reason",
+      "type": "application",
+      "prompt": "You want a model's product descriptions to avoid the word \"cheap\". Which instruction is most likely to work well on cases you didn't think of?",
+      "options": [
+        "\"Don't use the word cheap, because our customers read it as low quality. Describe good prices as fair or good value instead.\"",
+        "\"NEVER say cheap.\"",
+        "\"Avoid bad words.\"",
+        "\"Don't say cheap. Don't say cheap. Don't say cheap.\""
+      ],
+      "answer": 0,
+      "explanation": "With the reason, the model knows what to avoid (sounding low quality) and what to aim for. It can then also steer clear of words like \"bargain-bin\" that the rule never named."
+    }
+  ]
+}

@@ -31,6 +31,7 @@ import { AnalogyBiasDiagram, BiasDiagram, PasteDiagram } from "../diagrams/respo
 import { BlockDiagram } from "../diagrams/transformer-block";
 import { SearchVsLlmDiagram } from "../diagrams/search-vs-llm";
 import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
+import { BlanksFilledDiagram, LeaveResultsDiagram } from "../diagrams/context-and-why";
 import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
 import { ChatAsTextDiagram, ContextChancesDiagram } from "../diagrams/what-is-a-prompt";
 
@@ -97,13 +98,17 @@ function KeyTakeaways({ children }: { children: ReactNode }) {
   );
 }
 
-/** Fenced code becomes a CodeBlock: ```python … ``` */
+/**
+ * Fenced code becomes a CodeBlock: ```python … ```. A ```prompt fence is a prompt for the
+ * reader to copy: plain text, labelled "prompt", with long lines wrapped.
+ */
 function Pre({ children }: { children?: ReactNode }) {
   const code = isValidElement(children)
     ? (children as ReactElement<{ className?: string; children?: ReactNode }>)
     : null;
   const lang = code?.props.className?.replace(/^language-/, "") ?? "text";
   const text = typeof code?.props.children === "string" ? code.props.children : "";
+  if (lang === "prompt") return <CodeBlock code={text} lang="text" filename="prompt" wrap />;
   return <CodeBlock code={text} lang={isCodeLanguage(lang) ? lang : "text"} />;
 }
 
@@ -185,5 +190,7 @@ export const lessonComponents: MDXComponents = {
   ChatAsTextDiagram,
   BriefPartsDiagram,
   BriefResultsDiagram,
+  LeaveResultsDiagram,
+  BlanksFilledDiagram,
   ContextChancesDiagram,
 };

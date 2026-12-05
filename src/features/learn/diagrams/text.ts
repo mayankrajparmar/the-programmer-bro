@@ -21,6 +21,7 @@ import {
 import { searchVsLlmMarkdown } from "./search-vs-llm";
 import { hindiTokensMarkdown, tokenIdsMarkdown } from "./tokens";
 import { blockMarkdown } from "./transformer-block";
+import { blanksFilledMarkdown, leaveResultsMarkdown } from "./context-and-why";
 import { briefPartsMarkdown, briefResultsMarkdown } from "./say-what-you-want";
 import { chatAsTextMarkdown, contextChancesMarkdown } from "./what-is-a-prompt";
 
@@ -64,5 +65,7 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   ChatAsTextDiagram: chatAsTextMarkdown,
   BriefPartsDiagram: briefPartsMarkdown,
   BriefResultsDiagram: briefResultsMarkdown,
+  LeaveResultsDiagram: leaveResultsMarkdown,
+  BlanksFilledDiagram: blanksFilledMarkdown,
   ContextChancesDiagram: contextChancesMarkdown,
 };
