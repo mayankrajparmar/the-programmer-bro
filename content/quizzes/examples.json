@@ -1,0 +1,104 @@
+{
+  "lesson": "examples",
+  "questions": [
+    {
+      "id": "few-shot",
+      "type": "recall",
+      "prompt": "What is a few-shot prompt?",
+      "options": [
+        "A prompt you send a few times to compare the answers",
+        "A very short prompt of a few words",
+        "A prompt that includes a few examples of the task already done",
+        "A prompt that asks for a few different answers"
+      ],
+      "answer": 2,
+      "explanation": "Examples, also called exemplars or shots, are finished pieces of the task shown before you ask. A prompt with a few is few-shot; one with none is zero-shot."
+    },
+    {
+      "id": "sorting-accuracy",
+      "type": "recall",
+      "prompt": "In the sorting test, how did adding three examples change the number of right labels?",
+      "options": [
+        "It didn't: both prompts got all 20 right in every run",
+        "It doubled them",
+        "It made them worse",
+        "The model refused to sort without examples"
+      ],
+      "answer": 0,
+      "explanation": "All ten replies labelled all 20 messages correctly. The task was easy for the model, so the examples had little room to improve accuracy. What they changed was the shape of the answer."
+    },
+    {
+      "id": "sorting-shape",
+      "type": "recall",
+      "prompt": "What did the three examples change in the sorting replies?",
+      "options": [
+        "The replies became much longer",
+        "The model added a reason for every label",
+        "The model invented new labels",
+        "Every reply went through the messages in order, each with \"Label:\", like the examples, instead of grouping them under headings"
+      ],
+      "answer": 3,
+      "explanation": "Nobody asked for that layout: the model copied it from the examples. In order, one per message, is what you need to paste labels next to the messages in a spreadsheet."
+    },
+    {
+      "id": "one-example",
+      "type": "recall",
+      "prompt": "With one example of a menu description, how many of fifteen new descriptions opened with its \"Craving something…?\"",
+      "options": ["None", "15 of 15", "About half", "Only the first one"],
+      "answer": 1,
+      "explanation": "Every description copied the example's opening, all fifteen said \"Order now\", and eight ended with its exact last line. With one example, the model can't tell the style from the details."
+    },
+    {
+      "id": "varied",
+      "type": "recall",
+      "prompt": "What happened with three varied examples instead of one?",
+      "options": [
+        "None of the fifteen descriptions opened with \"Craving something\" or said \"Order now\", though some still echoed other examples",
+        "Every description copied all three examples word for word",
+        "The model stopped writing descriptions",
+        "Nothing changed"
+      ],
+      "answer": 0,
+      "explanation": "Seeing examples that differed showed the model those lines weren't the rule. It still blended its examples: four Gulab Jamun descriptions opened \"Two warm…\", like the rasgulla example's \"Five pieces…\"."
+    },
+    {
+      "id": "tricky-case",
+      "type": "application",
+      "prompt": "Your support team can't agree whether \"My pizza arrived cold after an hour\" is late delivery or food quality. You've decided it's late delivery. What should your sorting prompt do?",
+      "options": [
+        "Leave it out, so the model isn't confused",
+        "Add \"Be careful\" to the instructions",
+        "Include a message like it in your examples, labelled late delivery",
+        "Use only one example so the model focuses"
+      ],
+      "answer": 2,
+      "explanation": "Examples are where you settle the tricky cases. Showing one with the label you chose tells the model where the line between two labels is."
+    },
+    {
+      "id": "same-openings",
+      "type": "application",
+      "prompt": "Every caption a model writes for Neha's café starts with \"Sip into happiness!\" Her prompt has one example caption that starts that way. What's the best fix?",
+      "options": [
+        "Ask the model to try harder",
+        "Use 3 to 5 example captions that start and end in different ways",
+        "Delete all examples and write \"be creative\"",
+        "Repeat the same example three times"
+      ],
+      "answer": 1,
+      "explanation": "One example gets copied whole. Several that differ let the model see what they share (the style) and what's just a detail (that one opening)."
+    },
+    {
+      "id": "format",
+      "type": "application",
+      "prompt": "You give a model three examples, but each is laid out differently: one as a table, one as bullets and one as a paragraph. What's the likely problem?",
+      "options": [
+        "Nothing: variety is always good",
+        "The model will refuse to answer",
+        "Examples are ignored when they differ",
+        "The replies may come back in any of those layouts, because the examples don't show one format to follow"
+      ],
+      "answer": 3,
+      "explanation": "Vary the content of your examples, but keep the format the same. Google's guide says to make sure the structure and formatting of examples are the same, to avoid replies in formats you didn't want."
+    }
+  ]
+}

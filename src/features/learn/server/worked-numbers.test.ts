@@ -41,6 +41,16 @@ import {
 import PROMPT_QUIZ from "../../../../content/quizzes/what-is-a-prompt.json";
 import BRIEF_QUIZ from "../../../../content/quizzes/say-what-you-want.json";
 import LEAVE_QUIZ from "../../../../content/quizzes/context-and-why.json";
+import EXAMPLES_QUIZ from "../../../../content/quizzes/examples.json";
+import {
+  DESCRIPTIONS,
+  EXAMPLE_RUNS,
+  phraseCount,
+  ranOn as examplesRanOn,
+  sortingResults,
+  sortingSummary,
+} from "../diagrams/examples";
+import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import {
   LEAVE_RUNS,
   NEEDS,
@@ -1402,5 +1412,102 @@ describe("worked numbers in Prompt Engineering lesson 3", () => {
       'Five of the ten emails written with background said Arjun would cover "urgent" code reviews',
     );
     expect(new Set(LEAVE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 4", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/04-examples.mdx"),
+    "utf8",
+  );
+  const prompt = (id: string) => EXAMPLE_RUNS.prompts.find((entry) => entry.id === id)!;
+  const quizText = EXAMPLES_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  // The text inside each ```prompt block of the lesson.
+  const blocks = [...body.matchAll(/```prompt\n([\s\S]*?)\n```/g)].map((match) => match[1]!);
+
+  it("comes from five real runs of each prompt, on the model and date the lesson names", () => {
+    expect(EXAMPLE_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(examplesRanOn).toBe("6 December 2026");
+    expect(body).toContain(`on ${examplesRanOn}`);
+    for (const entry of EXAMPLE_RUNS.prompts) expect(entry.replies).toHaveLength(5);
+  });
+
+  it("marks 20 messages, four for each of five labels, in the prompts that were run", () => {
+    expect(ANSWER_KEY).toHaveLength(20);
+    for (const label of LABELS) expect(ANSWER_KEY.filter((key) => key === label)).toHaveLength(4);
+    for (const id of ["sort-zero", "sort-three"]) {
+      expect(prompt(id).text).toContain("20. I can't change my phone number in the profile.");
+      expect(prompt(id).text).not.toContain("21.");
+    }
+    expect(prompt("sort-zero").text).toContain(
+      "Bhaiya 40 min se wait kar raha hoon, kab aayega khana?",
+    );
+    expect(body).toContain('"Bhaiya 40 min se wait kar raha hoon, kab aayega khana?"');
+    // The only difference between the two sorting prompts is the examples block shown.
+    expect(prompt("sort-three").text.replace(`${blocks[0]}\n\n`, "")).toBe(
+      prompt("sort-zero").text,
+    );
+  });
+
+  it("states the sorting results as marked against the answer key", () => {
+    for (const id of ["sort-zero", "sort-three"] as const) {
+      const results = sortingResults(id);
+      expect(
+        results.every((result) => result.right === 20),
+        id,
+      ).toBe(true);
+      expect(
+        results.every((result) => result.order.length === 20),
+        id,
+      ).toBe(true);
+    }
+    expect(body).toContain("All ten replies gave the right label to all 20 messages");
+    const zero = sortingSummary("sort-zero");
+    const three = sortingSummary("sort-three");
+    expect(zero.layout).toBe("grouped");
+    expect(zero.inOrder).toBe(0);
+    expect(three.layout).toBe("in order");
+    expect(three.inOrder).toBe(5);
+    expect(body).toContain(
+      "With no examples, all five replies grouped the messages under a heading",
+    );
+    expect(body).toContain(
+      "With three examples, all five replies went through the messages one at a time, in order",
+    );
+    expect(quizText).toContain("got all 20 right in every run");
+  });
+
+  it("counts the copied habits in fifteen descriptions from each prompt", () => {
+    expect(DESCRIPTIONS).toBe(3 * prompt("style-one").replies.length);
+    expect(prompt("style-one").text).toContain(blocks[1]!);
+    expect(prompt("style-three").text).toContain(blocks[1]!);
+    expect(phraseCount("style-one", "Craving something")).toBe(15);
+    expect(phraseCount("style-one", "Order now")).toBe(15);
+    expect(phraseCount("style-one", "Order now and eat it hot!")).toBe(8);
+    expect(body).toContain(
+      'All fifteen descriptions opened with "Craving something…?" and all fifteen said "Order now". Eight ended with exactly "Order now and eat it hot!"',
+    );
+    expect(phraseCount("style-three", "Craving something")).toBe(0);
+    expect(phraseCount("style-three", "Order now")).toBe(0);
+    expect(body).toContain(
+      'None of the fifteen descriptions opened with "Craving something", and none said "Order now"',
+    );
+    expect(phraseCount("style-three", "Two warm")).toBe(4);
+    expect(body).toContain(
+      'In four of the five replies, the Gulab Jamun description opened with "Two warm…"',
+    );
+    expect(quizText).toContain("eight ended with its exact last line");
+  });
+
+  it("quotes a one-example reply word for word", () => {
+    const quoted = body
+      .split("\n")
+      .filter((line) => line.startsWith(">"))
+      .map((line) => line.replace(/^> ?/, ""))
+      .join("\n");
+    expect(prompt("style-one").replies).toContain(quoted);
+    expect(new Set(EXAMPLES_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });

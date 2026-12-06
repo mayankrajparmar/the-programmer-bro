@@ -53,7 +53,9 @@ test.describe("learning section", () => {
   test("shows Prompt Engineering's first lesson", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
-    await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
+    // Lesson 4 is a draft, which previews show, so all of Module A is out here; the live
+    // site counts 3 (e2e/production).
+    await expect(page.getByText("4 lessons", { exact: true })).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
       "href",
@@ -66,8 +68,12 @@ test.describe("learning section", () => {
     await expect(
       main.getByRole("link", { name: /Give context and the reason why/ }),
     ).toHaveAttribute("href", "/learn/prompt-engineering/context-and-why");
-    // The other ten are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Show, don't just tell/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Show, don't just tell/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/examples",
+    );
+    // The other nine are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -101,6 +107,27 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 4's sorting and copying results", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/examples");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Show, don't just tell: examples",
+    );
+    for (const name of ["No examples", "Three examples"]) {
+      await expect(page.getByRole("region", { name })).toContainText(
+        "20/20 20/20 20/20 20/20 20/20",
+      );
+    }
+    await expect(
+      page.getByRole("list", { name: "One example: copied habits" }).getByRole("listitem").first(),
+    ).toContainText("15 of 15");
+    await expect(
+      page
+        .getByRole("list", { name: "Three varied examples: copied habits" })
+        .getByRole("listitem")
+        .first(),
+    ).toContainText("0 of 15");
   });
 
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {
@@ -469,6 +496,7 @@ test.describe("learning section", () => {
         "/learn/prompt-engineering/what-is-a-prompt",
         "/learn/prompt-engineering/say-what-you-want",
         "/learn/prompt-engineering/context-and-why",
+        "/learn/prompt-engineering/examples",
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })
