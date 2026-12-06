@@ -40,6 +40,14 @@ import {
 } from "../diagrams/what-is-a-prompt";
 import PROMPT_QUIZ from "../../../../content/quizzes/what-is-a-prompt.json";
 import BRIEF_QUIZ from "../../../../content/quizzes/say-what-you-want.json";
+import LEAVE_QUIZ from "../../../../content/quizzes/context-and-why.json";
+import {
+  LEAVE_RUNS,
+  NEEDS,
+  ranOn as leaveRanOn,
+  repliesWith,
+  replyStats as leaveStats,
+} from "../diagrams/context-and-why";
 import { countWords, replyShape } from "@/lib/words";
 import {
   BRIEF_PARTS,
@@ -1296,5 +1304,103 @@ describe("worked numbers in Prompt Engineering lesson 2", () => {
     );
     expect(body).toContain('"a 4-6 digit pass code"');
     expect(new Set(BRIEF_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 3", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/03-context-and-why.mdx"),
+    "utf8",
+  );
+  const bare = leaveStats("bare");
+  const context = leaveStats("context");
+  const reason = leaveStats("reason");
+  const range = ([low, high]: readonly [number, number]) => `${low} to ${high}`;
+  const quizText = LEAVE_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+
+  it("comes from five real runs of each prompt, on the model and date the lesson names", () => {
+    expect(LEAVE_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(leaveRanOn).toBe("5 December 2026");
+    expect(body).toContain(`on ${leaveRanOn}`);
+    expect(body).toContain("Gemini 3.5 Flash-Lite, five times each");
+    for (const stats of [bare, context, reason]) expect(stats.replies).toHaveLength(5);
+    // The prompts shown in the lesson are the prompts that were run.
+    expect(body).toContain(`\`\`\`prompt\n${bare.prompt}\n\`\`\``);
+    expect(body).toContain(`\`\`\`prompt\n${context.prompt}\n\`\`\``);
+    expect(reason.prompt).toBe(
+      context.prompt.replace(
+        "Keep it short.",
+        "Keep it short, because Priya reads email on her phone between meetings.",
+      ),
+    );
+  });
+
+  it("states the templates' length and blanks as counted from the saved text", () => {
+    expect(body).toContain(
+      `All five replies were templates: ${range(bare.wordRange)} words, with ${range(bare.blankRange)} blanks`,
+    );
+    expect(repliesWith("bare", "Option 3")).toBe(2);
+    expect(body).toContain("Two of the five offered three different versions");
+    expect(quizText).toContain(`${range(bare.blankRange)} blanks`);
+    expect(body).toContain(`templates with ${range(bare.blankRange)} blanks every time`);
+  });
+
+  it("states the emails' length and details as counted from the saved text", () => {
+    expect(body).toContain(`ready to send, ${range(context.wordRange)} words long`);
+    expect(body).toContain(`ready-to-send email of ${range(context.wordRange)} words`);
+    for (const detail of ["13 to 15 January", "Priya", "Arjun"]) {
+      expect(repliesWith("context", detail), detail).toBe(5);
+    }
+    expect(Math.max(...context.blanks)).toBeLessThanOrEqual(2);
+  });
+
+  it("fills Figure 2 from the replies: every blank but one is filled", () => {
+    for (const need of NEEDS) {
+      expect(repliesWith("bare", need.blank), need.blank).toBe(5);
+      expect(repliesWith("context", need.given), need.given).toBe(5);
+    }
+    expect(NEEDS.filter((need) => need.given === need.blank).map((need) => need.blank)).toEqual([
+      "[Your Name]",
+    ]);
+    expect(context.replies.every((reply) => reply.trimEnd().endsWith("[Your Name]"))).toBe(true);
+    expect(body).toContain("Every reply ended with `[Your Name]`");
+  });
+
+  it("quotes the first email word for word", () => {
+    // The blockquote, with its "> " markers and the reply's trailing spaces taken away.
+    const quoted = body
+      .split("\n")
+      .filter((line) => line.startsWith(">"))
+      .map((line) => line.replace(/^> ?/, ""))
+      .join("\n");
+    const original = context.replies[0]!.split("\n")
+      .map((line) => line.trimEnd())
+      .join("\n");
+    expect(quoted).toBe(original);
+  });
+
+  it("states the reason's small effect on length, and doesn't oversell it", () => {
+    expect(body).toContain(
+      `had a median of ${reason.medianWords} words, against ${context.medianWords} for "Keep it short." alone`,
+    );
+    expect(body).toContain(`All five ran from ${range(reason.wordRange)} words`);
+    expect(reason.wordRange[1]).toBeLessThanOrEqual(context.wordRange[0]);
+    expect(body).toContain("none was longer than the shortest reply without the reason");
+    expect(body).toContain("that's a hint, not proof");
+    expect(quizText).toContain(
+      `median of ${reason.medianWords} words against ${context.medianWords}`,
+    );
+  });
+
+  it('counts the emails that added "urgent"', () => {
+    const added = repliesWith("context", "urgent") + repliesWith("reason", "urgent");
+    expect(context.prompt).not.toContain("urgent");
+    expect(added).toBe(5);
+    expect(body).toContain(
+      'Five of the ten emails written with background said Arjun would cover "urgent" code reviews',
+    );
+    expect(new Set(LEAVE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });

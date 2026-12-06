@@ -41,6 +41,14 @@ export function replyShape(text: string): {
   return { headings: headings.length, listItems: listItems.length, paragraphs: paragraphs.length };
 }
 
+/**
+ * Blanks a reply leaves for the reader to fill in, written in square brackets, like
+ * "[Your Name]" or "[Start Date]". Markdown links, "[text](url)", aren't blanks.
+ */
+export function countBlanks(text: string): number {
+  return text.match(/\[[^\]\n]+\](?!\()/g)?.length ?? 0;
+}
+
 /** The middle value: half the numbers are at or below it. */
 export function median(values: readonly number[]): number {
   if (values.length === 0) return Number.NaN;

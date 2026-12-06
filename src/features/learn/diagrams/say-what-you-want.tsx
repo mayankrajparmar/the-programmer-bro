@@ -1,6 +1,14 @@
 import { Fragment } from "react";
-import { countWords, median, replyShape } from "@/lib/words";
 import { cn } from "@/lib/utils";
+import {
+  rangeText,
+  ranOnDate,
+  replyStats as sharedReplyStats,
+  type RunFact,
+  RunsPanel,
+  runsPanelMarkdown,
+  wordScale,
+} from "./prompt-runs";
 import RUNS from "../../../../content/prompt-lab/say-what-you-want.runs.json";
 
 /*
@@ -15,41 +23,13 @@ export { RUNS as BRIEF_RUNS };
 
 type PromptId = "vague" | "brief";
 
-const prompt = (id: PromptId) => {
-  const found = RUNS.prompts.find((entry) => entry.id === id);
-  if (!found) throw new Error(`The saved runs have no "${id}" prompt.`);
-  return found;
-};
-
 /** What every reply to one prompt looked like: its length and its layout. */
-export function replyStats(id: PromptId) {
-  const { text, replies } = prompt(id);
-  const words = replies.map(countWords);
-  const shapes = replies.map(replyShape);
-  const range = (values: number[]) => [Math.min(...values), Math.max(...values)] as const;
-  return {
-    prompt: text,
-    replies,
-    words,
-    medianWords: median(words),
-    wordRange: range(words),
-    headingRange: range(shapes.map((shape) => shape.headings)),
-    listRange: range(shapes.map((shape) => shape.listItems)),
-    paragraphs: shapes.map((shape) => shape.paragraphs),
-  };
-}
+export const replyStats = (id: PromptId) => sharedReplyStats(RUNS, id);
 
-/** "5 to 7", or just "0" when every reply had the same. */
-export const rangeText = ([low, high]: readonly [number, number]) =>
-  low === high ? `${low}` : `${low} to ${high}`;
+export { rangeText };
 
 /** The date the replies were made, as the lesson writes it: "29 November 2026". */
-export const ranOn = new Date(RUNS.ranAt).toLocaleDateString("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+export const ranOn = ranOnDate(RUNS);
 
 type Part = "task" | "reader" | "format" | "length";
 
@@ -112,49 +92,27 @@ export function BriefPartsDiagram() {
   );
 }
 
-/** The widest reply sets the scale, rounded up to a round hundred. */
-const SCALE = Math.ceil(Math.max(...replyStats("vague").words) / 100) * 100;
+const SCALE = wordScale(replyStats("vague").words, replyStats("brief").words);
+
+const facts = (id: PromptId): RunFact[] => {
+  const stats = replyStats(id);
+  return [
+    { label: "Median length", value: `${stats.medianWords} words` },
+    { label: "Headings in a reply", value: rangeText(stats.headingRange) },
+    { label: "Bullet points in a reply", value: rangeText(stats.listRange) },
+  ];
+};
 
 function ResultPanel({ id, title }: { id: PromptId; title: string }) {
   const stats = replyStats(id);
   return (
-    <section
-      aria-label={title}
-      className="grid content-start gap-3 rounded-md border border-border bg-surface-raised p-4"
-    >
-      <h3 className="m-0 font-display text-label">{title}</h3>
-      <p className="m-0 rounded-sm border border-border bg-surface px-3 py-2 font-mono text-code-small">
-        {/* Clamped inside the padding, so no half-cut line shows below the last one. */}
-        <span className="line-clamp-2">{stats.prompt}</span>
-      </p>
-      <ol aria-label="Words in each reply" className="m-0 grid list-none gap-1.5 p-0">
-        {stats.words.map((words, index) => (
-          <li
-            key={index}
-            className="grid grid-cols-[3.5rem_1fr_3rem] items-center gap-2 text-small"
-          >
-            <span className="text-text-muted">Run {index + 1}</span>
-            <span aria-hidden="true" className="h-3 overflow-hidden rounded-pill bg-surface">
-              <span
-                className="block h-full rounded-pill bg-amber"
-                style={{ width: `${(words / SCALE) * 100}%` }}
-              />
-            </span>
-            <span className="text-right font-mono text-code-small">{words}</span>
-          </li>
-        ))}
-      </ol>
-      <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-border pt-3 text-small">
-        <dt className="text-text-muted">Median length</dt>
-        <dd className="m-0 text-right font-mono text-code-small">{stats.medianWords} words</dd>
-        <dt className="text-text-muted">Headings in a reply</dt>
-        <dd className="m-0 text-right font-mono text-code-small">
-          {rangeText(stats.headingRange)}
-        </dd>
-        <dt className="text-text-muted">Bullet points in a reply</dt>
-        <dd className="m-0 text-right font-mono text-code-small">{rangeText(stats.listRange)}</dd>
-      </dl>
-    </section>
+    <RunsPanel
+      title={title}
+      prompt={stats.prompt}
+      words={stats.words}
+      scale={SCALE}
+      facts={facts(id)}
+    />
   );
 }
 
@@ -177,13 +135,7 @@ export const briefPartsMarkdown = [
 
 const resultMarkdown = (id: PromptId, title: string) => {
   const stats = replyStats(id);
-  return [
-    `${title}: "${stats.prompt}"`,
-    "",
-    `- Words in each of the five replies: ${stats.words.join(", ")} (median ${stats.medianWords})`,
-    `- Headings in a reply: ${rangeText(stats.headingRange)}`,
-    `- Bullet points in a reply: ${rangeText(stats.listRange)}`,
-  ].join("\n");
+  return runsPanelMarkdown(title, stats.prompt, stats.words, facts(id));
 };
 
 /** Figure 2 as text. */

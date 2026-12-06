@@ -53,7 +53,8 @@ test.describe("learning section", () => {
   test("shows Prompt Engineering's first lesson", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
-    await expect(page.getByText("4 lessons · 2 out now")).toBeVisible();
+    // Lesson 3 is a draft, which previews show; the live site counts 2 (e2e/production).
+    await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
       "href",
@@ -63,10 +64,11 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/say-what-you-want",
     );
-    // The other eleven are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Give context and the reason why/ })).toHaveCount(
-      0,
-    );
+    await expect(
+      main.getByRole("link", { name: /Give context and the reason why/ }),
+    ).toHaveAttribute("href", "/learn/prompt-engineering/context-and-why");
+    // The other ten are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Show, don't just tell/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -89,6 +91,17 @@ test.describe("learning section", () => {
       ).toHaveCount(5);
     }
     await expect(page.getByRole("list", { name: "Key" }).getByRole("listitem")).toHaveCount(4);
+  });
+
+  test("shows lesson 3's real replies and the blanks they left", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/context-and-why");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Give context and the reason why",
+    );
+    await expect(page.getByRole("list", { name: "Words in each reply" })).toHaveCount(3);
+    const table = page.getByRole("table");
+    await expect(table.getByRole("row")).toHaveCount(5);
+    await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
   });
 
   test("shows the track plan with the first lesson up next", async ({ page, isMobile }) => {
@@ -456,6 +469,7 @@ test.describe("learning section", () => {
         "/learn/prompt-engineering",
         "/learn/prompt-engineering/what-is-a-prompt",
         "/learn/prompt-engineering/say-what-you-want",
+        "/learn/prompt-engineering/context-and-why",
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

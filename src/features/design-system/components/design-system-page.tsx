@@ -103,6 +103,14 @@ export function DesignSystemPage() {
             lang="bash"
             filename="terminal"
           />
+          <CodeBlock
+            code={
+              "Explain [the topic] to [who the reader is and what they already know]. Write one paragraph of about 100 words in simple English."
+            }
+            lang="text"
+            filename="prompt"
+            wrap
+          />
           <p className="m-0">
             Inline code looks like <InlineCode>max_tokens: 256</InlineCode> inside a sentence.
           </p>

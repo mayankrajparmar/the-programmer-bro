@@ -820,6 +820,12 @@ pre,
   tab-size: 2;
 }
 
+/* Prose to copy, such as a prompt, wraps so it can be read without scrolling. */
+.tpb-code-wrap pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

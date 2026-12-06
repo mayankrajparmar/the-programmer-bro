@@ -1,0 +1,148 @@
+---
+description: Give the model the background a new colleague would need, and the reason behind your rules, with fifteen real leave-request emails from Gemini.
+inShort: A model knows nothing about your situation, so without background it writes a template full of blanks. Tell it what a new colleague would need to know, and why your rules matter, and you get something you can send.
+lastReviewed: 2026-12-05
+draft: true
+sources:
+  - title: Prompting best practices
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+    type: Docs
+    note: Anthropic's guide. "Be clear and direct" has the colleague test; "Add context to improve performance" explains why giving the reason behind a rule helps.
+  - title: Prompt design strategies
+    url: https://ai.google.dev/gemini-api/docs/prompting-strategies
+    type: Docs
+    note: Google's guide for Gemini. Its "Add context" section says to give the model the information it needs instead of assuming it already has it.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the fifteen replies in this lesson, through Google's Gemini API.
+---
+
+A new developer, Rohan, joins your team on Monday. On his first morning you ask him: "Write a leave request email to my manager."
+
+He'd have questions straight away. Which manager? Which days? What's the leave for? Who's covering your work? Is your manager formal, or do you two talk like friends? Rohan is smart, but he doesn't know any of this yet.
+
+A model is in the same position, every time, and usually it doesn't ask. It either guesses, or it hands you a template full of blanks to fill in yourself. In this lesson you'll learn to give it the background it needs, and why giving the reason behind a rule helps too, using fifteen real emails from Gemini.
+
+## The new colleague test
+
+[Say exactly what you want](/learn/prompt-engineering/say-what-you-want) covered the four things every request needs: the task, the reader, the format and the length. This lesson is about **context**, the background facts about your situation that the model has no way of knowing.
+
+Anthropic's prompting guide suggests one simple check for any prompt, which it calls the key test: "Show your prompt to a colleague with minimal context on the task and ask them to follow it. If they'd be confused, Claude will be too." It describes the model as "a brilliant but new employee who lacks context on your norms and workflows". Google's guide for Gemini says the same thing from the other side: include the information the model needs "instead of assuming that the model has all of the required information".
+
+So before you send a prompt, picture Rohan reading it. Whatever he'd need to ask you, write it in.
+
+## A real test: a leave request, three ways
+
+We sent three prompts to Gemini 3.5 Flash-Lite, five times each, each time in a fresh chat with no system prompt and the model's default settings, on 5 December 2026. The names, dates and team below are made up for this test.
+
+The first prompt had no background at all:
+
+```prompt
+Write a leave request email to my manager.
+```
+
+The second added what a new colleague would need to know:
+
+```prompt
+Write a leave request email to my manager, Priya. I'm a frontend developer on the payments team. I need leave from 13 to 15 January for my sister's wedding in Jaipur. Our sprint ends on 12 January, so my work will be finished before I go, and Arjun has agreed to cover my code reviews. Priya and I are on first-name terms. Keep it short.
+```
+
+The third was the same, with one change at the end: "Keep it short, because Priya reads email on her phone between meetings."
+
+<Figure caption="Figure 1: the length of all fifteen real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab, and the blanks in square brackets each one left to fill in. Bars share one scale. A different model, or the same one on another day, will give different replies.">
+  <LeaveResultsDiagram />
+</Figure>
+
+**With no background, it didn't write an email.** All five replies were templates: 130 to 345 words, with 13 to 36 blanks in square brackets like `[Start Date]` and `[Manager's Name]`. Two of the five offered three different versions to choose from. Each was a reasonable answer to a question the model had to guess at, and none could be sent as it was.
+
+**With background, it wrote the email.** All five replies were ready to send, 68 to 75 words long, with the right dates, Priya's name, Arjun covering the code reviews and a friendly tone. Here's the first one, word for word:
+
+> Subject: Leave Request: Jan 13 - Jan 15 (Sister's Wedding)
+>
+> Hi Priya,
+>
+> I’d like to request leave from 13 to 15 January to attend my sister’s wedding in Jaipur.
+>
+> Since our sprint ends on 12 January, all my current tasks will be wrapped up before I head out. Arjun has also agreed to cover my code reviews while I'm away.
+>
+> Let me know if you need anything else from me before then.
+>
+> Thanks,
+>
+> [Your Name]
+
+<Figure caption="Figure 2: what a leave request needs, how often the five replies without background left it as a blank, and what the five replies with background wrote instead.">
+  <BlanksFilledDiagram />
+</Figure>
+
+Figure 2 shows what happened. Every blank the model left without background was a fact it couldn't know. Once the prompt gave each fact, the blank disappeared. The one blank left, `[Your Name]`, was the one thing the prompt never said.
+
+## Give the reason, not just the rule
+
+The second and third prompts differed only in their last few words: "Keep it short." against "Keep it short, because Priya reads email on her phone between meetings."
+
+Anthropic's guide explains why the reason matters. "Providing context or motivation behind your instructions", it says, gives the model "more information about your goals". Its example is a rule that sounds strange on its own, "NEVER use ellipses", rewritten with its reason: the reply "will be read aloud by a text-to-speech engine, so never use ellipses since the text-to-speech engine will not know how to pronounce them." An **ellipsis** is the three dots "…" at the end of an unfinished sentence. With the reason, the guide says, the model "can generalize from the explanation": it understands what the rule is for, so it can apply the idea to cases the rule never named.
+
+In our test, the reason made a small difference. The replies with "because Priya reads email on her phone" had a median of 66 words, against 72 for "Keep it short." alone. **Median** means the middle value, with half the replies shorter and half longer. All five ran from 63 to 68 words, so none was longer than the shortest reply without the reason. With only five runs each, that's a hint, not proof.
+
+Where reasons matter most is when a rule needs judgement. "Keep it short" doesn't say how short, or what to cut. "Because she reads it on her phone between meetings" tells the model what short is for, so it can decide the rest itself.
+
+<Callout kind="tip">
+
+When you write a rule in a prompt, add "because" and finish the sentence. If you can't think of a reason, ask yourself whether the rule is needed at all.
+
+</Callout>
+
+## Read it before you send it
+
+Even with good background, check the reply against what you actually said. Five of the ten emails written with background said Arjun would cover "urgent" code reviews. The prompt never said "urgent": it said Arjun would cover your code reviews. It's a small change, but in a real email it changes what you've promised.
+
+The model also can't fill in what you didn't give it. Every reply ended with `[Your Name]`, so if you'd pasted one straight into an email, that's what Priya would have read.
+
+## What background to give
+
+You don't need to write an essay. For most requests, a few sentences covering these is enough:
+
+- **Who you are:** your role, and anything about you that matters to the task.
+- **The situation:** the facts, such as dates, names, numbers and what has happened so far.
+- **Who it's for:** the reader, and your relationship with them, which sets the tone.
+- **What's already settled:** decisions made, work done, things the reply must not change.
+- **Rules, with reasons:** any limits, each with its "because".
+
+## Two prompts to keep
+
+Replace everything in square brackets.
+
+**Draft an email:**
+
+```prompt
+Write an email to [who it's for, and your relationship with them]. I'm [your role]. The situation: [the facts: what, when, who's involved, what's already been done]. I want them to [what you want them to do or know]. Keep it [length and tone], because [why that tone or length suits them]. Use my name, [your name], to sign off, and leave no blanks in square brackets.
+```
+
+**Rewrite in my tone:**
+
+```prompt
+Rewrite the message below so it sounds like me. I usually write [how you write, e.g. short sentences, friendly, no jargon], because [who usually reads your messages and what they prefer]. Keep every fact, date and name exactly as it is, and don't add any new promises.
+
+[paste your message here]
+```
+
+<TryIt>
+
+1. Ask any chatbot "Write a leave request email to my manager." in a new chat. Count the blanks in square brackets.
+2. Now picture a new colleague reading that prompt. Write down every question they'd ask you.
+3. Answer those questions in the prompt, add one rule with a "because", and run it again in a new chat.
+4. Compare the two replies. Then read the second one closely: did it add anything you never said?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- A model knows nothing about your situation. Without background, it guesses or leaves blanks.
+- The new colleague test: picture someone smart who started today reading your prompt. Write in whatever they'd need to ask.
+- In our test, the prompt with no background got templates with 13 to 36 blanks every time. With background, every reply was a ready-to-send email of 68 to 75 words.
+- Give the reason behind a rule. It tells the model what the rule is for, so it can make good choices the rule doesn't cover.
+- Check the reply against what you said: half the emails with background added a word, "urgent", that the prompt never used.
+
+</KeyTakeaways>
