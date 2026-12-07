@@ -1,0 +1,26 @@
+{
+  "lesson": "examples",
+  "runs": 5,
+  "prompts": [
+    {
+      "id": "sort-zero",
+      "label": "Sorting, no examples",
+      "text": "Sort each customer message below into exactly one of these labels: Late delivery, Wrong or missing item, Payment or refund, Food quality, App or account.\n\nMessages:\n1. Ordered at 8, it's 9:15 and the rider is still showing 'on the way'.\n2. I got veg biryani but I ordered chicken biryani.\n3. Money got deducted twice for the same order. Please check.\n4. The paneer was sour, I think it had gone bad.\n5. OTP not coming, can't log in since morning.\n6. Raita and gulab jamun missing from my order.\n7. Order was cancelled by the restaurant but refund still not received after 5 days.\n8. Bhaiya 40 min se wait kar raha hoon, kab aayega khana?\n9. The dosa was cold and soggy when it arrived.\n10. App keeps crashing when I open the cart.\n11. Found a hair in my dal makhani.\n12. Delivery time said 25 minutes, now it says 70.\n13. Coupon FEAST50 applied but full amount was charged.\n14. You sent someone else's order, the name on the bag is Rahul.\n15. My saved address keeps changing to my old flat.\n16. Rider called and said he can't find the building, still not delivered after an hour.\n17. Only 1 roti came, I paid for 4.\n18. Khana bahut namkeen tha, kha hi nahi paaye.\n19. UPI payment failed but the amount is showing debited in my bank.\n20. I can't change my phone number in the profile."
+    },
+    {
+      "id": "sort-three",
+      "label": "Sorting, three examples",
+      "text": "Sort each customer message below into exactly one of these labels: Late delivery, Wrong or missing item, Payment or refund, Food quality, App or account.\n\nExamples:\n\nMessage: Ordered 2 cold coffees, got only 1.\nLabel: Wrong or missing item\n\nMessage: I was charged a delivery fee even though the app said free delivery.\nLabel: Payment or refund\n\nMessage: The samosas were burnt and tasted bitter.\nLabel: Food quality\n\nMessages:\n1. Ordered at 8, it's 9:15 and the rider is still showing 'on the way'.\n2. I got veg biryani but I ordered chicken biryani.\n3. Money got deducted twice for the same order. Please check.\n4. The paneer was sour, I think it had gone bad.\n5. OTP not coming, can't log in since morning.\n6. Raita and gulab jamun missing from my order.\n7. Order was cancelled by the restaurant but refund still not received after 5 days.\n8. Bhaiya 40 min se wait kar raha hoon, kab aayega khana?\n9. The dosa was cold and soggy when it arrived.\n10. App keeps crashing when I open the cart.\n11. Found a hair in my dal makhani.\n12. Delivery time said 25 minutes, now it says 70.\n13. Coupon FEAST50 applied but full amount was charged.\n14. You sent someone else's order, the name on the bag is Rahul.\n15. My saved address keeps changing to my old flat.\n16. Rider called and said he can't find the building, still not delivered after an hour.\n17. Only 1 roti came, I paid for 4.\n18. Khana bahut namkeen tha, kha hi nahi paaye.\n19. UPI payment failed but the amount is showing debited in my bank.\n20. I can't change my phone number in the profile."
+    },
+    {
+      "id": "style-one",
+      "label": "Descriptions, one example",
+      "text": "Here is a menu description in the style I want:\n\nCraving something crispy? Our Masala Dosa is made fresh on a hot tawa, with a golden, paper-thin crust and a spicy potato filling. Served with coconut chutney and sambar. Order now and eat it hot!\n\nWrite a short menu description for each of these dishes: Paneer Butter Masala, Veg Hakka Noodles, Gulab Jamun."
+    },
+    {
+      "id": "style-three",
+      "label": "Descriptions, three varied examples",
+      "text": "Here are three menu descriptions in the style I want:\n\nCraving something crispy? Our Masala Dosa is made fresh on a hot tawa, with a golden, paper-thin crust and a spicy potato filling. Served with coconut chutney and sambar. Order now and eat it hot!\n\nSlow-cooked overnight in butter and cream, our Dal Makhani is rich, smoky and comforting. Best with a basket of garlic naan.\n\nFive pieces of soft, spongy rasgulla in chilled sugar syrup. Light, sweet and the perfect end to a spicy meal.\n\nWrite a short menu description for each of these dishes: Paneer Butter Masala, Veg Hakka Noodles, Gulab Jamun."
+    }
+  ]
+}

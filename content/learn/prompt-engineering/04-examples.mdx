@@ -1,0 +1,160 @@
+---
+description: Show the model what you want with a few examples, and watch it copy one example too closely, in twenty real replies from Gemini.
+inShort: Examples show a model the shape of the answer you want better than a description can. One example gets copied too closely, so give 3 to 5 that differ from each other.
+lastReviewed: 2026-12-06
+draft: true
+sources:
+  - title: Prompting best practices
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+    type: Docs
+    note: Anthropic's guide. Its "Use examples effectively" section suggests 3 to 5 relevant, diverse examples, wrapped in tags.
+  - title: Prompt design strategies
+    url: https://ai.google.dev/gemini-api/docs/prompting-strategies
+    type: Docs
+    note: Google's guide for Gemini. Its "Zero-shot vs few-shot prompts" section recommends always including examples, and warns about using too many.
+  - title: "The Prompt Report: A Systematic Survey of Prompt Engineering Techniques"
+    url: https://arxiv.org/abs/2406.06608v6
+    type: Paper
+    note: A 2025 survey of the research on prompting, with definitions of examples, or "exemplars", and the choices that affect how well they work.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the twenty replies in this lesson, through Google's Gemini API.
+---
+
+On a new cook's first day at a dhaba, the owner doesn't explain how to plate a thali in words. He makes one, sets it down and says: "Like this."
+
+The new cook copies it, and that works well. But if the owner's thali happened to have an extra pickle on the side, every thali that day might come out with an extra pickle too. One example shows the way. It can also show things you never meant to.
+
+Models learn from examples in the same way. In this lesson you'll see what examples did to twenty real replies from Gemini: in one test they changed the shape of the answer completely, and in another, one example got copied far too closely.
+
+## Examples show what words can't
+
+An **example** in a prompt is a finished piece of the task that you show the model before asking it to do the task itself. The Prompt Report, a survey of prompting research, defines them as "examples of a task being completed that are shown to a model in a prompt", also called **exemplars** or **shots**. A prompt with a few examples is a **few-shot** prompt, and one with none is a **zero-shot** prompt.
+
+Anthropic's prompting guide calls examples "one of the most reliable ways to steer Claude's output format, tone, and structure". Google's guide for Gemini goes further: "We recommend to always include few-shot examples in your prompts." Both say the same thing about how: the model finds the pattern in your examples and follows it.
+
+They differ on details, though. Anthropic suggests 3 to 5 examples. Google gives no number, but warns that "if you include too many examples, the model may start to overfit the response to the examples". To **overfit** here means to stick so closely to the examples that the replies stop fitting the new task.
+
+## Test 1: sorting 20 support messages
+
+We made up 20 messages that customers might send a food-delivery app, four for each of five labels: late delivery, wrong or missing item, payment or refund, food quality, and app or account. Some are in Hinglish, such as "Bhaiya 40 min se wait kar raha hoon, kab aayega khana?" We wrote down the right label for each message, and saved that answer key in the site's code, before running anything.
+
+Then we asked Gemini 3.5 Flash-Lite to sort all 20, five times each, in a fresh chat with no system prompt and the model's default settings, on 6 December 2026. The first prompt listed the five labels and the messages. The second was the same, with three examples added before the messages:
+
+```prompt
+Examples:
+
+Message: Ordered 2 cold coffees, got only 1.
+Label: Wrong or missing item
+
+Message: I was charged a delivery fee even though the app said free delivery.
+Label: Payment or refund
+
+Message: The samosas were burnt and tasted bitter.
+Label: Food quality
+```
+
+<Figure caption="Figure 1: the start of the first reply to each prompt, and how all ten replies did against the answer key. Real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab. A different model, or the same one on another day, will give different replies.">
+  <SortingShapesDiagram />
+</Figure>
+
+**Both prompts got every label right.** All ten replies gave the right label to all 20 messages, so the examples didn't make the model more accurate. Sorting these messages was easy for it, and an easy task doesn't leave much room to improve.
+
+**The examples changed the shape of the answer.** With no examples, all five replies grouped the messages under a heading for each label, which mixed up their order. With three examples, all five replies went through the messages one at a time, in order, each followed by "Label:", just like the examples. Nobody asked for that layout: the model copied it from the examples.
+
+That difference matters more than it looks. If you're pasting the labels into a spreadsheet next to the messages, you need them in order, one per message. The examples got you that without a word of instruction.
+
+## Test 2: when one example is copied too closely
+
+Next we asked for short menu descriptions of three dishes: Paneer Butter Masala, Veg Hakka Noodles and Gulab Jamun. The first prompt showed one example of the style we wanted:
+
+```prompt
+Craving something crispy? Our Masala Dosa is made fresh on a hot tawa, with a golden, paper-thin crust and a spicy potato filling. Served with coconut chutney and sambar. Order now and eat it hot!
+```
+
+The second showed the same example plus two more that were deliberately different: one opened with how a dal makhani is cooked, the other with "Five pieces of soft, spongy rasgulla", and neither ended with "Order now". Each prompt ran five times, so each wrote fifteen descriptions.
+
+<Figure caption="Figure 2: how often the one example's opening and closing turned up in fifteen new descriptions, with one example and with three varied ones.">
+  <CopyingDiagram />
+</Figure>
+
+**One example was copied almost word for word.** All fifteen descriptions opened with "Craving something…?" and all fifteen said "Order now". Eight ended with exactly "Order now and eat it hot!", the example's last line. Here's one full reply:
+
+> Craving something rich and creamy? Our Paneer Butter Masala features tender cubes of cottage cheese simmered in a velvety, buttery tomato gravy with aromatic spices. Served with warm butter naan. Order now and eat it hot!
+>
+> Craving something savory and satisfying? Our Veg Hakka Noodles are wok-tossed on high heat with crisp, fresh vegetables and a savory blend of soy and oriental spices. Served piping hot. Order now and eat it hot!
+>
+> Craving something sweet and decadent? Our Gulab Jamun features deep-fried golden milk-solid dumplings soaked in a fragrant, warm cardamom and rose-scented sugar syrup. Served fresh and juicy. Order now and eat it hot!
+
+On a real menu, every dish starting with the same question would look odd. The model didn't know which parts of the example were the style and which were just that one description, so it copied all of it.
+
+**Three varied examples broke the pattern.** None of the fifteen descriptions opened with "Craving something", and none said "Order now". With three examples that differed, the model could see that those lines weren't the rule.
+
+The varied examples still left fingerprints. In four of the five replies, the Gulab Jamun description opened with "Two warm…", much like the rasgulla example's "Five pieces of soft, spongy rasgulla". The model mixes its examples rather than ignoring them, so make sure every example is one you'd be happy to see echoed.
+
+## How to choose your examples
+
+- **Use 3 to 5, not one.** One example gets copied whole. A few let the model see what they share and what's just a detail.
+- **Make them differ.** Vary the openings, the lengths and the cases they cover, so no single habit looks like the rule. Anthropic's guide asks for examples that "vary enough that Claude doesn't pick up unintended patterns".
+- **Cover the tricky cases.** If two labels are easy to confuse, such as a cold dosa (food quality, or late delivery?), put one like it in your examples with the label you want.
+- **Keep the format the same.** Every example should have the layout you want back. Google's guide says to make sure "the structure and formatting of few-shot examples are the same".
+- **Mark them as examples.** Put them under a heading, or wrap each in tags like `<example>` and `</example>`, so the model can tell them apart from your instructions.
+
+<Callout kind="tip">
+
+If the replies all start or end the same way, look at your examples first. That sameness usually came from them.
+
+</Callout>
+
+## Two prompts to keep
+
+Replace everything in square brackets.
+
+**Sort messages into labels:**
+
+```prompt
+Sort each message below into exactly one of these labels: [label 1], [label 2], [label 3]. Reply with one line per message, in the same order, in the form "number. label".
+
+<examples>
+<example>Message: [a message] → Label: [its label]</example>
+<example>Message: [a message that's hard to sort] → Label: [its label]</example>
+<example>Message: [a message for a different label] → Label: [its label]</example>
+</examples>
+
+Messages:
+[paste your numbered messages here]
+```
+
+**Write in this style:**
+
+```prompt
+Write [what you need, e.g. 5 product descriptions] in the style of the examples below. Match their tone and length, but don't copy their openings, closings or phrases: each new piece should start and end in its own way.
+
+<examples>
+<example>[example 1]</example>
+<example>[example 2, different from the first]</example>
+<example>[example 3, different again]</example>
+</examples>
+
+Write about: [your items]
+```
+
+<TryIt>
+
+1. Ask a chatbot for five Instagram captions for a chai stall, and give it just one example caption.
+2. Count how many of the five start or end like your example.
+3. In a new chat, ask again with three examples that start and end in different ways.
+4. Compare the two sets. Which one sounds like five different captions?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- An example is a finished piece of the task. A prompt with examples is a few-shot prompt, and one without is zero-shot.
+- Examples are best at showing shape: in our sorting test they changed the layout of every reply, though both prompts already got all 20 labels right.
+- One example gets copied too closely: all fifteen descriptions opened with its "Craving something…?" and said "Order now".
+- Three varied examples broke that pattern, but the model still blends its examples, so choose each one carefully.
+- Use 3 to 5 examples that differ, cover the tricky cases, share one format and are clearly marked.
+
+</KeyTakeaways>
