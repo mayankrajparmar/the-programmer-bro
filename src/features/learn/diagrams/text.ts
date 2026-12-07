@@ -23,6 +23,7 @@ import { hindiTokensMarkdown, tokenIdsMarkdown } from "./tokens";
 import { blockMarkdown } from "./transformer-block";
 import { blanksFilledMarkdown, leaveResultsMarkdown } from "./context-and-why";
 import { copyingMarkdown, sortingShapesMarkdown } from "./examples";
+import { roleOpeningsMarkdown, roleResultsMarkdown } from "./roles";
 import { briefPartsMarkdown, briefResultsMarkdown } from "./say-what-you-want";
 import { chatAsTextMarkdown, contextChancesMarkdown } from "./what-is-a-prompt";
 
@@ -70,5 +71,7 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   BlanksFilledDiagram: blanksFilledMarkdown,
   SortingShapesDiagram: sortingShapesMarkdown,
   CopyingDiagram: copyingMarkdown,
+  RoleOpeningsDiagram: roleOpeningsMarkdown,
+  RoleResultsDiagram: roleResultsMarkdown,
   ContextChancesDiagram: contextChancesMarkdown,
 };
