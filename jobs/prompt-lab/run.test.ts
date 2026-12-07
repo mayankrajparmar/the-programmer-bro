@@ -104,6 +104,75 @@ describe("runExperiment", () => {
   });
 });
 
+describe("system prompts", () => {
+  const withSystem: Experiment = {
+    lesson: "roles-and-system-prompts",
+    runs: 1,
+    prompts: [
+      { id: "plain", label: "No role", text: "Is this code OK?" },
+      {
+        id: "teacher",
+        label: "Patient teacher",
+        text: "Is this code OK?",
+        system: "You are a patient teacher.",
+      },
+    ],
+  };
+
+  it("sends each prompt's own system prompt, and none for a prompt without one", async () => {
+    const calls: [string, string | undefined][] = [];
+    const runs = await runExperiment({
+      experiment: withSystem,
+      name: "roles",
+      model: "m",
+      generate: async (prompt, system) => {
+        calls.push([prompt, system]);
+        return { text: "ok" };
+      },
+      wait: noWait,
+    });
+    expect(calls).toEqual([
+      ["Is this code OK?", undefined],
+      ["Is this code OK?", "You are a patient teacher."],
+    ]);
+    expect(runs.settings.systemPrompt).toBe("per prompt");
+    expect(runs.prompts[1]?.system).toBe("You are a patient teacher.");
+    expect(runs.prompts[0]).not.toHaveProperty("system");
+    expect(runsMatch(withSystem, runs)).toBe(true);
+    // Changing only the system prompt makes the saved replies stale.
+    const changed = {
+      ...withSystem,
+      prompts: [withSystem.prompts[0]!, { ...withSystem.prompts[1]!, system: "You are strict." }],
+    };
+    expect(runsMatch(changed, runs)).toBe(false);
+  });
+
+  it("keeps a system prompt through parsing, and rejects an empty one", () => {
+    expect(parseExperiment("roles", withSystem).prompts[1]?.system).toBe(
+      "You are a patient teacher.",
+    );
+    expect(() =>
+      parseExperiment("roles", {
+        ...withSystem,
+        prompts: [{ id: "a", label: "A", text: "Hi", system: " " }],
+      }),
+    ).toThrow("prompts[0].system must be text, or left out");
+  });
+
+  it("shows the system prompt in the report", async () => {
+    const runs = await runExperiment({
+      experiment: withSystem,
+      name: "roles",
+      model: "m",
+      generate: async () => ({ text: "ok" }),
+      wait: noWait,
+    });
+    const report = formatReport(runs);
+    expect(report).toContain("System prompt:\n\n```text\nYou are a patient teacher.\n```");
+    expect(report).not.toContain("with no system prompt");
+  });
+});
+
 describe("parseExperiment", () => {
   it("accepts a good experiment and keeps only the known fields", () => {
     const withExtra = {

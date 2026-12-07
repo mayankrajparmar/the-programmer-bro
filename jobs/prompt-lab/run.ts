@@ -12,8 +12,8 @@ export interface Reply {
   modelVersion?: string;
 }
 
-/** Sends one prompt as a new chat and returns the reply. */
-export type Generate = (prompt: string) => Promise<Reply>;
+/** Sends one prompt as a new chat, with its system prompt if it has one, and returns the reply. */
+export type Generate = (prompt: string, system?: string) => Promise<Reply>;
 
 export class GenerateError extends Error {
   readonly retry: boolean;
@@ -56,11 +56,11 @@ export async function runExperiment({
   let modelVersion: string | undefined;
   let calls = 0;
 
-  const ask = async (text: string): Promise<string> => {
+  const ask = async (text: string, system?: string): Promise<string> => {
     for (let attempt = 1; ; attempt++) {
       if (calls++ > 0) await wait(spacingMs);
       try {
-        const reply = await generate(text);
+        const reply = await generate(text, system);
         const answer = reply.text.trim();
         // An empty reply (a blocked answer, say) would quietly skew every count.
         if (!answer) throw new GenerateError("the model sent an empty reply", { retry: true });
@@ -80,7 +80,7 @@ export async function runExperiment({
     const replies: string[] = [];
     for (let run = 1; run <= experiment.runs; run++) {
       log(`${prompt.id}: run ${run} of ${experiment.runs}`);
-      replies.push(await ask(prompt.text));
+      replies.push(await ask(prompt.text, prompt.system));
     }
     prompts.push({ ...prompt, hash: hashPrompt(prompt.text), replies });
   }
@@ -91,7 +91,11 @@ export async function runExperiment({
     model,
     ...(modelVersion ? { modelVersion } : {}),
     ranAt: now().toISOString(),
-    settings: { temperature: "model default", systemPrompt: "none", history: "none" },
+    settings: {
+      temperature: "model default",
+      systemPrompt: experiment.prompts.some((prompt) => prompt.system) ? "per prompt" : "none",
+      history: "none",
+    },
     prompts,
   };
 }

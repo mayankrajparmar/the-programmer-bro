@@ -2,8 +2,9 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 import { GenerateError, type Generate } from "./run.ts";
 
 /*
- * Sends a prompt to Gemini as a brand-new chat: no system prompt, no earlier messages and
- * the model's default settings, so the reply is what the prompt alone produces.
+ * Sends a prompt to Gemini as a brand-new chat: no earlier messages, the model's default
+ * settings, and no system prompt unless the experiment gives one, so the reply is what the
+ * prompt (and its system prompt) alone produce.
  */
 
 export function createGeminiGenerate({
@@ -19,9 +20,13 @@ export function createGeminiGenerate({
     httpOptions: { timeout: 120_000, retryOptions: { attempts: 1 } },
   });
 
-  return async (prompt) => {
+  return async (prompt, system) => {
     try {
-      const response = await ai.models.generateContent({ model, contents: prompt });
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        ...(system ? { config: { systemInstruction: system } } : {}),
+      });
       return { text: response.text ?? "", modelVersion: response.modelVersion };
     } catch (error) {
       if (error instanceof ApiError) {
