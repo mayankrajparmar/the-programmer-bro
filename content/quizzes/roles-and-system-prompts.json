@@ -1,0 +1,109 @@
+{
+  "lesson": "roles-and-system-prompts",
+  "questions": [
+    {
+      "id": "system-prompt",
+      "type": "recall",
+      "prompt": "What is a system prompt?",
+      "options": [
+        "The first reply a model gives in a chat",
+        "Instructions given before the conversation starts, which hold for the whole conversation",
+        "An error message from the model's server",
+        "A prompt that only works on one company's models"
+      ],
+      "answer": 1,
+      "explanation": "A system prompt is set before the conversation starts, so it's the place for anything that should hold throughout: who the model is, who it's talking to and how it should behave. Gemini's API calls it a system instruction."
+    },
+    {
+      "id": "role-changed",
+      "type": "recall",
+      "prompt": "In the lesson's test, what did the role change?",
+      "options": [
+        "The tone and focus of every reply: the teacher encouraged, and the reviewer raised money rounding and input checks",
+        "Whether the bug was found",
+        "Nothing at all",
+        "Which programming language the replies used"
+      ],
+      "answer": 0,
+      "explanation": "All five teacher replies opened with \"You are so close!\", and all five reviewer replies raised rounding for money and asked for input checks. One sentence of role changed how every reply sounded and what it paid attention to."
+    },
+    {
+      "id": "role-not-changed",
+      "type": "recall",
+      "prompt": "How many of the fifteen replies found the <= bug?",
+      "options": [
+        "Only the strict reviewer's five",
+        "None",
+        "All fifteen",
+        "Only the replies with no system prompt"
+      ],
+      "answer": 2,
+      "explanation": "Every reply found it, whatever the role. The teacher wasn't worse at spotting the bug, and the reviewer wasn't better. A role changes how a model answers, not whether it's right."
+    },
+    {
+      "id": "typeerror",
+      "type": "recall",
+      "prompt": "Four of the strict reviewer's replies called the bug a \"TypeError\". What does the code actually do?",
+      "options": [
+        "It throws a TypeError and stops",
+        "It crashes the browser",
+        "It returns the right total but without GST",
+        "It quietly returns NaN, \"not a number\", without throwing an error"
+      ],
+      "answer": 3,
+      "explanation": "We ran the function: for [100, 200] it returns NaN, and nothing is thrown. The reviewer sounded surest but got this wrong, which is why you check facts whatever voice the reply is in."
+    },
+    {
+      "id": "wharton",
+      "type": "recall",
+      "prompt": "What did the Wharton study find about prompts like \"You are a world-class expert\"?",
+      "options": [
+        "They don't reliably improve accuracy, and low-knowledge roles often make answers worse",
+        "They double accuracy on every model",
+        "They only work on Gemini models",
+        "They make models refuse to answer"
+      ],
+      "answer": 0,
+      "explanation": "Across six models, expert personas did \"not reliably improve accuracy\". The researchers' advice is to \"focus on task-specific instructions rather than persona assignment.\""
+    },
+    {
+      "id": "pick-a-role",
+      "type": "application",
+      "prompt": "Sana wants a model to help her 12-year-old brother with fractions, without just giving him the answers. Which system prompt fits best?",
+      "options": [
+        "\"You are the world's best mathematician.\"",
+        "\"Answer maths questions.\"",
+        "\"You are a patient tutor helping a 12-year-old learn fractions. Explain one step at a time with everyday examples like sharing a pizza, and give a hint before the answer.\"",
+        "\"You are a strict examiner. Mark every mistake.\""
+      ],
+      "answer": 2,
+      "explanation": "It says who the model is, who it's talking to, what to focus on and how to behave. \"World's best mathematician\" sets no tone or focus, and expert personas don't make answers more accurate."
+    },
+    {
+      "id": "accuracy-fix",
+      "type": "application",
+      "prompt": "A model reviewing your code keeps naming the wrong error. What's most likely to help?",
+      "options": [
+        "Add \"You are a world-class senior engineer\"",
+        "Tell it to sound more confident",
+        "Ask the same thing again until the answer changes",
+        "Add an instruction: \"If you say code will throw an error, name the line and the error, and only if you're sure; otherwise say 'possible'.\""
+      ],
+      "answer": 3,
+      "explanation": "Accuracy comes from clear, specific instructions and checking, not from a grander role. The instruction tells the model exactly what to do when it isn't sure."
+    },
+    {
+      "id": "where-to-put",
+      "type": "application",
+      "prompt": "You're building a study app where every answer should be in simple English for Class 10 students. Where should that instruction go?",
+      "options": [
+        "In the system prompt, so it holds for the whole conversation",
+        "Only in the student's first message",
+        "Nowhere: the model will guess the level",
+        "In the app's name"
+      ],
+      "answer": 0,
+      "explanation": "Anything that should apply throughout a conversation belongs in the system prompt. The app sets it for every chat, so students don't have to ask for simple English themselves, and the model doesn't have to guess their level."
+    }
+  ]
+}

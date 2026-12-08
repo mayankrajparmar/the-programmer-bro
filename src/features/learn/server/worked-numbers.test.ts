@@ -51,6 +51,16 @@ import {
   sortingSummary,
 } from "../diagrams/examples";
 import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
+import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
+import {
+  measureCount,
+  medianWords,
+  openingLine,
+  ROLE_RUNS,
+  roleRun,
+  ROLES,
+  ranOn as rolesRanOn,
+} from "../diagrams/roles";
 import {
   LEAVE_RUNS,
   NEEDS,
@@ -1509,5 +1519,73 @@ describe("worked numbers in Prompt Engineering lesson 4", () => {
       .join("\n");
     expect(prompt("style-one").replies).toContain(quoted);
     expect(new Set(EXAMPLES_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 5", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/05-roles-and-system-prompts.mdx"),
+    "utf8",
+  );
+  const quizText = ROLES_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  const code = /```js\n([\s\S]*?)\n```/.exec(body)![1]!;
+
+  it("comes from five real runs of one question in three roles, as the lesson says", () => {
+    expect(ROLE_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(ROLE_RUNS.settings.systemPrompt).toBe("per prompt");
+    expect(rolesRanOn).toBe("7 December 2026");
+    expect(body).toContain(`on ${rolesRanOn}`);
+    const question = roleRun("no-role").text;
+    for (const { id } of ROLES) {
+      expect(roleRun(id).replies).toHaveLength(5);
+      expect(roleRun(id).text).toBe(question);
+    }
+    expect(question).toContain(code);
+    expect(roleRun("no-role").system).toBeUndefined();
+    for (const id of ["teacher", "reviewer"] as const) {
+      expect(body).toContain(`"${roleRun(id).system}"`);
+    }
+  });
+
+  it("runs the lesson's code: it returns NaN without throwing, and < fixes it", () => {
+    const run = (source: string) =>
+      new Function(`${source}; return totalWithGst;`)() as (prices: number[]) => number;
+    expect(run(code)([100, 200])).toBeNaN();
+    expect(() => run(code)([100, 200])).not.toThrow();
+    expect(run(code.replace("<=", "<"))([100, 200])).toBeCloseTo(354, 10);
+    expect(body).toContain("for `[100, 200]` it returns `NaN`, and it doesn't throw an error");
+    // The reviewer's made-up arithmetic, and what JavaScript really gives.
+    expect(roleRun("reviewer").replies.join()).toContain("100.55 * 1.18 = 118.64900000000001");
+    expect(100.55 * 1.18).toBe(118.64899999999999);
+    expect(body).toContain("JavaScript actually gives `118.64899999999999`");
+  });
+
+  it("states every count from the saved replies", () => {
+    expect(ROLES.map(({ id }) => measureCount(id, "bug"))).toEqual([5, 5, 5]);
+    expect(body).toContain("All fifteen replies found the bug");
+    expect(ROLES.map(({ id }) => measureCount(id, "money"))).toEqual([3, 0, 5]);
+    expect(body).toContain("three of the five mentioned rounding");
+    expect(ROLES.map(({ id }) => measureCount(id, "encouraged"))).toEqual([0, 5, 0]);
+    expect(body).toContain('All five replies opened with "You are _so_ close!"');
+    expect(ROLES.map(({ id }) => measureCount(id, "validation"))).toEqual([0, 0, 5]);
+    expect(ROLES.map(({ id }) => measureCount(id, "typeerror"))).toEqual([1, 0, 4]);
+    expect(body).toContain('Four of its five replies named the bug a "TypeError"');
+    expect(body).toContain(
+      "One no-role reply made the same mistake, and none of the teacher's did",
+    );
+    expect(quizText).toContain("Four of the strict reviewer's replies");
+  });
+
+  it("states the median lengths and each opening line as saved", () => {
+    expect(body).toContain(
+      `a median of ${medianWords("reviewer")} words, against ${medianWords("teacher")} for the teacher and ${medianWords("no-role")} with no system prompt`,
+    );
+    expect(openingLine(roleRun("reviewer").replies[0]!)).toBe(
+      "NO. This code is dangerous and not ready for production, especially in a payments context.",
+    );
+    expect(roleRun("teacher").replies.every((reply) => reply.includes(".reduce()"))).toBe(true);
+    expect(new Set(ROLES_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });

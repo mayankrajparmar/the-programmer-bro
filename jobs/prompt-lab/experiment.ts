@@ -19,8 +19,13 @@ export interface LabPrompt {
   id: string;
   /** What the lesson calls this prompt, like "Vague prompt". */
   label: string;
-  /** Exactly what is sent to the model. */
+  /** Exactly what is sent to the model, as the user's message. */
   text: string;
+  /**
+   * A system prompt to send with it, for lessons about system prompts. Most experiments
+   * leave it out, so the model gets the prompt alone, with no system prompt at all.
+   */
+  system?: string;
 }
 
 export interface Experiment {
@@ -46,8 +51,11 @@ export interface SavedRuns {
   modelVersion?: string;
   /** When the runs finished, as an ISO date and time (UTC). */
   ranAt: string;
-  /** How the model was called: as a fresh chat each time, with no system prompt. */
-  settings: { temperature: "model default"; systemPrompt: "none"; history: "none" };
+  /**
+   * How the model was called: a fresh chat each time, with the model's default settings, and
+   * either no system prompt or the one each prompt names.
+   */
+  settings: { temperature: "model default"; systemPrompt: "none" | "per prompt"; history: "none" };
   prompts: SavedPrompt[];
 }
 
@@ -86,13 +94,24 @@ export function parseExperiment(name: string, value: unknown): Experiment {
       if (typeof prompt?.text !== "string" || !prompt.text.trim()) {
         problems.push(`${where}.text is missing`);
       }
+      if (
+        prompt?.system !== undefined &&
+        (typeof prompt.system !== "string" || !prompt.system.trim())
+      ) {
+        problems.push(`${where}.system must be text, or left out`);
+      }
     });
   }
   if (problems.length) throw new Error(`Experiment "${name}": ${problems.join("; ")}.`);
   return {
     lesson: data.lesson!,
     runs: data.runs!,
-    prompts: data.prompts!.map(({ id, label, text }) => ({ id, label, text })),
+    prompts: data.prompts!.map(({ id, label, text, system }) => ({
+      id,
+      label,
+      text,
+      ...(system === undefined ? {} : { system }),
+    })),
   };
 }
 
@@ -117,6 +136,7 @@ export function runsMatch(experiment: Experiment, saved: SavedRuns): boolean {
       return (
         run?.id === prompt.id &&
         run.text === prompt.text &&
+        run.system === prompt.system &&
         run.hash === hashPrompt(prompt.text) &&
         run.replies.length === experiment.runs
       );

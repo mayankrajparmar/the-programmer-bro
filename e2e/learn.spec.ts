@@ -71,8 +71,15 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // The other nine are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveCount(0);
+    // Lesson 5 is a draft, which previews show: Module B has one lesson out here, none on the
+    // live site (e2e/production).
+    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/roles-and-system-prompts",
+    );
+    // The other eight are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Structure a long prompt/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -106,6 +113,17 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 5's three roles and what they did", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/roles-and-system-prompts");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Roles and system prompts");
+    await expect(
+      page.getByRole("list", { name: "How each reply began" }).getByRole("listitem"),
+    ).toHaveCount(3);
+    const table = page.getByRole("table");
+    await expect(table.getByRole("row", { name: /Found the <= bug/ })).toContainText("555");
+    await expect(table.getByRole("row", { name: /TypeError/ })).toContainText("104");
   });
 
   test("shows lesson 4's sorting and copying results", async ({ page }) => {
@@ -496,6 +514,7 @@ test.describe("learning section", () => {
         "/learn/prompt-engineering/say-what-you-want",
         "/learn/prompt-engineering/context-and-why",
         "/learn/prompt-engineering/examples",
+        "/learn/prompt-engineering/roles-and-system-prompts",
       ]) {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

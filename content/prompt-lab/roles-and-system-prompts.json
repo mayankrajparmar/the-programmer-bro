@@ -1,0 +1,23 @@
+{
+  "lesson": "roles-and-system-prompts",
+  "runs": 5,
+  "prompts": [
+    {
+      "id": "no-role",
+      "label": "No system prompt",
+      "text": "Is this code OK? It should add up the prices in the cart and then add 18% GST.\n\n```js\nfunction totalWithGst(prices) {\n  let total = 0;\n  for (let i = 0; i <= prices.length; i++) {\n    total += prices[i];\n  }\n  return total * 1.18;\n}\n```"
+    },
+    {
+      "id": "teacher",
+      "label": "Patient teacher",
+      "text": "Is this code OK? It should add up the prices in the cart and then add 18% GST.\n\n```js\nfunction totalWithGst(prices) {\n  let total = 0;\n  for (let i = 0; i <= prices.length; i++) {\n    total += prices[i];\n  }\n  return total * 1.18;\n}\n```",
+      "system": "You are a patient teacher helping a beginner who is learning JavaScript."
+    },
+    {
+      "id": "reviewer",
+      "label": "Strict reviewer",
+      "text": "Is this code OK? It should add up the prices in the cart and then add 18% GST.\n\n```js\nfunction totalWithGst(prices) {\n  let total = 0;\n  for (let i = 0; i <= prices.length; i++) {\n    total += prices[i];\n  }\n  return total * 1.18;\n}\n```",
+      "system": "You are a strict senior code reviewer at a payments company."
+    }
+  ]
+}

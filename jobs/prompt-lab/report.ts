@@ -6,7 +6,7 @@ export function formatReport(runs: SavedRuns): string {
   const lines = [
     `## Prompt lab: ${runs.experiment}`,
     "",
-    `Model: ${runs.modelVersion ?? runs.model}, ${runs.ranAt}. Each run was a new chat with no system prompt.`,
+    `Model: ${runs.modelVersion ?? runs.model}, ${runs.ranAt}. Each run was a new chat${runs.settings.systemPrompt === "none" ? " with no system prompt" : ""}.`,
     "",
   ];
   for (const prompt of runs.prompts) {
@@ -14,6 +14,7 @@ export function formatReport(runs: SavedRuns): string {
     lines.push(
       `### ${prompt.label} (\`${prompt.id}\`)`,
       "",
+      ...(prompt.system ? ["System prompt:", "", "```text", prompt.system, "```", ""] : []),
       "```text",
       prompt.text,
       "```",

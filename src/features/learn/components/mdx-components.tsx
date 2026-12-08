@@ -33,6 +33,7 @@ import { SearchVsLlmDiagram } from "../diagrams/search-vs-llm";
 import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
 import { BlanksFilledDiagram, LeaveResultsDiagram } from "../diagrams/context-and-why";
 import { CopyingDiagram, SortingShapesDiagram } from "../diagrams/examples";
+import { RoleOpeningsDiagram, RoleResultsDiagram } from "../diagrams/roles";
 import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
 import { ChatAsTextDiagram, ContextChancesDiagram } from "../diagrams/what-is-a-prompt";
 
@@ -195,5 +196,7 @@ export const lessonComponents: MDXComponents = {
   BlanksFilledDiagram,
   SortingShapesDiagram,
   CopyingDiagram,
+  RoleOpeningsDiagram,
+  RoleResultsDiagram,
   ContextChancesDiagram,
 };

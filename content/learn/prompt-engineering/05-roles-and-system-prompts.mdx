@@ -1,0 +1,128 @@
+---
+description: Use a role or a system prompt to set a model's tone and focus, and see in fifteen real code reviews from Gemini why a role doesn't make its facts more accurate.
+inShort: A role changes how a model answers and what it pays attention to. It doesn't make the answer more correct, so give clear instructions and check the facts, whatever voice the reply is in.
+lastReviewed: 2026-12-07
+draft: true
+sources:
+  - title: Prompting best practices
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+    type: Docs
+    note: Anthropic's guide. Its "Give Claude a role" section shows a one-sentence role in a system prompt.
+  - title: Text generation
+    url: https://ai.google.dev/gemini-api/docs/text-generation
+    type: Docs
+    note: Google's guide for Gemini. Its "System instructions and other configurations" section shows how to set a system instruction.
+  - title: "Playing Pretend: Expert Personas Don't Improve Factual Accuracy"
+    url: https://gail.wharton.upenn.edu/research-and-insights/playing-pretend-expert-personas/
+    type: Paper
+    note: A December 2025 Wharton study that tested expert and non-expert personas on six models, including two Gemini models.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the fifteen replies in this lesson, through Google's Gemini API.
+---
+
+Show the same buggy code to two people. Your college teacher, who knows you're learning, says: "You're so close! Look at this one line." A senior engineer at a bank says: "Rejected. This would break checkout." Both are right about the bug. They just care about different things, and they say it in different ways.
+
+You can ask a model to be either of them. That's a **role**: a line telling the model who it should be, or whose point of view to answer from, such as "You are a patient teacher". In this lesson you'll see what a role changed in fifteen real code reviews from Gemini, and the one thing it didn't change.
+
+## Roles and system prompts
+
+You can write a role at the start of an ordinary message. More often it goes in a **system prompt**, the instructions given before the conversation starts. You met system prompts in [What is a prompt, really?](/learn/prompt-engineering/what-is-a-prompt): chat apps add their own, hidden from you. When you build with a model yourself, you write it. Anthropic's API calls it the system prompt, and Gemini's calls it a "system instruction". Many chat apps also let you save standing instructions for all your chats, which work in a similar way.
+
+A system prompt is the place for anything that should hold for the whole conversation: who the model is, who it's talking to, and how it should behave. Anthropic's guide puts it this way: "Setting a role in the system prompt focuses Claude's behavior and tone for your use case. Even a single sentence makes a difference."
+
+## A real test: one bug, three reviewers
+
+We wrote a short JavaScript function with a real bug and asked Gemini 3.5 Flash-Lite: "Is this code OK? It should add up the prices in the cart and then add 18% GST."
+
+```js
+function totalWithGst(prices) {
+  let total = 0;
+  for (let i = 0; i <= prices.length; i++) {
+    total += prices[i];
+  }
+  return total * 1.18;
+}
+```
+
+The bug is the `<=`. An array of 3 prices has items at positions 0, 1 and 2, but `<=` makes the loop also read position 3, which doesn't exist. In JavaScript that gives `undefined`, and adding `undefined` to a number gives `NaN`, which means "not a number". We ran the function to check: for `[100, 200]` it returns `NaN`, and it doesn't throw an error. Changing `<=` to `<` fixes it.
+
+We asked the same question three ways, five times each, each time in a fresh chat with the model's default settings, on 7 December 2026: with no system prompt, with "You are a patient teacher helping a beginner who is learning JavaScript.", and with "You are a strict senior code reviewer at a payments company."
+
+<Figure caption="Figure 1: the first line of the first reply in each role, from real replies by Gemini 3.5 Flash-Lite, saved by the site's prompt lab. A different model, or the same one on another day, will give different replies.">
+  <RoleOpeningsDiagram />
+</Figure>
+
+Before the run, we decided what to count in every reply: how long it was, whether it found the bug, whether it raised rounding problems with money, and whether it encouraged the learner. Two more rows came from reading the replies, and Figure 2 marks them.
+
+<Figure caption="Figure 2: what the five replies in each role did. Rows marked * were noticed while reading the replies; the others were chosen before the run.">
+  <RoleResultsDiagram />
+</Figure>
+
+## What the role changed: tone and focus
+
+**The patient teacher encouraged, and kept things simple.** All five replies opened with "You are _so_ close!", explained why array positions start at 0, and ended with a question or an invitation to try the fix. None mentioned rounding problems with money. Every one mentioned a shorter way to add up the prices, `.reduce()`, as something for later.
+
+**The strict reviewer looked for risk.** All five replies raised the rounding problems that decimal numbers can cause with money, and all five asked for checks on the input, such as what happens if a price is missing. They ended with verdicts like "Reject." and "Changes Requested." They were also the longest, with a median of 328 words, against 226 for the teacher and 210 with no system prompt. **Median** means the middle value, with half the replies shorter and half longer.
+
+**With no system prompt, the replies fell in between.** They were plain and direct, and three of the five mentioned rounding as a "bonus" tip.
+
+So the role worked. One sentence changed the tone of every reply and what each one paid attention to.
+
+## What the role didn't change: whether it's right
+
+**All fifteen replies found the bug.** The teacher wasn't worse at spotting it, and the reviewer wasn't better.
+
+**The strict reviewer sounded surest, and got the most wrong.** Four of its five replies named the bug a "TypeError", or said the code would "crash". It doesn't: as we checked, it quietly returns `NaN`. One no-role reply made the same mistake, and none of the teacher's did. One reviewer reply also gave a made-up example, `100.55 * 1.18 = 118.64900000000001`. JavaScript actually gives `118.64899999999999`. Its point, that decimals aren't exact, is right, but the number wasn't.
+
+A strict, expert-sounding voice made the replies sound more certain, not more correct. A larger study found the same. Researchers at Wharton tested six models, including two Gemini models, with roles like "You are a world-class expert" on hard science and knowledge questions. They found that expert personas do "not reliably improve accuracy", and that roles with little knowledge, like a young child, often made answers worse. Their advice: "focus on task-specific instructions rather than persona assignment."
+
+<Callout kind="note">
+
+A role is for tone and focus. If you want an answer to be more accurate, give the model clearer instructions, the information it needs and a way to check itself. Don't just tell it that it's an expert.
+
+</Callout>
+
+## How to write a good role
+
+- **Say who the model is, and who it's talking to.** "A patient teacher helping a beginner" sets the tone better than "a teacher".
+- **Say what to focus on.** The reviewer's "at a payments company" is why every reply raised money and rounding.
+- **Add instructions that make it more accurate.** For example: "If you say code will throw an error, name the line and the error, and only if you're sure."
+- **Put it in the system prompt** when you can, so it holds for the whole conversation.
+- **Skip "world-class expert".** It won't make the facts better, and it can make wrong answers sound more confident.
+
+## Two prompts to keep
+
+Use these as a system prompt, or at the start of a message. Replace everything in square brackets.
+
+**Patient tutor:**
+
+```prompt
+You are a patient tutor helping [who is learning, e.g. a first-year student] learn [the subject]. Explain one idea at a time in simple English, with an everyday example. When I make a mistake, point to it and give me a hint before you give the answer. Don't introduce new topics until I ask. If you're not sure a fact is right, say so.
+```
+
+**Strict reviewer:**
+
+```prompt
+You are a strict reviewer of [what you're reviewing, e.g. JavaScript code for a payments app]. List every problem, most serious first, each with the exact line or sentence it's in and why it matters. Don't praise. If you say something is a bug or will cause an error, name the error and only say it if you're sure; if you're guessing, say "possible".
+```
+
+<TryIt>
+
+1. Take a short piece of your own work: some code, a paragraph or a cover letter.
+2. In a new chat, ask "Is this OK?" with the patient tutor prompt. In another new chat, ask the same with the strict reviewer prompt.
+3. Compare the tone and what each one focused on.
+4. Then check one factual claim from each reply yourself. Was the more confident one more correct?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- A role tells a model who to be. It usually goes in the system prompt, the instructions set before the conversation starts.
+- One sentence of role changed the tone and focus of every reply: the teacher encouraged in all five, and the reviewer raised money rounding and input checks in all five.
+- The role didn't change whether the answer was right: all fifteen found the bug.
+- The strict reviewer sounded surest, and four of its five replies wrongly called the bug a TypeError. A Wharton study found expert personas don't reliably improve accuracy either.
+- Use roles for tone and focus. For accuracy, give clear instructions and check the facts.
+
+</KeyTakeaways>
