@@ -53,8 +53,7 @@ test.describe("learning section", () => {
   test("shows Prompt Engineering's first lesson", async ({ page }) => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
-    // Lesson 4 is a draft, which previews show, so all of Module A is out here; the live
-    // site counts 3 (e2e/production).
+    // All of Module A is out.
     await expect(page.getByText("4 lessons", { exact: true })).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
