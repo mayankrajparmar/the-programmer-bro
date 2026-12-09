@@ -156,7 +156,7 @@ test.describe("the live site", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  test("publishes Prompt Engineering's first four lessons, without a draft notice", async ({
+  test("publishes Prompt Engineering's first five lessons, without a draft notice", async ({
     page,
   }) => {
     for (const [slug, title] of [
@@ -164,6 +164,7 @@ test.describe("the live site", () => {
       ["say-what-you-want", "Say exactly what you want"],
       ["context-and-why", "Give context and the reason why"],
       ["examples", "Show, don't just tell: examples"],
+      ["roles-and-system-prompts", "Roles and system prompts"],
     ]) {
       const response = await page.goto(`/learn/prompt-engineering/${slug}`);
       expect(response?.status()).toBe(200);
@@ -172,8 +173,9 @@ test.describe("the live site", () => {
     }
 
     await page.goto("/learn/prompt-engineering");
-    // All of Module A is out.
+    // All of Module A is out, and Module B has its first lesson.
     await expect(page.getByText("4 lessons", { exact: true })).toBeVisible();
+    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Start lesson 1/ }).first()).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/what-is-a-prompt",
