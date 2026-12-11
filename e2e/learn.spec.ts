@@ -71,8 +71,7 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Lesson 5 is a draft, which previews show: Module B has one lesson out here, none on the
-    // live site (e2e/production).
+    // Module B has its first lesson out.
     await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
@@ -487,40 +486,46 @@ test.describe("learning section", () => {
     );
   });
 
+  // One test for each page and theme, so the list can keep growing without hitting the
+  // per-test time limit, and a failure names the page.
+  const ACCESSIBILITY_PAGES = [
+    "/learn",
+    TRACK,
+    LESSON,
+    LESSON_2,
+    LESSON_3,
+    LESSON_4,
+    LESSON_5,
+    LESSON_6,
+    LESSON_7,
+    LESSON_8,
+    LESSON_9,
+    LESSON_10,
+    LESSON_11,
+    LESSON_12,
+    LESSON_13,
+    LESSON_14,
+    LESSON_15,
+    LESSON_16,
+    "/learn/prompt-engineering",
+    "/learn/prompt-engineering/what-is-a-prompt",
+    "/learn/prompt-engineering/say-what-you-want",
+    "/learn/prompt-engineering/context-and-why",
+    "/learn/prompt-engineering/examples",
+    "/learn/prompt-engineering/roles-and-system-prompts",
+  ];
+
   for (const theme of ["dark", "light"] as const) {
-    test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem("tpb-theme", value), theme);
-      for (const path of [
-        "/learn",
-        TRACK,
-        LESSON,
-        LESSON_2,
-        LESSON_3,
-        LESSON_4,
-        LESSON_5,
-        LESSON_6,
-        LESSON_7,
-        LESSON_8,
-        LESSON_9,
-        LESSON_10,
-        LESSON_11,
-        LESSON_12,
-        LESSON_13,
-        LESSON_14,
-        LESSON_15,
-        LESSON_16,
-        "/learn/prompt-engineering",
-        "/learn/prompt-engineering/what-is-a-prompt",
-        "/learn/prompt-engineering/say-what-you-want",
-        "/learn/prompt-engineering/context-and-why",
-        "/learn/prompt-engineering/examples",
-        "/learn/prompt-engineering/roles-and-system-prompts",
-      ]) {
-        await page.goto(path);
-        const results = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(results.violations.map((v) => `${path} ${v.id}: ${v.help}`)).toEqual([]);
+    test.describe(`has no detectable accessibility problems in the ${theme} theme`, () => {
+      for (const path of ACCESSIBILITY_PAGES) {
+        test(path, async ({ page }) => {
+          await page.addInitScript((value) => localStorage.setItem("tpb-theme", value), theme);
+          await page.goto(path);
+          const results = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+            .analyze();
+          expect(results.violations.map((v) => `${path} ${v.id}: ${v.help}`)).toEqual([]);
+        });
       }
     });
   }
