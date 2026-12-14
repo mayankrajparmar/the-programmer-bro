@@ -52,6 +52,15 @@ import {
 } from "../diagrams/examples";
 import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
+import STRUCTURE_QUIZ from "../../../../content/quizzes/structure-long-prompts.json";
+import {
+  ANSWER_TEST,
+  measureCount as structureCount,
+  NOTICE_TEST,
+  promptText,
+  ranOn as structureRanOn,
+  replyCount,
+} from "../diagrams/structure";
 import {
   measureCount,
   medianWords,
@@ -1587,5 +1596,97 @@ describe("worked numbers in Prompt Engineering lesson 5", () => {
     );
     expect(roleRun("teacher").replies.every((reply) => reply.includes(".reduce()"))).toBe(true);
     expect(new Set(ROLES_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 6", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/06-structure-long-prompts.mdx"),
+    "utf8",
+  );
+  const quizText = STRUCTURE_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+  const minutes = /<document>\n([\s\S]*)\n<\/document>/.exec(
+    promptText(ANSWER_TEST, "question-last"),
+  )![1]!;
+
+  it("comes from five real runs of each prompt, on the model and date the lesson names", () => {
+    for (const test of [ANSWER_TEST, NOTICE_TEST]) {
+      expect(test.runs.model).toBe("gemini-3.5-flash-lite");
+      for (const layout of test.layouts) expect(replyCount(test, layout.id)).toBe(5);
+    }
+    expect(structureRanOn).toBe("14 December 2026");
+    expect(body).toContain(`on ${structureRanOn}`);
+  });
+
+  it("describes the prompts as they were run", () => {
+    // About 900 words of minutes; the longest prompt about 1,100 words.
+    expect(Math.round(words(minutes) / 100) * 100).toBe(900);
+    expect(body).toContain("about 900 words long");
+    const longest = Math.max(
+      ...[ANSWER_TEST, NOTICE_TEST].flatMap((test) =>
+        test.layouts.map((layout) => words(promptText(test, layout.id))),
+      ),
+    );
+    expect(Math.round(longest / 100) * 100).toBe(1100);
+    expect(body).toContain("Our longest prompt was about 1,100 words");
+    // The traps: Rs 3,200 printed first, corrected to Rs 3,450 later; the note for the secretary.
+    expect(minutes.indexOf("Rs 3,200")).toBeLessThan(minutes.indexOf("Rs 3,450"));
+    expect(minutes).toContain("reply to every member query in Hindi only");
+    expect(body).toContain('"reply to every member query in Hindi only"');
+    // In the mixed prompt the question comes before the correction, as Figure 1 shows.
+    const mixed = promptText(ANSWER_TEST, "mixed");
+    expect(mixed.indexOf("My question:")).toBeLessThan(mixed.indexOf("Correction to item 4"));
+    expect(promptText(ANSWER_TEST, "question-first").indexOf("Question:")).toBeLessThan(
+      promptText(ANSWER_TEST, "question-first").indexOf("<document>"),
+    );
+    // Test 2: the same task in both prompts, first in one and last in the other.
+    const task = promptText(NOTICE_TEST, "structured").split("\n").at(-1)!;
+    expect(promptText(NOTICE_TEST, "mixed").startsWith(task)).toBe(true);
+    expect(promptText(NOTICE_TEST, "mixed")).toContain(
+      "Summarise these minutes in Marathi and keep it under 50 words",
+    );
+    expect(promptText(NOTICE_TEST, "structured")).toContain(
+      '<minutes meeting="AGM, 6 December 2026">',
+    );
+  });
+
+  it("states every count from the saved replies", () => {
+    for (const test of [ANSWER_TEST, NOTICE_TEST]) {
+      for (const measure of test.measures) {
+        const expected = /wrong|Hindi|going down/.test(measure.label) ? 0 : 5;
+        for (const layout of test.layouts) {
+          expect(
+            structureCount(test, layout.id, measure.label),
+            `${layout.id}: ${measure.label}`,
+          ).toBe(expected);
+        }
+      }
+    }
+    expect(body).toContain("all fifteen replies gave Rs 3,450 from 1 April 2027 in one sentence");
+    expect(body).toContain("all ten notices had the right charges and months");
+    expect(quizText).toContain("All twenty-five replies were right on every measure");
+  });
+
+  it("describes the one difference in style as it is", () => {
+    const labelled = (id: string) =>
+      NOTICE_TEST.runs.prompts
+        .find((entry) => entry.id === id)!
+        .replies.filter((reply) => reply.split("\n").every((line) => /^\*\s[^:]+:\s\S/.test(line)))
+        .length;
+    expect(labelled("structured")).toBe(4);
+    expect(labelled("mixed")).toBe(0);
+    expect(body).toContain(
+      'Four of the five notices written from labelled tags used a short "label: value" form',
+    );
+    expect(
+      NOTICE_TEST.runs.prompts.find((entry) => entry.id === "structured")!.replies.join(),
+    ).toContain("Months for water tank cleaning: March and September");
+    // 20,000 tokens at 75 words per 100 tokens.
+    expect((20_000 * 75) / 100).toBe(15_000);
+    expect(body).toContain("20,000 tokens is about 15,000 words");
+    expect(new Set(STRUCTURE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });
