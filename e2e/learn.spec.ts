@@ -71,14 +71,19 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Module B has its first lesson out.
-    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    // Lesson 6 is a draft, which previews show: Module B has two lessons out here, one on the
+    // live site (e2e/production).
+    await expect(page.getByText("4 lessons · 2 out now")).toBeVisible();
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/roles-and-system-prompts",
     );
-    // The other eight are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Structure a long prompt/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Structure a long prompt/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/structure-long-prompts",
+    );
+    // The other seven are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Give the model room to think/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -112,6 +117,20 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 6's layouts and both tests' results", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/structure-long-prompts");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Structure a long prompt");
+    await expect(
+      page.getByRole("list", { name: "Three layouts" }).getByRole("heading"),
+    ).toHaveCount(3);
+    await expect(page.getByRole("table")).toHaveCount(2);
+    await expect(
+      page
+        .getByRole("table", { name: /Test 1/ })
+        .getByRole("row", { name: /Right charge and date/ }),
+    ).toContainText("555");
   });
 
   test("shows lesson 5's three roles and what they did", async ({ page }) => {
@@ -513,6 +532,7 @@ test.describe("learning section", () => {
     "/learn/prompt-engineering/context-and-why",
     "/learn/prompt-engineering/examples",
     "/learn/prompt-engineering/roles-and-system-prompts",
+    "/learn/prompt-engineering/structure-long-prompts",
   ];
 
   for (const theme of ["dark", "light"] as const) {
