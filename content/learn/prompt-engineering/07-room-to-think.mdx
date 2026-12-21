@@ -1,0 +1,137 @@
+---
+description: Ask a model to work through a problem before it answers, and learn when a model that already thinks doesn't need it, with forty real GST sums from Gemini.
+inShort: A model writes one token at a time, so asking for the working before the answer gives it room to get multi-step problems right. A model that already thinks before answering needs this much less, and every extra step costs time.
+lastReviewed: 2026-12-21
+draft: true
+sources:
+  - title: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models
+    url: https://arxiv.org/abs/2201.11903
+    type: Paper
+    note: The 2022 paper by Wei and others that named chain-of-thought prompting and showed it helps on arithmetic and reasoning tasks.
+  - title: "Technical Report: The Decreasing Value of Chain of Thought in Prompting"
+    url: https://gail.wharton.upenn.edu/research-and-insights/tech-report-chain-of-thought/
+    type: Paper
+    note: A June 2025 Wharton study of "think step by step" on eight models, with and without built-in reasoning.
+  - title: Gemini thinking
+    url: https://ai.google.dev/gemini-api/docs/thinking
+    type: Docs
+    note: Google's guide to how Gemini models think before answering, and how to set how much they think.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the forty replies in this lesson, through Google's Gemini API.
+---
+
+Ask a friend "What's 17 × 24?" and give them two seconds. They'll probably guess. Hand them a pen and paper and they'll get 408, because they can write down 17 × 20 = 340 and 17 × 4 = 68 before they add them up.
+
+A model can have the same problem, for a reason you already know. In this lesson you'll see why giving a model room to work things out helps, and test it on a GST bill forty times. You'll also see when a model that already thinks for itself doesn't need the extra help.
+
+## Why working it out helps
+
+[Predicting the next word](/learn/how-ai-works/next-word) showed that a model writes one token at a time, and [What is a prompt, really?](/learn/prompt-engineering/what-is-a-prompt) showed that everything it has written so far becomes part of what it reads next.
+
+So if you ask for "only the total", the model has to write the total straight away, with nothing on its scratch paper. If you ask it to work step by step, each step it writes, like "the pressure cooker after 10% off is ₹1,665", is there in the text for the next step to build on.
+
+This is called **chain-of-thought prompting**: asking a model to write out its reasoning before the answer. The name comes from a 2022 paper by Jason Wei and colleagues, which describes a chain of thought as "a series of intermediate reasoning steps" and showed that it helped models with arithmetic and other reasoning problems.
+
+## Some models already think first
+
+Since then, many models have learned to do this on their own. A **reasoning model**, or "thinking" model, writes out its working privately before it gives you an answer, as you saw in [Can AI reason?](/learn/how-ai-works/can-ai-reason). That hidden working is counted in **thinking tokens**: tokens the model writes and you pay for, in time if not in money, but don't usually see.
+
+Gemini models work this way. Google's guide says they use "dynamic thinking by default", and that you "can control this behavior using the `thinking_level` parameter". Gemini 3.5 Flash-Lite, the small, fast model we use for these lessons, thinks at the lowest level, **minimal**, unless you ask for more. Many chat apps give you the same choice as a "thinking" or "reasoning" option.
+
+So there are two ways to give a model room to think: ask it to show its working, or turn up its thinking. We tried both.
+
+## A real test: one GST bill, four ways
+
+We made up this bill and worked out the right total by hand: ₹252.00 for the rice, ₹1,964.70 for the pressure cooker and ₹141.60 for the biscuits, which makes ₹2,358.30, or **₹2,358**.
+
+```prompt
+A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?
+```
+
+We ended the question in one of two ways: "Reply with only the total" or "Work it out step by step, showing your working, then give the total on the last line". Then we sent each version to Gemini 3.5 Flash-Lite with its thinking at minimal and at high, ten times each, in a fresh chat every time, on 21 December 2026. Before the run, we decided what to measure: whether the final total was right, how long each reply took and how many thinking tokens it used.
+
+<Figure caption="Figure 1: forty real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab, ten for each way of asking. Times are from the site's test server and will vary. A different model, or the same one on another day, will give different results.">
+  <ThinkGridDiagram />
+</Figure>
+
+<Figure caption="Figure 2: the ten totals Gemini gave when asked for only the total, with minimal thinking. Not one was right.">
+  <WrongTotalsDiagram />
+</Figure>
+
+## What we found
+
+**Without room to think, it was wrong every time.** Asked for only the total, with minimal thinking, Gemini gave ten answers and none was ₹2,358. It gave five different wrong totals, from ₹2,328 to ₹2,389, each off by between ₹1 and ₹31. Each one looked just as confident as a right answer would.
+
+**Asking for the working fixed it.** With "work it out step by step", all ten replies got ₹2,358, with the right working: ₹1,665 for the cooker after the discount, GST on each item at its own rate, and the total rounded at the end. It took longer, a median of 1.6 seconds against 0.9, and the replies were about 160 words instead of 2. **Median** means the middle value, with half the replies faster and half slower.
+
+**Turning up the thinking fixed it too.** With high thinking, "only the total" was right all ten times. The model did the working itself, privately: a median of 1,063 thinking tokens, and 3.1 seconds a reply.
+
+**Doing both added time and nothing else.** Asking for steps on top of high thinking was also right all ten times, but took a median of 4.4 seconds: about 40% longer than high thinking alone, for the same answers.
+
+The Wharton study found the same pattern across eight models. It says that asking for step-by-step reasoning "generally improved average performance across non-reasoning models", but that "for models with built-in reasoning capabilities, CoT prompting produced minimal benefits" ("CoT" is short for chain of thought). For those models, it made replies take 20% to 80% longer.
+
+<Callout kind="note">
+
+The wrong totals are the real lesson here. Nothing in "Total: ₹2,328" tells you it's wrong. When a model gives an answer with no working, you can't check it, so for anything with several steps, ask for the working or use thinking.
+
+</Callout>
+
+## When to ask for the working
+
+Ask the model to work step by step when:
+
+- **The problem has several steps:** sums, dates, comparisons, or any rules applied in order.
+- **The model isn't thinking much:** a fast or free model, or a thinking setting turned down.
+- **You want to check the answer:** written working shows you where a mistake is.
+
+You can skip it when:
+
+- **The model is already thinking hard,** as in a "thinking" mode. Asking again mostly costs time.
+- **The question is simple,** like a fact or a one-step sum.
+- **You need the answer fast** and can check it some other way.
+
+Either way, ask for the final answer on its own line at the end, like "Total: ₹…". That keeps the working and the answer apart, so you can find the answer easily, or copy it into a sheet.
+
+## Two prompts to keep
+
+Replace everything in square brackets.
+
+**Think it through, then answer:**
+
+```prompt
+[your question or problem]
+
+Work through this step by step before you answer. Write each step on its own line, and show every calculation. Then give the final answer on the last line, starting with "Answer:".
+```
+
+**Check your own answer:**
+
+```prompt
+Here is a question and an answer to it.
+
+<question>[the question]</question>
+<answer>[the answer, from you or a model]</answer>
+
+Work the question out again from the start, step by step, without trusting the answer above. Then compare. If they differ, explain which step went wrong. End with one line: "The answer is right", or "The answer is wrong; it should be [the correct answer]".
+```
+
+<TryIt>
+
+1. Make up a bill with three items, a discount on one and two different GST rates, and work out the total yourself.
+2. Ask a chatbot for "only the total" in a new chat, three times. How many were right?
+3. Ask again in new chats, this time for the working step by step, three times.
+4. If your chatbot has a thinking or reasoning option, try "only the total" with it turned on. Compare how right each way was, and how long it took.
+
+</TryIt>
+
+<KeyTakeaways>
+
+- A model writes one token at a time, so working written out before the answer gives it room to get multi-step problems right. This is chain-of-thought prompting.
+- In our test, asking only for the total, with minimal thinking, gave ten wrong answers. Asking for step-by-step working gave ten right ones.
+- A model that thinks for itself first, like Gemini at high thinking, got it right without being asked to show steps.
+- Asking for steps on top of high thinking added about 40% more time and no extra accuracy. The Wharton study found the same across eight models.
+- For anything with several steps, ask for the working or turn up the thinking, and put the final answer on its own line.
+
+</KeyTakeaways>
