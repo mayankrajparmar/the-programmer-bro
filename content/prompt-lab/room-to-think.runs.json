@@ -1,0 +1,276 @@
+{
+  "experiment": "room-to-think",
+  "lesson": "room-to-think",
+  "model": "gemini-3.5-flash-lite",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-21T16:45:01.997Z",
+  "settings": {
+    "temperature": "model default",
+    "systemPrompt": "none",
+    "history": "none"
+  },
+  "prompts": [
+    {
+      "id": "direct-minimal",
+      "label": "Answer only, minimal thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nReply with only the total, like this: Total: ₹1,234",
+      "hash": "d5cf5f960a8ad18df320e8290d6633daee55a218f970de80e3444995d3f6d332",
+      "replies": [
+        "Total: ₹2,357",
+        "Total: ₹2,328",
+        "Total: ₹2,357",
+        "Total: ₹2,382",
+        "Total: ₹2,328",
+        "Total: ₹2,386",
+        "Total: ₹2,357",
+        "Total: ₹2,382",
+        "Total: ₹2,389",
+        "Total: ₹2,328"
+      ],
+      "metrics": [
+        {
+          "ms": 660,
+          "outputTokens": 8
+        },
+        {
+          "ms": 640,
+          "outputTokens": 8
+        },
+        {
+          "ms": 966,
+          "outputTokens": 8
+        },
+        {
+          "ms": 936,
+          "outputTokens": 8
+        },
+        {
+          "ms": 1556,
+          "outputTokens": 8
+        },
+        {
+          "ms": 900,
+          "outputTokens": 8
+        },
+        {
+          "ms": 939,
+          "outputTokens": 8
+        },
+        {
+          "ms": 694,
+          "outputTokens": 8
+        },
+        {
+          "ms": 1301,
+          "outputTokens": 8
+        },
+        {
+          "ms": 598,
+          "outputTokens": 8
+        }
+      ]
+    },
+    {
+      "id": "steps-minimal",
+      "label": "Step by step, minimal thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nWork it out step by step, showing your working, then give the total on the last line, like this: Total: ₹1,234",
+      "hash": "9f376346649923f6641c16d635db1fc47c0596a268f67c479a14185bda71b25c",
+      "replies": [
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price = ₹1,850\n- 10% discount = $0.10 \\times 1850 = \\text{₹}185$\n- Discounted price = $1850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate GST for each item.\n- GST on rice (5%): $5\\% \\text{ of } 240 = 0.05 \\times 240 = \\text{₹}12.00$\n- GST on pressure cooker (18%): $18\\% \\text{ of } 1665 = 0.18 \\times 1665 = \\text{₹}299.70$\n- GST on biscuits (18%): $18\\% \\text{ of } 120 = 0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Calculate the final total for each item (Price + GST).\n- Rice total: $240 + 12 = \\text{₹}252.00$\n- Pressure cooker total: $1665 + 299.70 = \\text{₹}1,964.70$\n- Biscuits total: $120 + 21.60 = \\text{₹}141.60$\n\nStep 6: Sum all the totals and round to the nearest rupee.\n- Grand total = $252.00 + 1964.70 + 141.60 = \\text{₹}2,358.30$\n- Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the discounted cost of the pressure cooker before GST.\n- Original price = ₹1,850\n- Discount = 10% of ₹1,850 = $0.10 \\times 1850 = \\text{₹}185$\n- Discounted price = $1850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate the GST for each item.\n- GST on rice (5% on ₹240) = $0.05 \\times 240 = \\text{₹}12$\n- GST on pressure cooker (18% on ₹1,665) = $0.18 \\times 1665 = \\text{₹}299.70$\n- GST on biscuits (18% on ₹120) = $0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Sum the discounted prices and the GST amounts to get the total bill.\n- Total base price = $240 + 1665 + 120 = \\text{₹}2,025$\n- Total GST = $12 + 299.70 + 21.60 = \\text{₹}333.30$\n- Total bill = $2025 + 333.30 = \\text{₹}2,358.30$\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounded to the nearest rupee is ₹2,358.\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = ₹240$\n\nStep 2: Calculate the discounted cost of the pressure cooker before GST.\n- Original price = ₹1,850\n- Discount = 10% of ₹1,850 = $0.10 \\times 1850 = ₹185$\n- Discounted price = $1850 - 185 = ₹1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = ₹120$\n\nStep 4: Calculate GST for each item.\n- GST on rice (5% of ₹240) = $0.05 \\times 240 = ₹12$\n- GST on pressure cooker (18% of ₹1,665) = $0.18 \\times 1665 = ₹299.70$\n- GST on biscuits (18% of ₹120) = $0.18 \\times 120 = ₹21.60$\n\nStep 5: Calculate the final total including GST.\n- Total for rice (with GST) = $240 + 12 = ₹252$\n- Total for pressure cooker (with GST) = $1665 + 299.70 = ₹1,964.70$\n- Total for biscuits (with GST) = $120 + 21.60 = ₹141.60$\n- Grand total = $252 + 1964.70 + 141.60 = ₹2,358.30$\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounded to the nearest rupee is ₹2,358.\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price = ₹1,850\n- 10% discount = $10\\% \\text{ of } 1,850 = 0.10 \\times 1850 = \\text{₹}185$\n- Discounted price = $1,850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate GST for each item.\n- Rice (5% GST): $5\\% \\text{ of } 240 = 0.05 \\times 240 = \\text{₹}12$\n- Pressure Cooker (18% GST): $18\\% \\text{ of } 1665 = 0.18 \\times 1665 = \\text{₹}299.70$\n- Biscuits (18% GST): $18\\% \\text{ of } 120 = 0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Calculate the final total including GST.\n- Total for Rice = $240 + 12 = \\text{₹}252$\n- Total for Pressure Cooker = $1,665 + 299.70 = \\text{₹}1,964.70$\n- Total for Biscuits = $120 + 21.60 = \\text{₹}141.60$\n- Grand Total = $252 + 1,964.70 + 141.60 = \\text{₹}2,358.30$\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounds to ₹2,358\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- Quantity: 2 kg\n- Price per kg: ₹120\n- Cost = 2 × ₹120 = ₹240\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price: ₹1,850\n- Discount: 10%\n- Discount amount = 10% of ₹1850 = ₹185\n- Discounted price = ₹1,850 - ₹185 = ₹1,665\n\nStep 3: Calculate the cost of the biscuits before GST.\n- Quantity: 3 packets\n- Price per packet: ₹40\n- Cost = 3 × ₹40 = ₹120\n\nStep 4: Calculate GST for each item.\n- Rice GST (5%): 5% of ₹240 = 0.05 × 240 = ₹12.00\n- Pressure Cooker GST (18%): 18% of ₹1,665 = 0.18 × 1665 = ₹299.70\n- Biscuits GST (18%): 18% of ₹120 = 0.18 × 120 = ₹21.60\n\nStep 5: Calculate the final total including GST.\n- Rice total = ₹240 + ₹12.00 = ₹252.00\n- Pressure cooker total = ₹1,665 + ₹299.70 = ₹1,964.70\n- Biscuits total = ₹120 + ₹21.60 = ₹141.60\n- Grand Total = ₹252.00 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounded to the nearest rupee is ₹2,358.\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- Quantity: 2 kg\n- Price per kg: ₹120\n- Total rice cost = 2 × 120 = ₹240\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price: ₹1,850\n- Discount: 10%\n- Discount amount = 10% of 1,850 = ₹185\n- Discounted pressure cooker cost = 1,850 - 185 = ₹1,665\n\nStep 3: Calculate the cost of the biscuits before GST.\n- Quantity: 3 packets\n- Price per packet: ₹40\n- Total biscuits cost = 3 × 40 = ₹120\n\nStep 4: Calculate GST for each item.\n- Rice GST (5%): 5% of ₹240 = 0.05 × 240 = ₹12\n- Pressure cooker GST (18%): 18% of ₹1,665 = 0.18 × 1665 = ₹299.70\n- Biscuits GST (18%): 18% of ₹120 = 0.18 × 120 = ₹21.60\n\nStep 5: Calculate the final total (item costs + GST).\n- Rice total = 240 + 12 = ₹252\n- Pressure cooker total = 1,665 + 299.70 = ₹1,964.70\n- Biscuits total = 120 + 21.60 = ₹141.60\n- Grand total = 252 + 1,964.70 + 141.60 = ₹2,358.30\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounds to ₹2,358\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- Quantity: 2 kg\n- Price per kg: ₹120\n- Cost = 2 × ₹120 = ₹240\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price: ₹1,850\n- Discount: 10%\n- Discount amount = 10% of ₹1,850 = ₹185\n- Cost after discount = ₹1,850 - ₹185 = ₹1,665\n\nStep 3: Calculate the cost of the biscuits before GST.\n- Quantity: 3 packets\n- Price per packet: ₹40\n- Cost = 3 × ₹40 = ₹120\n\nStep 4: Calculate GST for each item.\n- GST on Rice (5%): 5% of ₹240 = 0.05 × 240 = ₹12\n- GST on Pressure Cooker (18%): 18% of ₹1,665 = 0.18 × 1665 = ₹299.70\n- GST on Biscuits (18%): 18% of ₹120 = 0.18 × 120 = ₹21.60\n\nStep 5: Calculate the final total including GST.\n- Total for Rice = ₹240 + ₹12 = ₹252\n- Total for Pressure Cooker = ₹1,665 + ₹299.70 = ₹1,964.70\n- Total for Biscuits = ₹120 + ₹21.60 = ₹141.60\n- Grand Total = ₹252 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounded to the nearest rupee is ₹2,358.\n\nTotal: ₹2,358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the cost of the pressure cooker after the 10% discount.\n- Original price = ₹1,850\n- Discount = $10\\% \\text{ of } 1850 = 0.10 \\times 1850 = \\text{₹}185$\n- Discounted price = $1850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate GST for each item.\n- GST on rice (5%): $5\\% \\text{ of } 240 = 0.05 \\times 240 = \\text{₹}12$\n- GST on pressure cooker (18%): $18\\% \\text{ of } 1665 = 0.18 \\times 1665 = \\text{₹}299.70$\n- GST on biscuits (18%): $18\\% \\text{ of } 120 = 0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Calculate the final total including GST.\n- Rice (with GST) = $240 + 12 = \\text{₹}252$\n- Pressure cooker (with GST) = $1665 + 299.70 = \\text{₹}1,964.70$\n- Biscuits (with GST) = $120 + 21.60 = \\text{₹}141.60$\n- Total bill = $252 + 1964.70 + 141.60 = \\text{₹}2,358.30$\n\nStep 6: Round to the nearest rupee.\n- ₹2,358.30 rounded to the nearest rupee is ₹2,358.\n\nTotal: ₹2358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the discounted cost of the pressure cooker.\n- Original price = ₹1,850\n- Discount = 10% of ₹1,850 = $0.10 \\times 1850 = \\text{₹}185$\n- Discounted price = $1850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate the GST for each item.\n- GST on rice (5% on ₹240) = $0.05 \\times 240 = \\text{₹}12$\n- GST on pressure cooker (18% on ₹1,665) = $0.18 \\times 1665 = \\text{₹}299.70$\n- GST on biscuits (18% on ₹120) = $0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Calculate the total bill by adding the discounted prices and their respective GST amounts.\n- Total for rice = $240 + 12 = \\text{₹}252$\n- Total for pressure cooker = $1665 + 299.70 = \\text{₹}1,964.70$\n- Total for biscuits = $120 + 21.60 = \\text{₹}141.60$\n\nStep 6: Sum all the totals and round to the nearest rupee.\n- Grand Total = $252 + 1964.70 + 141.60 = \\text{₹}2,358.30$\n- Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2,358",
+        "Step 1: Calculate the cost of the basmati rice before GST.\n- 2 kg at ₹120 per kg = $2 \\times 120 = \\text{₹}240$\n\nStep 2: Calculate the discounted cost of the pressure cooker before GST.\n- Original price = ₹1,850\n- 10% discount = $10\\% \\text{ of } 1,850 = \\text{₹}185$\n- Discounted price = $1,850 - 185 = \\text{₹}1,665$\n\nStep 3: Calculate the cost of the biscuits before GST.\n- 3 packets at ₹40 each = $3 \\times 40 = \\text{₹}120$\n\nStep 4: Calculate the GST for each item.\n- GST on rice (5% on ₹240): $0.05 \\times 240 = \\text{₹}12$\n- GST on pressure cooker (18% on ₹1,665): $0.18 \\times 1665 = \\text{₹}299.70$\n- GST on biscuits (18% on ₹120): $0.18 \\times 120 = \\text{₹}21.60$\n\nStep 5: Calculate the total GST amount.\n- Total GST = $12 + 299.70 + 21.60 = \\text{₹}333.30$\n\nStep 6: Calculate the subtotal (after discount, before GST).\n- Subtotal = $240 + 1,665 + 120 = \\text{₹}2,025$\n\nStep 7: Calculate the final total (subtotal + total GST) and round to the nearest rupee.\n- Final total before rounding = $2,025 + 333.30 = \\text{₹}2,358.30$\n- Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2,358"
+      ],
+      "metrics": [
+        {
+          "ms": 2741,
+          "outputTokens": 514
+        },
+        {
+          "ms": 1388,
+          "outputTokens": 475
+        },
+        {
+          "ms": 1449,
+          "outputTokens": 463
+        },
+        {
+          "ms": 1424,
+          "outputTokens": 522
+        },
+        {
+          "ms": 1885,
+          "outputTokens": 468
+        },
+        {
+          "ms": 1399,
+          "outputTokens": 460
+        },
+        {
+          "ms": 1775,
+          "outputTokens": 465
+        },
+        {
+          "ms": 2359,
+          "outputTokens": 531
+        },
+        {
+          "ms": 1461,
+          "outputTokens": 498
+        },
+        {
+          "ms": 5500,
+          "outputTokens": 482
+        }
+      ]
+    },
+    {
+      "id": "direct-high",
+      "label": "Answer only, high thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nReply with only the total, like this: Total: ₹1,234",
+      "thinking": "high",
+      "hash": "d5cf5f960a8ad18df320e8290d6633daee55a218f970de80e3444995d3f6d332",
+      "replies": [
+        "Total: ₹2358",
+        "Total: ₹2358",
+        "Total: ₹2,358",
+        "Total: ₹2358",
+        "Total: ₹2358",
+        "Total: ₹2,358",
+        "Total: ₹2,358",
+        "Total: ₹2358",
+        "Total: ₹2,358",
+        "Total: ₹2358"
+      ],
+      "metrics": [
+        {
+          "ms": 3422,
+          "outputTokens": 7,
+          "thoughtsTokens": 1124
+        },
+        {
+          "ms": 2928,
+          "outputTokens": 7,
+          "thoughtsTokens": 1204
+        },
+        {
+          "ms": 3229,
+          "outputTokens": 8,
+          "thoughtsTokens": 1229
+        },
+        {
+          "ms": 1973,
+          "outputTokens": 7,
+          "thoughtsTokens": 866
+        },
+        {
+          "ms": 7004,
+          "outputTokens": 6,
+          "thoughtsTokens": 1036
+        },
+        {
+          "ms": 2524,
+          "outputTokens": 8,
+          "thoughtsTokens": 1016
+        },
+        {
+          "ms": 3004,
+          "outputTokens": 8,
+          "thoughtsTokens": 1076
+        },
+        {
+          "ms": 2611,
+          "outputTokens": 7,
+          "thoughtsTokens": 1050
+        },
+        {
+          "ms": 3322,
+          "outputTokens": 8,
+          "thoughtsTokens": 1220
+        },
+        {
+          "ms": 6737,
+          "outputTokens": 7,
+          "thoughtsTokens": 982
+        }
+      ]
+    },
+    {
+      "id": "steps-high",
+      "label": "Step by step, high thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nWork it out step by step, showing your working, then give the total on the last line, like this: Total: ₹1,234",
+      "thinking": "high",
+      "hash": "9f376346649923f6641c16d635db1fc47c0596a268f67c479a14185bda71b25c",
+      "replies": [
+        "Here is the step-by-step working for the grocery bill:\n\n**Step 1: Calculate the base price of each item**\n*   **Basmati rice:** 2 kg × ₹120 per kg = ₹240\n*   **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n*   **Biscuits:** 3 packets × ₹40 each = ₹120\n\n**Step 2: Apply the discount to the pressure cooker (before GST)**\n*   Discount: 10% of ₹1,850 = 0.10 × ₹1,850 = ₹185\n*   Discounted price of pressure cooker: ₹1,850 - ₹185 = ₹1,665\n\n**Step 3: Calculate the GST for each item**\n*   **Rice GST (5%):** 5% of ₹240 = 0.05 × ₹240 = ₹12\n*   **Pressure Cooker GST (18%):** 18% of ₹1,665 = 0.18 × ₹1,665 = ₹299.70\n*   **Biscuits GST (18%):** 18% of ₹120 = 0.18 × ₹120 = ₹21.60\n\n**Step 4: Calculate the total cost for each item (Base Price + GST)**\n*   **Rice total:** ₹240 + ₹12 = ₹252\n*   **Pressure cooker total:** ₹1,665 + ₹299.70 = ₹1,964.70\n*   **Biscuits total:** ₹120 + ₹21.60 = ₹141.60\n\n**Step 5: Calculate the grand total and round to the nearest rupee**\n*   Grand Total = ₹252 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n*   Rounding to the nearest rupee gives ₹2,358\n\nTotal: ₹2358",
+        "Here is the step-by-step working for the grocery bill:\n\n1. **Calculate the base price of each item:**\n   * **Basmati rice:** 2 kg × ₹120/kg = ₹240\n   * **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n   * **Biscuits:** 3 packets × ₹40 = ₹120\n\n2. **Apply the discount:**\n   * The 10% discount applies to the pressure cooker only:\n     * Discount amount = 10% of ₹1,850 = ₹185\n     * Discounted price of pressure cooker = ₹1,850 - ₹185 = ₹1,665\n   * Rice and biscuits remain at their original base prices (₹240 and ₹120 respectively).\n\n3. **Calculate the GST for each item:**\n   * **Rice (5% GST):** 5% of ₹240 = ₹12\n   * **Pressure cooker (18% GST):** 18% of ₹1,665 = ₹299.70\n   * **Biscuits (18% GST):** 18% of ₹120 = ₹21.60\n\n4. **Calculate the total cost for each item (Base Price + GST):**\n   * **Rice:** ₹240 + ₹12 = ₹252.00\n   * **Pressure cooker:** ₹1,665 + ₹299.70 = ₹1,964.70\n   * **Biscuits:** ₹120 + ₹21.60 = ₹141.60\n\n5. **Calculate the grand total and round to the nearest rupee:**\n   * Total bill = ₹252.00 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n   * Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2358",
+        "Here is the step-by-step working:\n\n1. **Calculate the base price for each item:**\n   * **Basmati rice:** 2 kg × ₹120/kg = ₹240\n   * **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n   * **Biscuits:** 3 packets × ₹40 = ₹120\n\n2. **Apply the discount:**\n   * The shop gives 10% off the pressure cooker only.\n   * Discount on pressure cooker = 10% of ₹1,850 = ₹185\n   * Discounted price of pressure cooker = ₹1,850 - ₹185 = ₹1,665\n   * Rice and biscuits have no discounts, so their prices remain ₹240 and ₹120 respectively.\n\n3. **Calculate GST for each item:**\n   * **Rice GST (5%):** 5% of ₹240 = 0.05 × 240 = ₹12\n     * Total for rice including GST = ₹240 + ₹12 = ₹252\n   * **Pressure Cooker GST (18%):** 18% of ₹1,665 = 0.18 × 1,665 = ₹299.70\n     * Total for pressure cooker including GST = ₹1,665 + ₹299.70 = ₹1,964.70\n   * **Biscuits GST (18%):** 18% of ₹120 = 0.18 × 120 = ₹21.60\n     * Total for biscuits including GST = ₹120 + ₹21.60 = ₹141.60\n\n4. **Calculate the final total:**\n   * Total bill = ₹252 (rice) + ₹1,964.70 (cooker) + ₹141.60 (biscuits)\n   * Total bill = ₹2,358.30\n   * Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2,358",
+        "Here is the step-by-step working for the grocery bill:\n\n**Step 1: Calculate the base price of each item**\n*   **Basmati rice:** 2 kg × ₹120 = ₹240.00\n*   **Pressure cooker:** 1 × ₹1,850 = ₹1,850.00\n*   **Biscuits:** 3 packets × ₹40 = ₹120.00\n\n**Step 2: Apply the discount to the pressure cooker**\n*   Discount = 10% of ₹1,850 = ₹185.00\n*   Discounted price of the pressure cooker = ₹1,850 - ₹185 = ₹1,665.00\n*(Rice and biscuits remain at their base prices: ₹240 and ₹120 respectively)*\n\n**Step 3: Calculate the GST for each item**\n*   **GST on Rice (5%):** 5% of ₹240 = 0.05 × 240 = ₹12.00\n*   **GST on Pressure Cooker (18%):** 18% of ₹1,665 = 0.18 × 1,665 = ₹299.70\n*   **GST on Biscuits (18%):** 18% of ₹120 = 0.18 × 120 = ₹21.60\n\n**Step 4: Calculate the final cost of each item including GST**\n*   **Rice total:** ₹240.00 + ₹12.00 = ₹252.00\n*   **Pressure cooker total:** ₹1,665.00 + ₹299.70 = ₹1,964.70\n*   **Biscuits total:** ₹120.00 + ₹21.60 = ₹141.60\n\n**Step 5: Calculate the grand total and round to the nearest rupee**\n*   Grand Total = ₹252.00 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n*   Rounding to the nearest rupee gives ₹2,358.\n\nTotal: ₹2358",
+        "Here is the step-by-step working:\n\n1. **Calculate the base price for each item:**\n   * Basmati rice: 2 kg × ₹120 = ₹240\n   * Pressure cooker: 1 × ₹1,850 = ₹1,850\n   * Biscuits: 3 packets × ₹40 = ₹120\n\n2. **Apply the discount:**\n   * 10% discount on the pressure cooker only: 10% of ₹1,850 = ₹185\n   * Discounted price of pressure cooker = ₹1,850 - ₹185 = ₹1,665\n   * Rice remains ₹240 and biscuits remain ₹120.\n\n3. **Calculate GST for each item:**\n   * **Rice (5% GST):** 5% of ₹240 = 0.05 × 240 = ₹12\n     * Total for rice = ₹240 + ₹12 = ₹252\n   * **Pressure Cooker (18% GST):** 18% of ₹1,665 = 0.18 × 1,665 = ₹299.70\n     * Total for pressure cooker = ₹1,665 + ₹299.70 = ₹1,964.70\n   * **Biscuits (18% GST):** 18% of ₹120 = 0.18 × 120 = ₹21.60\n     * Total for biscuits = ₹120 + ₹21.60 = ₹141.60\n\n4. **Calculate the grand total:**\n   * Total bill = ₹252 (rice) + ₹1,964.70 (cooker) + ₹141.60 (biscuits) = ₹2,358.30\n   * Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2358",
+        "Here is the step-by-step working:\n\n1. **Calculate the base price for each item:**\n   * Basmati rice: 2 kg × ₹120 = ₹240\n   * Pressure cooker: 1 × ₹1,850 = ₹1,850\n   * Biscuits: 3 packets × ₹40 = ₹120\n\n2. **Apply the discount:**\n   * Discount on the pressure cooker (10% of ₹1,850): ₹185\n   * Discounted price of the pressure cooker: ₹1,850 - ₹185 = ₹1,665\n   * (Rice and biscuits remain at their original base prices: ₹240 and ₹120)\n\n3. **Calculate the GST for each item:**\n   * GST on rice (5% of ₹240): 0.05 × 240 = ₹12\n   * GST on pressure cooker (18% of ₹1,665): 0.18 × 1,665 = ₹299.70\n   * GST on biscuits (18% of ₹120): 0.18 × 120 = ₹21.60\n\n4. **Calculate the total cost for each item including GST:**\n   * Rice total: ₹240 + ₹12 = ₹252\n   * Pressure cooker total: ₹1,665 + ₹299.70 = ₹1,964.70\n   * Biscuits total: ₹120 + ₹21.60 = ₹141.60\n\n5. **Calculate the grand total:**\n   * ₹252 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n\n6. **Round to the nearest rupee:**\n   * ₹2,358.30 rounds down to ₹2,358\n\nTotal: ₹2358",
+        "Here is the step-by-step calculation of the grocery bill:\n\n**Step 1: Calculate the base price of each item before discounts and GST**\n*   **Basmati rice:** 2 kg × ₹120 = ₹240\n*   **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n*   **Biscuits:** 3 packets × ₹40 = ₹120\n\n**Step 2: Apply the discount to the pressure cooker**\n*   Discount = 10% of ₹1,850 = ₹185\n*   Discounted price of pressure cooker = ₹1,850 - ₹185 = ₹1,665\n\n**Step 3: Calculate the GST for each item**\n*   **Rice GST (5%):** 5% of ₹240 = ₹12\n*   **Pressure cooker GST (18%):** 18% of ₹1,665 = ₹299.70\n*   **Biscuits GST (18%):** 18% of ₹120 = ₹21.60\n\n**Step 4: Calculate the final price for each item (Discounted/Base Price + GST)**\n*   **Rice:** ₹240 + ₹12 = ₹252\n*   **Pressure cooker:** ₹1,665 + ₹299.70 = ₹1,964.70\n*   **Biscuits:** ₹120 + ₹21.60 = ₹141.60\n\n**Step 5: Add them all together and round to the nearest rupee**\n*   Total bill = ₹252 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n*   Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2,358",
+        "Here is the step-by-step working out for the grocery bill:\n\n1. **Basmati Rice:**\n   * Quantity and rate: 2 kg × ₹120/kg = ₹240\n   * GST on rice (5%): 5% of ₹240 = ₹12\n   * Total for rice including GST: ₹240 + ₹12 = ₹252\n\n2. **Pressure Cooker:**\n   * Base price: ₹1,850\n   * 10% discount (before GST): 10% of ₹1,850 = ₹185\n   * Discounted price: ₹1,850 - ₹185 = ₹1,665\n   * GST on pressure cooker (18%): 18% of ₹1,665 = ₹299.70\n   * Total for pressure cooker including GST: ₹1,665 + ₹299.70 = ₹1,964.70\n\n3. **Biscuits:**\n   * Quantity and rate: 3 packets × ₹40 = ₹120\n   * GST on biscuits (18%): 18% of ₹120 = ₹21.60\n   * Total for biscuits including GST: ₹120 + ₹21.60 = ₹141.60\n\n4. **Total Bill Calculation:**\n   * Subtotal with GST = ₹252 (rice) + ₹1,964.70 (cooker) + ₹141.60 (biscuits) = ₹2,358.30\n   * Rounded to the nearest rupee: ₹2,358\n\nTotal: ₹2358",
+        "Here is the step-by-step working:\n\n**Step 1: Calculate the base price of each item before any discounts or GST**\n* **Basmati rice:** 2 kg × ₹120 = ₹240\n* **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n* **Biscuits:** 3 packets × ₹40 = ₹120\n\n**Step 2: Apply the discount**\n* **Pressure cooker discount:** 10% off ₹1,850 = 0.10 × 1,850 = ₹185\n* **Discounted price of the pressure cooker:** ₹1,850 - ₹185 = ₹1,665\n*(Note: Rice and biscuits have no discount, so their base prices remain ₹240 and ₹120 respectively).*\n\n**Step 3: Calculate the GST for each item**\n* **GST on Rice (5%):** 5% of ₹240 = 0.05 × 240 = ₹12\n* **GST on Pressure Cooker (18%):** 18% of discounted price ₹1,665 = 0.18 × 1,665 = ₹299.70\n* **GST on Biscuits (18%):** 18% of ₹120 = 0.18 × 120 = ₹21.60\n\n**Step 4: Calculate the total cost for each item including GST**\n* **Rice total:** ₹240 + ₹12 = ₹252\n* **Pressure cooker total:** ₹1,665 + ₹299.70 = ₹1,964.70\n* **Biscuits total:** ₹120 + ₹21.60 = ₹141.60\n\n**Step 5: Calculate the grand total**\n* ₹252 + ₹1,964.70 + ₹141.60 = ₹2,358.30\n* Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2,358",
+        "Here is the step-by-step working:\n\n**Step 1: Calculate the initial price of each item (before discount and GST)**\n* **Basmati rice:** 2 kg × ₹120 per kg = ₹240\n* **Pressure cooker:** 1 × ₹1,850 = ₹1,850\n* **Biscuits:** 3 packets × ₹40 each = ₹120\n\n**Step 2: Apply the 10% discount to the pressure cooker**\n* Discount amount = 10% of ₹1,850 = ₹185\n* Discounted price of pressure cooker = ₹1,850 - ₹185 = ₹1,665\n* *(Note: Rice and biscuits have no discount, so their prices remain ₹240 and ₹120 respectively).*\n\n**Step 3: Calculate the GST for each item**\n* **GST on Rice (5%):** 5% of ₹240 = 0.05 × 240 = ₹12\n  * Total price for rice including GST = ₹240 + ₹12 = ₹252\n* **GST on Pressure Cooker (18%):** 18% of the discounted price (₹1,665) = 0.18 × 1,665 = ₹299.70\n  * Total price for pressure cooker including GST = ₹1,665 + ₹299.70 = ₹1,964.70\n* **GST on Biscuits (18%):** 18% of ₹120 = 0.18 × 120 = ₹21.60\n  * Total price for biscuits including GST = ₹120 + ₹21.60 = ₹141.60\n\n**Step 4: Calculate the total bill and round to the nearest rupee**\n* Total = ₹252 (rice) + ₹1,964.70 (pressure cooker) + ₹141.60 (biscuits) = ₹2,358.30\n* Rounded to the nearest rupee = ₹2,358\n\nTotal: ₹2358"
+      ],
+      "metrics": [
+        {
+          "ms": 4105,
+          "outputTokens": 482,
+          "thoughtsTokens": 1293
+        },
+        {
+          "ms": 4746,
+          "outputTokens": 460,
+          "thoughtsTokens": 1241
+        },
+        {
+          "ms": 9073,
+          "outputTokens": 489,
+          "thoughtsTokens": 1168
+        },
+        {
+          "ms": 9913,
+          "outputTokens": 523,
+          "thoughtsTokens": 1204
+        },
+        {
+          "ms": 4902,
+          "outputTokens": 454,
+          "thoughtsTokens": 1060
+        },
+        {
+          "ms": 4159,
+          "outputTokens": 452,
+          "thoughtsTokens": 1218
+        },
+        {
+          "ms": 3684,
+          "outputTokens": 431,
+          "thoughtsTokens": 1136
+        },
+        {
+          "ms": 4296,
+          "outputTokens": 390,
+          "thoughtsTokens": 1511
+        },
+        {
+          "ms": 4597,
+          "outputTokens": 485,
+          "thoughtsTokens": 1455
+        },
+        {
+          "ms": 3847,
+          "outputTokens": 496,
+          "thoughtsTokens": 1282
+        }
+      ]
+    }
+  ]
+}
