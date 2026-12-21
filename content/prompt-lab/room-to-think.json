@@ -1,0 +1,28 @@
+{
+  "lesson": "room-to-think",
+  "runs": 10,
+  "prompts": [
+    {
+      "id": "direct-minimal",
+      "label": "Answer only, minimal thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nReply with only the total, like this: Total: ₹1,234"
+    },
+    {
+      "id": "steps-minimal",
+      "label": "Step by step, minimal thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nWork it out step by step, showing your working, then give the total on the last line, like this: Total: ₹1,234"
+    },
+    {
+      "id": "direct-high",
+      "label": "Answer only, high thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nReply with only the total, like this: Total: ₹1,234",
+      "thinking": "high"
+    },
+    {
+      "id": "steps-high",
+      "label": "Step by step, high thinking",
+      "text": "A grocery bill, before GST: 2 kg of basmati rice at ₹120 per kg, one pressure cooker at ₹1,850, and 3 packets of biscuits at ₹40 each. The shop gives 10% off the pressure cooker only, before GST is added. GST is 5% on the rice and 18% on everything else. What is the total bill, rounded to the nearest rupee?\n\nWork it out step by step, showing your working, then give the total on the last line, like this: Total: ₹1,234",
+      "thinking": "high"
+    }
+  ]
+}

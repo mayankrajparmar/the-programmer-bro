@@ -1,5 +1,19 @@
 import { countWords, median, replyShape } from "../../src/lib/words.ts";
-import type { SavedRuns } from "./experiment.ts";
+import type { ReplyMetrics, SavedRuns } from "./experiment.ts";
+
+/** Median time and tokens per reply, leaving out what the API didn't report. */
+function metricsLine(metrics: ReplyMetrics[]): string {
+  const middle = (values: (number | undefined)[]) => {
+    const known = values.filter((value): value is number => value !== undefined);
+    return known.length ? median(known) : undefined;
+  };
+  const parts = [`median ${middle(metrics.map((metric) => metric.ms))} ms`];
+  const output = middle(metrics.map((metric) => metric.outputTokens));
+  const thoughts = middle(metrics.map((metric) => metric.thoughtsTokens));
+  if (output !== undefined) parts.push(`${output} reply tokens`);
+  if (thoughts !== undefined) parts.push(`${thoughts} thinking tokens`);
+  return `Per reply: ${parts.join(", ")}.`;
+}
 
 /** A Markdown summary of a run, for the terminal and the GitHub Actions run page. */
 export function formatReport(runs: SavedRuns): string {
@@ -15,11 +29,13 @@ export function formatReport(runs: SavedRuns): string {
       `### ${prompt.label} (\`${prompt.id}\`)`,
       "",
       ...(prompt.system ? ["System prompt:", "", "```text", prompt.system, "```", ""] : []),
+      ...(prompt.thinking ? [`Thinking level: ${prompt.thinking}.`, ""] : []),
       "```text",
       prompt.text,
       "```",
       "",
       `Words per reply: ${words.join(", ")} (median ${median(words)}).`,
+      ...(prompt.metrics ? [metricsLine(prompt.metrics)] : []),
       "",
       "| Run | Words | Headings | List items | Paragraphs |",
       "| --- | ---: | ---: | ---: | ---: |",

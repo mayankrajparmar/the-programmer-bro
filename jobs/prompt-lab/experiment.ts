@@ -14,6 +14,10 @@ export const LAB_DIR = join(import.meta.dirname, "../../content/prompt-lab");
 export const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const MAX_RUNS = 10;
 
+/** How much a Gemini 3 model may think before it answers, from least to most. */
+export const THINKING_LEVELS = ["minimal", "low", "medium", "high"] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
 export interface LabPrompt {
   /** Short and stable, like "vague": the lesson and its tests find the prompt by it. */
   id: string;
@@ -26,6 +30,21 @@ export interface LabPrompt {
    * leave it out, so the model gets the prompt alone, with no system prompt at all.
    */
   system?: string;
+  /**
+   * How much the model may think before answering, for lessons about reasoning. Left out,
+   * the model uses its own default (minimal, for Gemini 3.5 Flash-Lite).
+   */
+  thinking?: ThinkingLevel;
+}
+
+/** What one reply cost: how long it took, and the tokens it used, when the API says. */
+export interface ReplyMetrics {
+  /** Milliseconds from sending the prompt to getting the whole reply. */
+  ms: number;
+  /** Tokens in the reply itself. */
+  outputTokens?: number;
+  /** Tokens the model spent thinking before it replied, which you don't see. */
+  thoughtsTokens?: number;
 }
 
 export interface Experiment {
@@ -40,6 +59,8 @@ export interface SavedPrompt extends LabPrompt {
   /** sha256 of the text, so a test can tell when a prompt changed after it was run. */
   hash: string;
   replies: string[];
+  /** One for each reply, in the same order. Runs saved before this was added don't have it. */
+  metrics?: ReplyMetrics[];
 }
 
 export interface SavedRuns {
@@ -100,17 +121,26 @@ export function parseExperiment(name: string, value: unknown): Experiment {
       ) {
         problems.push(`${where}.system must be text, or left out`);
       }
+      if (
+        prompt?.thinking !== undefined &&
+        !(THINKING_LEVELS as readonly string[]).includes(prompt.thinking)
+      ) {
+        problems.push(
+          `${where}.thinking must be one of ${THINKING_LEVELS.join(", ")}, or left out`,
+        );
+      }
     });
   }
   if (problems.length) throw new Error(`Experiment "${name}": ${problems.join("; ")}.`);
   return {
     lesson: data.lesson!,
     runs: data.runs!,
-    prompts: data.prompts!.map(({ id, label, text, system }) => ({
+    prompts: data.prompts!.map(({ id, label, text, system, thinking }) => ({
       id,
       label,
       text,
       ...(system === undefined ? {} : { system }),
+      ...(thinking === undefined ? {} : { thinking }),
     })),
   };
 }
@@ -137,6 +167,7 @@ export function runsMatch(experiment: Experiment, saved: SavedRuns): boolean {
         run?.id === prompt.id &&
         run.text === prompt.text &&
         run.system === prompt.system &&
+        run.thinking === prompt.thinking &&
         run.hash === hashPrompt(prompt.text) &&
         run.replies.length === experiment.runs
       );
