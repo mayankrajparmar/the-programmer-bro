@@ -6,6 +6,7 @@ import { showInternalPages } from "@/config/site-mode";
 import { readingMinutes, splitFrontmatter } from "@/lib/mdx";
 import {
   ComingNextSchema,
+  LessonQuestionsSchema,
   LessonFrontmatterSchema,
   QuizSchema,
   TrackSchema,
@@ -251,6 +252,23 @@ export function getComingNext(): UpcomingTrack[] {
       href: track.href,
     }));
   return [...planned, ...getUpcomingTracks()];
+}
+
+/**
+ * The everyday questions each planned lesson answers, by "<track>/<lesson>". The build fails
+ * when a lesson has none or an entry names no lesson, so the list can't go stale.
+ */
+export function getLessonQuestions(): Record<string, string[]> {
+  const file = path.join(LEARN_DIR, "questions.json");
+  const { lessons } = parseWith(LessonQuestionsSchema, readJson(file), file);
+  const planned = getTracks().flatMap((track) =>
+    track.lessons.map((lesson) => `${track.slug}/${lesson.slug}`),
+  );
+  const missing = planned.filter((key) => !lessons[key]);
+  const unknown = Object.keys(lessons).filter((key) => !planned.includes(key));
+  if (missing.length > 0) throw new ContentError(file, `add questions for ${missing.join(", ")}`);
+  if (unknown.length > 0) throw new ContentError(file, `no lesson is ${unknown.join(", ")}`);
+  return lessons;
 }
 
 export function getTrackSlugs(): string[] {

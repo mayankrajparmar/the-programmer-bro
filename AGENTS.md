@@ -40,9 +40,10 @@ code. The rules that matter most:
   backgrounds. Don't redraw, recolour or restyle them.
 - **Motion:** use the `tpb-*` animation classes from `src/styles/globals.css` with `delay()` from
   `@/lib/motion`. Animations play once, and reduced motion turns them off. The home page's
-  prompt machine, dot field and testimonial carousel are the only things that move by
-  themselves: each needs a Pause button, stops when it is off screen, and rests (the carousel
-  stays put) with reduced motion or without script. Sections rise in as they scroll into view:
+  lesson map, prompt machine, dot field and testimonial carousel are the only things that move
+  by themselves: each needs a Pause button (`PauseButton` in `src/features/home` stops the first
+  three together), stops when it is off screen, and rests (the carousel stays put) with reduced
+  motion or without script. Sections rise in as they scroll into view:
   wrap them in `<InView>` and mark the parts `tpb-rise`, `tpb-rise-card` or `tpb-rise-mask`
   (headings); bands with a dot field use `tpb-parallax`. Never hide content any other way.
 - **Accessibility:** tap targets at least 44px, visible focus, one `h1` per page, text alternatives
@@ -56,6 +57,11 @@ code. The rules that matter most:
   Next.js. Summaries never copy the source; drafts are only published by a person.
 - **Proxy:** `src/proxy.ts` runs for `/admin` only and imports a feature's `proxy.ts` entry, which
   must stay free of React and Server Actions.
+- **Lesson map:** the home page's map and question box are worked out at build time from the
+  lessons' own words (`src/lib/text-map.ts`), so never place a lesson by hand. A new lesson needs
+  3 to 6 everyday questions in `content/learn/questions.json`, or the build fails. Describe it as
+  what it is, lessons placed by the words they use, not as a model or embeddings. The canvas is
+  decorative: anything it can do must also be a link or text beside it.
 - **Home page:** `src/app/page.tsx` shows the home page, or the coming-soon page when
   `SITE_MODE=coming-soon`; it isn't under `(site)` because `/` must work in both modes.
 - **SEO:** every public page builds its metadata with `seoMetadata()` from `@/features/seo` (never a

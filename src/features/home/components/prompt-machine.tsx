@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import {
   type CSSProperties,
@@ -23,6 +23,7 @@ import {
   stageState,
 } from "../machine";
 import { isMotionPaused, setMotionPaused, subscribeToMotionPaused } from "../motion-pause";
+import { PauseButton } from "./pause-button";
 
 export type StageLessons = Partial<
   Record<Stage["id"], { href: string; number: number; title: string }>
@@ -40,7 +41,7 @@ function RowLabel({ state, children }: { state: StageState; children: React.Reac
 }
 
 /**
- * The hero's moving picture: one real GPT-2 run, from prompt to next word, played stage by
+ * A moving picture of one real GPT-2 run, from prompt to next word, played stage by
  * stage on a loop. A visitor can pause it or step to any stage, and each stage links to the
  * lesson that explains it. It prerenders finished, and stays that way with reduced motion.
  */
@@ -102,20 +103,7 @@ export function PromptMachine({
         <span id={titleId} className="font-display text-label text-text-muted">
           A real run of <span translate="no">{journey.model.name}</span>
         </span>
-        {!reduced && (
-          <button
-            type="button"
-            onClick={() => setMotionPaused(!paused)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-transparent bg-transparent px-3 font-display text-label text-text hover:bg-surface-raised"
-          >
-            {paused ? (
-              <Play aria-hidden className="size-4" />
-            ) : (
-              <Pause aria-hidden className="size-4" />
-            )}
-            {paused ? "Play" : "Pause"}
-          </button>
-        )}
+        <PauseButton />
       </figcaption>
 
       <p className="sr-only">{journeySummary(journey)}</p>

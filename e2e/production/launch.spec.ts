@@ -184,7 +184,19 @@ test.describe("the live site", () => {
     // The track is under way, so it has left "Coming next" and is listed with the tracks.
     await page.goto("/");
     const next = page.getByRole("region", { name: "Coming next" });
-    await expect(next.getByText("Prompt Engineering")).toHaveCount(0);
+    await expect(next.getByText("Prompt Engineering", { exact: true })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("region", { name: "Pick a track" })
+        .getByRole("link", { name: "Start lesson 1: What is a prompt, really?" }),
+    ).toHaveAttribute("href", "/learn/prompt-engineering/what-is-a-prompt");
+    // The home page's question box works on the live site too.
+    await page
+      .getByRole("textbox", { name: "Ask a question, find the lesson" })
+      .fill("make the answer short");
+    await expect(
+      page.getByRole("list", { name: "Lessons that answer it" }).getByRole("link").first(),
+    ).toHaveAttribute("href", "/learn/prompt-engineering/say-what-you-want");
     await page.goto("/learn");
     await expect(page.getByRole("link", { name: "Open the track" })).toHaveCount(2);
   });

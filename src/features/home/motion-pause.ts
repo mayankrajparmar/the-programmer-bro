@@ -1,6 +1,7 @@
 /*
- * One switch for the home page's looping motion (the prompt machine and the sparks on the dot
- * field), so a single Pause button stops all of it. Kept in memory only: a new visit plays.
+ * One switch for the home page's looping motion (the lesson map, the prompt machine and the
+ * sparks on the dot field), so any Pause button stops all of it. Kept in memory only: a new
+ * visit plays.
  */
 
 let paused = false;

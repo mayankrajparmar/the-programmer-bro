@@ -1,0 +1,174 @@
+{
+  "$comment": "Everyday ways to ask about what each lesson covers, in the words a beginner would use. The home page's lesson map searches them along with the lesson's own text. Every lesson needs 3 to 6; add a line here when you plan a new lesson.",
+  "lessons": {
+    "how-ai-works/what-is-ai": [
+      "What is AI in simple words?",
+      "What is the difference between AI, machine learning and deep learning?",
+      "Is generative AI the same as AI?",
+      "Where do I already use AI in daily life?"
+    ],
+    "how-ai-works/history": [
+      "Who invented AI and when did it start?",
+      "What is the history of AI?",
+      "Why did AI suddenly become popular?",
+      "Who was Alan Turing and what is the Turing test?"
+    ],
+    "how-ai-works/meet-the-llm": [
+      "What is ChatGPT?",
+      "What is a large language model?",
+      "How big is an AI model and how many parameters does it have?",
+      "What do GPT, Claude and Gemini have in common?"
+    ],
+    "how-ai-works/next-word": [
+      "How does ChatGPT write a reply?",
+      "How does it choose the next word?",
+      "What is temperature and why is AI random?",
+      "Is it just autocomplete, like a phone keyboard?"
+    ],
+    "how-ai-works/tokens": [
+      "What is a token?",
+      "Why does AI charge per token and what does it cost?",
+      "What is a context window and why does a long chat forget?",
+      "Why can't AI count the letters in strawberry?"
+    ],
+    "how-ai-works/search-vs-llm": [
+      "Why does AI make things up or give wrong facts?",
+      "What is a hallucination and why does ChatGPT lie?",
+      "Is ChatGPT better than Google search?",
+      "Why doesn't AI know the latest news or today's date?"
+    ],
+    "how-ai-works/embeddings": [
+      "How does a computer understand the meaning of words?",
+      "What are embeddings and vectors?",
+      "How does semantic search find similar things?",
+      "How are words turned into numbers?"
+    ],
+    "how-ai-works/rag": [
+      "How can AI answer from my own documents or PDF?",
+      "What is RAG?",
+      "How do I connect a chatbot to my company's data?",
+      "How does AI look things up and show its sources?"
+    ],
+    "how-ai-works/neural-networks": [
+      "What is a neural network?",
+      "Is AI built like a human brain?",
+      "What are neurons, weights and layers?",
+      "Do I need maths to understand AI?"
+    ],
+    "how-ai-works/transformer": [
+      "What is a transformer?",
+      "What is attention and how does it work?",
+      "What does the T in GPT mean?",
+      "What happens inside the model?"
+    ],
+    "how-ai-works/how-models-learn": [
+      "How is an AI model trained?",
+      "How does AI learn from data and its mistakes?",
+      "What is training data and where does it come from?",
+      "What is gradient descent and loss?"
+    ],
+    "how-ai-works/base-model-to-assistant": [
+      "What is fine-tuning?",
+      "How does a model become a helpful, polite chatbot?",
+      "What is RLHF and human feedback?",
+      "Why does AI refuse some requests?"
+    ],
+    "how-ai-works/can-ai-reason": [
+      "Can AI really think?",
+      "Is AI intelligent or conscious?",
+      "What is a reasoning model?",
+      "Can AI solve maths and logic problems?"
+    ],
+    "how-ai-works/multimodal-and-agents": [
+      "What is an AI agent?",
+      "Can AI look at a photo, hear audio or watch a video?",
+      "How does AI use tools, book tickets or take actions?",
+      "What does multimodal mean?"
+    ],
+    "how-ai-works/responsible-ai": [
+      "Is it safe and private to share my personal data with AI?",
+      "Is AI biased, unfair, racist or sexist?",
+      "Who owns the copyright of AI output?",
+      "Can I trust AI and what are the risks and dangers?"
+    ],
+    "how-ai-works/capstone": [
+      "What happens after I press enter?",
+      "What happens to my prompt from start to finish?",
+      "Can you explain the whole journey in one example?"
+    ],
+    "prompt-engineering/what-is-a-prompt": [
+      "What is a prompt?",
+      "Why do I get a different answer each time I ask the same thing?",
+      "What does the model actually see when I type?",
+      "Why does AI not remember my last chat?",
+      "What is prompt engineering?"
+    ],
+    "prompt-engineering/say-what-you-want": [
+      "How do I write a good prompt?",
+      "How do I get a shorter answer or the right length?",
+      "Why is the reply too long or too vague?",
+      "How do I ask AI clearly and be specific?"
+    ],
+    "prompt-engineering/context-and-why": [
+      "How do I get AI to write an email, mail or message for me?",
+      "How much background should I give?",
+      "Why is the answer so generic?",
+      "Should I explain why I need something?"
+    ],
+    "prompt-engineering/examples": [
+      "Should I give examples in my prompt?",
+      "What is few-shot prompting?",
+      "How do I make AI copy my style or format?",
+      "How do I sort or label messages with AI?"
+    ],
+    "prompt-engineering/roles-and-system-prompts": [
+      "Should I tell AI to act as an expert?",
+      "What is a system prompt?",
+      "What is a role or persona?",
+      "How do I change the tone of the reply?",
+      "How do I get AI to review my code?"
+    ],
+    "prompt-engineering/structure-long-prompts": [
+      "How do I write a long prompt?",
+      "Where should I put the question when I paste a long document?",
+      "How do I use tags or XML to separate parts?",
+      "How do I summarise meeting notes or a report?"
+    ],
+    "prompt-engineering/room-to-think": [
+      "Should I ask AI to think step by step?",
+      "Why does AI get maths and sums wrong?",
+      "What is chain of thought?",
+      "When should I turn on thinking mode?"
+    ],
+    "prompt-engineering/output-format": [
+      "How do I get a table, a list or JSON?",
+      "How do I make AI return data in a fixed format?",
+      "How do I copy the answer into a spreadsheet?"
+    ],
+    "prompt-engineering/prompt-chaining": [
+      "How do I break a big task into steps?",
+      "How do I write a long article or blog post with AI?",
+      "What is prompt chaining?"
+    ],
+    "prompt-engineering/prompts-for-coding": [
+      "How do I use AI for coding?",
+      "How do I fix a bug or an error with AI?",
+      "How do I get AI to write tests for my code?"
+    ],
+    "prompt-engineering/honest-answers": [
+      "How do I stop AI from guessing?",
+      "How do I get AI to say it doesn't know?",
+      "What is prompt injection?"
+    ],
+    "prompt-engineering/test-your-prompts": [
+      "How do I know if my prompt works?",
+      "How do I test and compare prompts?",
+      "How do I improve a prompt over time?"
+    ],
+    "prompt-engineering/capstone": [
+      "Can I build a complete prompt from start to finish?",
+      "How do I put every prompting technique together?",
+      "How do I make study notes with AI?"
+    ]
+  }
+}

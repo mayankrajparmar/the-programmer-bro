@@ -137,6 +137,17 @@ export const ComingNextSchema = z
   })
   .strict();
 
+/** content/learn/questions.json: everyday questions, by "<track>/<lesson>". */
+export const LessonQuestionsSchema = z
+  .object({
+    $comment: z.string().optional(),
+    lessons: z.record(
+      z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use "<track>/<lesson>"'),
+      z.array(z.string().min(8).max(120).endsWith("?")).min(3).max(6),
+    ),
+  })
+  .strict();
+
 export type TrackFile = z.infer<typeof TrackSchema>;
 export type LessonFrontmatter = z.infer<typeof LessonFrontmatterSchema>;
 export type Quiz = z.infer<typeof QuizSchema>;

@@ -64,6 +64,7 @@ The first time you run browser tests, install Chromium with `npx playwright inst
 │   ├── learn/<track>/         # track.json (the lesson plan) and NN-slug.mdx lessons
 │   ├── quizzes/               # <lesson-slug>.json, one quiz per lesson
 │   ├── learn/coming-next.json # Tracks listed under "Coming next" on the home page
+│   ├── learn/questions.json   # Everyday questions each lesson answers, for the home page's question box
 │   ├── pages/                 # About, Privacy, Terms, AI-content disclaimer, Contact (MDX)
 │   ├── news-sources.json      # The feeds the news job reads
 │   ├── resources.json         # The hand-picked list on /resources
@@ -107,7 +108,7 @@ The first time you run browser tests, install Chromium with `npx playwright inst
     │   │   └── index.ts       # The feature's public surface
     │   ├── design-system/     # Internal preview of every shared component
     │   ├── errors/            # 404 page
-    │   ├── home/              # The home page: hero and prompt machine, where to start, learning path, news
+    │   ├── home/              # The home page: lesson map and question box, tracks, two real model runs, news
     │   ├── learn/             # Tracks, lessons, quizzes and browser-saved progress
     │   │   ├── components/    # Track and lesson pages, MDX components
     │   │   ├── diagrams/      # Lesson diagrams as React components
@@ -180,6 +181,11 @@ a track lives in `content/learn/<track>/track.json`; a planned lesson shows as "
 until its file exists. A track's `order` sets where it sits among the tracks (1 is the one the
 home page leads with). A track with no lessons out yet is a lesson path: /learn and the home
 page's "Coming next" link to it, and it isn't described as a course until a lesson is out.
+
+A lesson added to a plan also needs 3 to 6 everyday questions in `content/learn/questions.json`,
+in the words a beginner would type; the build says so if they're missing. The home page's question
+box searches them, and its map places each published lesson by its own text, so neither needs
+drawing or updating by hand.
 
 1. Create `content/learn/how-ai-works/NN-<slug>.mdx`, where `NN` is the lesson's number in the
    plan (for example `05-tokens.mdx`). Start it with this frontmatter:
