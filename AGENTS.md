@@ -23,7 +23,14 @@ code. The rules that matter most:
   it is generated from `design/tokens.json` by `npm run tokens`.
 - **Page hero:** every page after the home page opens with `PageHero` from
   `@/components/layout/page-hero` (breadcrumbs, the page's one `h1`, a lead and a line of
-  details over the dot field). Don't write a page header by hand.
+  details over the dot field, and a 3D `scene` beside them). Don't write a page header by hand.
+- **3D scenes** live in `src/features/scenes` (three.js), used through `<Scene name data />`. A
+  scene shows the page's own content (its lessons, headlines, resources), never invented
+  things, and is an extra: whatever pressing it does must also be a link on the page, and the page
+  must be whole without WebGL. Build with the parts in `kit.ts` (its colours come from the
+  tokens) so all scenes look like one set. Never import `three` outside that folder or from
+  its `index.ts`: it must stay in the chunks that load after the page. `scenes.test.ts` builds
+  every scene. A new module gets its object in `src/features/learn/module-shape.ts`.
 - **Full-site pages** go under `src/app/(site)/`, which adds the header and footer (and hides them
   if `SITE_MODE=coming-soon`, see `src/config/site-mode.ts`). Keep those routes static or give them
   `generateStaticParams`, so the header knows the current section when prerendering.
@@ -40,10 +47,10 @@ code. The rules that matter most:
   backgrounds. Don't redraw, recolour or restyle them.
 - **Motion:** use the `tpb-*` animation classes from `src/styles/globals.css` with `delay()` from
   `@/lib/motion`. Animations play once, and reduced motion turns them off. The home page's
-  lesson map, prompt machine, dot field and testimonial carousel are the only things that move
-  by themselves: each needs a Pause button (`PauseButton` in `src/features/home` stops the first
-  three together), stops when it is off screen, and rests (the carousel stays put) with reduced
-  motion or without script. Sections rise in as they scroll into view:
+  lesson map, prompt machine, dot field and testimonial carousel, and the 3D scenes, are the only
+  things that move by themselves: each needs a Pause button (`PauseButton` in
+  `src/components/ui` stops all but the carousel together), stops when it is off screen, and
+  rests (the carousel stays put) with reduced motion or without script. Sections rise in as they scroll into view:
   wrap them in `<InView>` and mark the parts `tpb-rise`, `tpb-rise-card` or `tpb-rise-mask`
   (headings); bands with a dot field use `tpb-parallax`. Never hide content any other way.
 - **Accessibility:** tap targets at least 44px, visible focus, one `h1` per page, text alternatives

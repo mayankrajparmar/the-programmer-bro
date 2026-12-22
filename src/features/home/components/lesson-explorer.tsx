@@ -9,7 +9,7 @@ import { delay } from "@/lib/motion";
 import { searchTextMap, type TextMap, type TextMatch } from "@/lib/text-map";
 import { cn } from "@/lib/utils";
 import { type Asked, LessonMap } from "./lesson-map";
-import { PauseButton } from "./pause-button";
+import { PauseButton } from "@/components/ui/pause-button";
 
 const SETTLE = 180; // ms after the last key before the question is looked up
 

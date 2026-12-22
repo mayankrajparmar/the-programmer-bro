@@ -2,12 +2,12 @@
 
 import { Pause, Play } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { isMotionPaused, setMotionPaused, subscribeToMotionPaused } from "@/lib/motion-pause";
 import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/reduced-motion";
-import { isMotionPaused, setMotionPaused, subscribeToMotionPaused } from "../motion-pause";
 
 /**
- * Pauses everything on the home page that moves by itself (the lesson map, the prompt
- * machine and the dot fields), wherever it's pressed. Not there with reduced motion, when
+ * Pauses everything that moves by itself (the 3D scenes, and on the home page the lesson map,
+ * the prompt machine and the dot fields), wherever it's pressed. Not there with reduced motion, when
  * nothing moves.
  */
 export function PauseButton() {

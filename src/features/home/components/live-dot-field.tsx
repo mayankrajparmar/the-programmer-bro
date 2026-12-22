@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { DotField } from "@/components/brand/dot-field";
-import { isMotionPaused, subscribeToMotionPaused } from "../motion-pause";
+import { isMotionPaused, subscribeToMotionPaused } from "@/lib/motion-pause";
 
 /** The dot field, stopped by the same Pause button as the prompt machine. */
 export function LiveDotField() {

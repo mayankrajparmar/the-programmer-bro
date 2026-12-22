@@ -7,10 +7,11 @@ import { lessonKey } from "../progress/progress-store";
 import type { Track } from "../server/content";
 import { trackJsonLd } from "../server/structured-data";
 import { TrackOverview, type TrackModuleView } from "./track-overview";
+import { NetworkScene } from "./track-scenes";
 
-/** A track's page: what it covers, your progress, and its lessons module by module. */
-export function TrackPage({ track }: { track: Track }) {
-  const modules: TrackModuleView[] = track.modules.map((module) => ({
+/** A track's modules and lessons as its page, and the scenes, show them. */
+export const moduleViews = (track: Track): TrackModuleView[] =>
+  track.modules.map((module) => ({
     id: module.id,
     title: module.title,
     lessons: module.lessons.map((lesson) => ({
@@ -25,6 +26,10 @@ export function TrackPage({ track }: { track: Track }) {
     })),
   }));
 
+/** A track's page: what it covers, your progress, and its lessons module by module. */
+export function TrackPage({ track }: { track: Track }) {
+  const modules = moduleViews(track);
+
   return (
     <>
       <JsonLd data={trackJsonLd(track)} />
@@ -32,6 +37,7 @@ export function TrackPage({ track }: { track: Track }) {
         title={track.title}
         lead={track.description}
         breadcrumbs={[{ label: "Learn", href: "/learn" }, { label: track.title }]}
+        scene={<NetworkScene track={{ title: track.title, href: track.href, modules }} />}
       >
         <LevelMeter level={track.level} />
         <Tag tone="level">{track.level}</Tag>

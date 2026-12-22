@@ -1,18 +1,21 @@
 import { DotField } from "@/components/brand/dot-field";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { delay } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 /**
  * The band that opens every page after the home page: breadcrumbs, the page's one h1 rising
  * in word by word, a lead paragraph and a line of details, over the dot field that lights up
- * under the pointer. As the page scrolls, the field drifts behind and the text rises away. `aside` sits to the right of the text on wide screens.
+ * under the pointer. As the page scrolls, the field drifts behind and the text rises away.
+ * `scene` is the page's 3D picture (features/scenes), beside the text on wide screens and
+ * under it on narrow ones.
  */
 export function PageHero({
   title,
   titleId,
   lead,
   breadcrumbs,
-  aside,
+  scene,
   children,
 }: {
   title: string;
@@ -20,7 +23,7 @@ export function PageHero({
   titleId?: string;
   lead?: React.ReactNode;
   breadcrumbs?: Crumb[];
-  aside?: React.ReactNode;
+  scene?: React.ReactNode;
   /** A line of details under the lead: tags, counts, dates. */
   children?: React.ReactNode;
 }) {
@@ -32,8 +35,20 @@ export function PageHero({
       <div className="tpb-parallax-back">
         <DotField signals={false} />
       </div>
-      <header className="tpb-parallax-front relative mx-auto flex max-w-page flex-wrap items-end justify-between gap-x-12 gap-y-6 px-4 pb-10 sm:px-6 sm:pb-12">
-        <div className="flex max-w-lesson min-w-0 flex-[1_1_480px] flex-col items-start gap-4">
+      <header
+        className={cn(
+          "tpb-parallax-front relative mx-auto grid max-w-page gap-x-12 gap-y-6 px-4 sm:px-6",
+          scene
+            ? "pb-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center"
+            : "pb-10 sm:pb-12",
+        )}
+      >
+        <div
+          className={cn(
+            "flex max-w-lesson min-w-0 flex-col items-start gap-4",
+            scene && "pb-4 lg:pb-14",
+          )}
+        >
           {breadcrumbs ? (
             <Breadcrumbs className="tpb-in pt-6" items={breadcrumbs} />
           ) : (
@@ -64,7 +79,7 @@ export function PageHero({
             </div>
           )}
         </div>
-        {aside}
+        {scene}
       </header>
     </div>
   );

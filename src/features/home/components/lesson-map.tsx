@@ -6,7 +6,7 @@ import type { LessonMap as LessonMapData } from "@/features/learn";
 import type { TextMatch } from "@/lib/text-map";
 import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/reduced-motion";
 import { type Box, overlaps, project, questionPoint, yawFacing } from "../map-view";
-import { isMotionPaused, subscribeToMotionPaused } from "../motion-pause";
+import { isMotionPaused, subscribeToMotionPaused } from "@/lib/motion-pause";
 
 const PITCH = 0.32;
 const TURN = 0.00009; // radians a millisecond: once round in about 70 seconds
