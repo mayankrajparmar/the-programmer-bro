@@ -71,8 +71,7 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Lessons 6 and 7 are drafts, which previews show: Module B has three lessons out here, one
-    // on the live site (e2e/production).
+    // Module B has three of its four lessons out.
     await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
@@ -148,6 +147,9 @@ test.describe("learning section", () => {
         .getByRole("table", { name: /Test 1/ })
         .getByRole("row", { name: /Right charge and date/ }),
     ).toContainText("555");
+    // A lesson that isn't out yet is named, but isn't a link to a missing page.
+    await expect(page.getByText("Keep answers honest (coming soon)")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Keep answers honest" })).toHaveCount(0);
   });
 
   test("shows lesson 5's three roles and what they did", async ({ page }) => {

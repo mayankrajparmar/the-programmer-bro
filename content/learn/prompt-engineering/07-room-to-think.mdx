@@ -1,8 +1,9 @@
 ---
 description: Ask a model to work through a problem before it answers, and learn when a model that already thinks doesn't need it, with forty real GST sums from Gemini.
 inShort: A model writes one token at a time, so asking for the working before the answer gives it room to get multi-step problems right. A model that already thinks before answering needs this much less, and every extra step costs time.
-lastReviewed: 2026-12-21
-draft: true
+lastReviewed: 2026-12-22
+draft: false
+published: 2026-12-22
 sources:
   - title: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models
     url: https://arxiv.org/abs/2201.11903
@@ -131,7 +132,7 @@ Work the question out again from the start, step by step, without trusting the a
 - A model writes one token at a time, so working written out before the answer gives it room to get multi-step problems right. This is chain-of-thought prompting.
 - In our test, asking only for the total, with minimal thinking, gave ten wrong answers. Asking for step-by-step working gave ten right ones.
 - A model that thinks for itself first, like Gemini at high thinking, got it right without being asked to show steps.
-- Asking for steps on top of high thinking added about 40% more time and no extra accuracy. The Wharton study found the same across eight models.
+- Asking for steps on top of high thinking added about 40% more time and no extra accuracy. The Wharton study found much the same for the thinking models it tested.
 - For anything with several steps, ask for the working or turn up the thinking, and put the final answer on its own line.
 
 </KeyTakeaways>

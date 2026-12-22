@@ -156,7 +156,7 @@ test.describe("the live site", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  test("publishes Prompt Engineering's first five lessons, without a draft notice", async ({
+  test("publishes Prompt Engineering's first seven lessons, without a draft notice", async ({
     page,
   }) => {
     for (const [slug, title] of [
@@ -165,17 +165,27 @@ test.describe("the live site", () => {
       ["context-and-why", "Give context and the reason why"],
       ["examples", "Show, don't just tell: examples"],
       ["roles-and-system-prompts", "Roles and system prompts"],
+      ["structure-long-prompts", "Structure a long prompt"],
+      ["room-to-think", "Give the model room to think"],
     ]) {
       const response = await page.goto(`/learn/prompt-engineering/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title!);
       await expect(page.getByText("Draft: waiting for review")).toHaveCount(0);
+      // No lesson sends a reader to a page that isn't there.
+      const links = await page
+        .getByRole("main")
+        .locator('a[href^="/"]')
+        .evaluateAll((all) => [...new Set(all.map((link) => link.getAttribute("href")!))]);
+      for (const link of links) {
+        expect((await page.request.get(link)).status(), `${slug} links to ${link}`).toBe(200);
+      }
     }
 
     await page.goto("/learn/prompt-engineering");
-    // All of Module A is out, and Module B has its first lesson.
+    // All of Module A is out, and Module B has three of its four lessons.
     await expect(page.getByText("4 lessons", { exact: true })).toBeVisible();
-    await expect(page.getByText("4 lessons · 1 out now")).toBeVisible();
+    await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Start lesson 1/ }).first()).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/what-is-a-prompt",

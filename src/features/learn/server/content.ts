@@ -271,6 +271,18 @@ export function getLessonQuestions(): Record<string, string[]> {
   return lessons;
 }
 
+/**
+ * Whether a link goes to a lesson that's planned but not out in this build, so it can be shown
+ * as text until it is. Throws (failing the build) for a lesson that isn't in any plan.
+ */
+export function isLessonComingSoon(href: string): boolean {
+  const [, track, slug] = /^\/learn\/([a-z0-9-]+)\/([a-z0-9-]+)(?:#.*)?$/.exec(href) ?? [];
+  if (!track || !slug) return false;
+  const lesson = getTrack(track)?.lessons.find((item) => item.slug === slug);
+  if (!lesson) throw new ContentError(href, "links to a lesson that isn't in any track plan");
+  return !lesson.published;
+}
+
 export function getTrackSlugs(): string[] {
   if (!existsSync(LEARN_DIR)) return [];
   return readdirSync(LEARN_DIR, { withFileTypes: true })
