@@ -98,6 +98,18 @@
   }
 }
 
+@keyframes tpb-found {
+  from,
+  40% {
+    outline: 3px solid var(--amber);
+    outline-offset: 4px;
+  }
+  to {
+    outline: 3px solid transparent;
+    outline-offset: 10px;
+  }
+}
+
 @keyframes tpb-fade {
   from {
     opacity: 0;
@@ -408,6 +420,11 @@
     border: 2px solid var(--amber);
     border-radius: var(--radius-pill);
     background-color: var(--amber);
+  }
+
+  /* A card found by pressing it in a 3D scene: a ring of light that fades. */
+  [data-found] > * {
+    animation: tpb-found 1.8s var(--ease-tpb) both;
   }
 
   /* A stop still ahead: a ring instead of a filled dot. */

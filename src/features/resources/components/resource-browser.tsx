@@ -38,6 +38,7 @@ export function ResourceBrowser({ resources }: { resources: ResourceView[] }) {
             <Fragment key={resource.id}>
               <InView
                 as="li"
+                id={`resource-${resource.id}`}
                 className="tpb-rise-card min-w-0"
                 // Side by side on wider screens, so the right-hand card follows the left.
                 style={stagger(index % 2)}

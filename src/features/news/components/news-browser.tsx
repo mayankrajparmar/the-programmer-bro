@@ -117,8 +117,13 @@ export function NewsBrowser({ stories }: { stories: NewsView[] }) {
               >
                 {day.items.map((story) => (
                   <Fragment key={story.id}>
-                    <InView as="li" className="tpb-rise-card">
-                      <NewsCard story={story} spot />
+                    <InView as="li" id={`story-${story.id}`} className="tpb-rise-card">
+                      {/* The newest story leads, set larger. */}
+                      <NewsCard
+                        story={story}
+                        size={!topic && story.id === shown[0]?.id ? "lead" : "regular"}
+                        spot
+                      />
                     </InView>
                     {story.id === adAfter && (
                       <li>

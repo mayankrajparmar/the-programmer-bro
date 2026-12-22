@@ -36,7 +36,7 @@ function useActiveHeading(ids: string[]): string | null {
   return active;
 }
 
-/** "On this page", beside the lesson on wide screens; the current section is marked. */
+/** "On this page", beside the text on wide screens; the current section is marked. */
 export function TableOfContents({ headings }: { headings: Heading[] }) {
   const active = useActiveHeading(headings.map((heading) => heading.id));
 

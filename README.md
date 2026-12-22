@@ -123,6 +123,7 @@ The first time you run browser tests, install Chromium with `npx playwright inst
     │   │   ├── server/        # Approved stories, cached and tagged "news"
     │   │   └── topics.ts      # The five topics, shared with the news job
     │   ├── resources/         # /resources: cards with level and type filters
+    │   ├── scenes/            # The 3D picture at the top of each page (three.js, loaded after the page)
     │   └── testimonials/      # "What learners say" on the home page
     ├── lib/                   # Helpers: cn(), theme, motion, code highlighting, MDX, Supabase clients
     ├── proxy.ts               # Runs before /admin requests only: refreshes the session

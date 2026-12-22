@@ -9,13 +9,15 @@ import { JsonLd } from "@/features/seo";
 import { compileMdx } from "@/lib/mdx";
 import { delay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { Scene } from "@/features/scenes";
+import { moduleShape } from "../module-shape";
 import { lessonKey } from "../progress/progress-store";
 import { LessonQuiz } from "../quiz/lesson-quiz";
 import type { Source } from "../schema";
 import type { Lesson, LessonSummary } from "../server/content";
 import { lessonJsonLd } from "../server/structured-data";
 import { lessonComponents } from "./mdx-components";
-import { MobileTableOfContents, TableOfContents } from "./table-of-contents";
+import { MobileTableOfContents, TableOfContents } from "@/components/ui/table-of-contents";
 
 const reviewedFormat = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -28,6 +30,7 @@ const reviewedFormat = new Intl.DateTimeFormat("en-IN", {
 export function LessonPage({ lesson }: { lesson: Lesson }) {
   const { Content, headings } = compileMdx(lesson.body);
   const { frontmatter } = lesson;
+  const shape = moduleShape(lesson.track.slug, lesson.module.id);
 
   return (
     <>
@@ -44,6 +47,14 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
             href: `${lesson.track.href}#module-${lesson.module.id.toLowerCase()}`,
           },
         ]}
+        // On wide screens only: on a phone the lesson itself comes first.
+        scene={
+          shape && (
+            <div className="max-lg:hidden">
+              <Scene name="sculpture" data={{ shape }} className="h-[250px]" />
+            </div>
+          )
+        }
       >
         <Tag tone="level">{lesson.track.level}</Tag>
         <span>

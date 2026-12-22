@@ -13,6 +13,8 @@ import type { Track } from "../server/content";
 import { trackCountLine, trackStatus } from "../status";
 import { ComingNext } from "./coming-next";
 import { ModuleGlyph } from "./module-glyph";
+import { moduleViews } from "./track-page";
+import { TowersScene } from "./track-scenes";
 
 /**
  * /learn: every track that's out, each with its modules laid out beside it, then the tracks
@@ -24,6 +26,15 @@ export function LearnPage({ tracks, upcoming }: { tracks: Track[]; upcoming: Upc
       <PageHero
         title="Learn"
         lead="Short lessons in plain English, each with a quiz at the end. Start at the beginning, or jump to the lesson you need."
+        scene={
+          <TowersScene
+            tracks={tracks.map((track) => ({
+              title: track.title,
+              href: track.href,
+              modules: moduleViews(track),
+            }))}
+          />
+        }
       />
 
       <div className="mx-auto max-w-page px-4 pt-10 sm:px-6 sm:pt-12">

@@ -1,7 +1,7 @@
 /*
- * One switch for the home page's looping motion (the lesson map, the prompt machine and the
- * sparks on the dot field), so any Pause button stops all of it. Kept in memory only: a new
- * visit plays.
+ * One switch for everything that moves by itself: the 3D scenes, and the home page's lesson
+ * map, prompt machine and dot field sparks. Any Pause button stops all of it, on every page
+ * until it's pressed again. Kept in memory only: a new visit plays.
  */
 
 let paused = false;

@@ -22,8 +22,8 @@ import {
   type StageState,
   stageState,
 } from "../machine";
-import { isMotionPaused, setMotionPaused, subscribeToMotionPaused } from "../motion-pause";
-import { PauseButton } from "./pause-button";
+import { isMotionPaused, setMotionPaused, subscribeToMotionPaused } from "@/lib/motion-pause";
+import { PauseButton } from "@/components/ui/pause-button";
 
 export type StageLessons = Partial<
   Record<Stage["id"], { href: string; number: number; title: string }>
