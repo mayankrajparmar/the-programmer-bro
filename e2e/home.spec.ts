@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 // The full site (as on previews), with sample news from e2e/fixtures/news.json.
 
 const LESSON_1 = "/learn/how-ai-works/what-is-ai";
+const PROMPT_LESSON_1 = "/learn/prompt-engineering/what-is-a-prompt";
 
 test.describe("home page", () => {
   test("welcomes a first visit with the promise and where to start", async ({ page }) => {
@@ -22,20 +23,104 @@ test.describe("home page", () => {
       "href",
       "/news",
     );
+    // The hero names every track that's out, each with a way to its lessons.
+    await expect(hero.getByRole("link", { name: "How AI Works" })).toHaveAttribute(
+      "href",
+      "/learn/how-ai-works",
+    );
+    await expect(hero.getByRole("link", { name: "Prompt Engineering" })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering",
+    );
     // The prompt machine rests on its finished picture (the tests ask for reduced motion).
     const machine = page.getByRole("figure", { name: "A real run of GPT-2" });
     await expect(
       machine.getByText(/reads the prompt “Mumbai is the capital of the state of” as 9 tokens/),
     ).toBeAttached();
     await expect(machine.getByText("64.4%", { exact: true })).toBeVisible();
-    await expect(machine.getByRole("button", { name: "Pause" })).toHaveCount(0);
-
-    const start = page.getByRole("region", { name: "Start here" });
-    await expect(start.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    await expect(
-      start.getByRole("link", { name: "Start lesson 1: What is AI, really?" }),
-    ).toHaveAttribute("href", LESSON_1);
+    await expect(page.getByRole("button", { name: "Pause" })).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test("answers a question with the lessons that cover it", async ({ page }) => {
+    await page.goto("/");
+    const ask = page.getByRole("textbox", { name: "Ask a question, find the lesson" });
+    const answers = page.getByRole("list", { name: "Lessons that answer it" });
+
+    // One of the ready-made questions, from the second track.
+    await page.getByRole("button", { name: "Should I give examples in my prompt?" }).click();
+    await expect(ask).toHaveValue("Should I give examples in my prompt?");
+    await expect(answers.getByRole("link").first()).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/examples",
+    );
+
+    // The visitor's own words, which no lesson uses in quite that way.
+    await ask.fill("why is chatgpt confidently wrong");
+    await expect(answers.getByRole("link").first()).toHaveAttribute(
+      "href",
+      "/learn/how-ai-works/search-vs-llm",
+    );
+    await expect(answers.getByRole("link").first()).toContainText("How AI Works, lesson 6");
+
+    await ask.fill("best biryani recipe");
+    await expect(page.getByText(/^No lesson covers that yet/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Clear the question" }).click();
+    await expect(page.getByRole("list", { name: "Questions to try" })).toBeVisible();
+    await expect(ask).toBeFocused();
+
+    // Enter opens the best answer.
+    await ask.fill("what is a token");
+    await expect(answers.getByRole("link").first()).toContainText("Tokens");
+    await ask.press("Enter");
+    await expect(page).toHaveURL(/\/learn\/how-ai-works\/tokens$/);
+  });
+
+  test("says so when the lesson search can't load, and recovers", async ({ page }) => {
+    await page.route("**/lesson-search.json", (route) => route.abort());
+    await page.goto("/");
+    const ask = page.getByRole("textbox", { name: "Ask a question, find the lesson" });
+    await ask.fill("what is a neuron");
+    await expect(page.getByText(/^The lesson search didn't load/)).toBeVisible();
+    await page.unroute("**/lesson-search.json");
+    await ask.fill("what is a neuron?");
+    await expect(page.getByRole("list", { name: "Lessons that answer it" })).toBeVisible();
+  });
+
+  test("opens a lesson from its dot on the map", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the same picture, too small on a phone to aim at without its names");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Why does AI make things up?" }).click();
+    await expect(page.getByRole("list", { name: "Lessons that answer it" })).toBeVisible();
+    // The map turns the best answer to the front, so sweep the picture until a dot answers.
+    const canvas = page.locator("figure canvas").first();
+    const box = (await canvas.boundingBox())!;
+    let found = false;
+    for (let y = 60; y < box.height - 40 && !found; y += 18) {
+      for (let x = 60; x < box.width - 60 && !found; x += 18) {
+        await page.mouse.move(box.x + x, box.y + y);
+        found = await canvas.evaluate((node) => (node as HTMLElement).style.cursor === "pointer");
+      }
+    }
+    expect(found).toBe(true);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/learn\/(how-ai-works|prompt-engineering)\/[a-z-]+$/);
+  });
+
+  test("shows how a better prompt changes a real reply", async ({ page }) => {
+    await page.goto("/");
+    const compare = page.getByRole("figure", { name: "Real replies from Gemini 3.5 Flash-Lite" });
+    await expect(compare.getByText("Write a leave request email to my manager.")).toBeVisible();
+    await expect(compare.getByText(/^This reply leaves 13 blanks/)).toBeVisible();
+    await compare.getByRole("button", { name: "Prompt with background" }).click();
+    await expect(compare.getByText("Hi Priya,")).toBeVisible();
+    await expect(compare.getByText(/^This reply leaves 1 blank for you/)).toBeVisible();
+    await expect(compare.getByText("Write a leave request email to my manager.")).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: "Lesson 3: Give context and the reason why" }),
+    ).toHaveAttribute("href", "/learn/prompt-engineering/context-and-why");
   });
 
   test("lets a visitor step through the prompt machine and open each stage's lesson", async ({
@@ -61,6 +146,7 @@ test.describe("home page", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const machine = page.getByRole("figure", { name: "A real run of GPT-2" });
+    await machine.scrollIntoViewIfNeeded(); // it only plays on screen
     const current = machine.locator('[aria-current="step"]');
     await expect(current).toHaveText(/Prompt/);
     await expect(current).toHaveText(/Tokens/, { timeout: 6000 });
@@ -70,53 +156,82 @@ test.describe("home page", () => {
     await page.waitForTimeout(3500); // longer than the next stage would take
     await expect(current).toHaveText(held);
     await expect(machine.getByRole("button", { name: "Play" })).toBeVisible();
+    // One switch for the whole page: the map in the hero stops too.
+    await expect(
+      page
+        .getByRole("region", { name: "Learn how AI really works" })
+        .getByRole("button", { name: "Play" }),
+    ).toBeVisible();
   });
 
-  test("shows what the track teaches, module by module", async ({ page }) => {
+  test("offers every track, module by module", async ({ page }) => {
     await page.goto("/");
-    const path = page.getByRole("region", { name: "What you'll learn" });
-    await expect(path.getByRole("heading", { level: 3 })).toHaveText([
-      "Big picture",
-      "How an LLM talks",
-      "Inside the model",
-      "Today and next",
+    const tracks = page.getByRole("region", { name: "Pick a track" });
+    await expect(tracks.getByRole("heading", { level: 3 })).toHaveText([
+      "How AI Works",
+      "Prompt Engineering",
     ]);
-    await expect(path.getByRole("link", { name: "Inside the model" })).toHaveAttribute(
+    await expect(
+      tracks.getByRole("progressbar", { name: "How AI Works progress" }),
+    ).toHaveAttribute("aria-valuenow", "0");
+    await expect(
+      tracks.getByRole("link", { name: "Start lesson 1: What is AI, really?" }),
+    ).toHaveAttribute("href", LESSON_1);
+    await expect(
+      tracks.getByRole("link", { name: "Start lesson 1: What is a prompt, really?" }),
+    ).toHaveAttribute("href", PROMPT_LESSON_1);
+    await expect(tracks.getByRole("link", { name: /^Inside the model/ })).toHaveAttribute(
       "href",
       "/learn/how-ai-works#module-c",
     );
+    await expect(tracks.getByRole("link", { name: /^Foundations 4 lessons$/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering#module-a",
+    );
 
     const closing = page.getByRole("region", { name: "Your first lesson takes 6 minutes" });
-    await expect(
-      closing.getByRole("link", { name: "Start lesson 1", exact: true }),
-    ).toHaveAttribute("href", LESSON_1);
-    await expect(closing.getByRole("link", { name: "See all 16 lessons" })).toHaveAttribute(
+    await expect(closing.getByRole("link", { name: /What is AI, really\?/ })).toHaveAttribute(
       "href",
-      "/learn/how-ai-works",
+      LESSON_1,
+    );
+    await expect(closing.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
+      "href",
+      PROMPT_LESSON_1,
     );
   });
 
-  test("picks up where a returning learner left off", async ({ page }) => {
-    await page.addInitScript(() =>
+  test("picks up where a returning learner left off, in each track", async ({ page }) => {
+    await page.addInitScript(() => {
+      const done = {
+        bestScore: 5,
+        total: 6,
+        attempts: 1,
+        completedAt: "2026-10-28T10:00:00.000Z",
+      };
       localStorage.setItem(
         "tpb:progress:v1",
         JSON.stringify({
           version: 1,
           lessons: {
-            "how-ai-works/what-is-ai": {
-              bestScore: 5,
-              total: 6,
-              attempts: 1,
-              completedAt: "2026-10-28T10:00:00.000Z",
-            },
+            "how-ai-works/what-is-ai": done,
+            "prompt-engineering/what-is-a-prompt": done,
+            "prompt-engineering/say-what-you-want": done,
           },
         }),
-      ),
-    );
+      );
+    });
     await page.goto("/");
-    const card = page.getByRole("region", { name: "Continue learning" });
-    await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
-    await expect(card.getByText("1 of 16 lessons done")).toBeVisible();
+    const tracks = page.getByRole("region", { name: "Pick a track" });
+    await expect(
+      tracks.getByRole("progressbar", { name: "How AI Works progress" }),
+    ).toHaveAttribute("aria-valuetext", "1 of 16 lessons done");
+    await expect(
+      tracks.getByRole("progressbar", { name: "Prompt Engineering progress" }),
+    ).toHaveAttribute("aria-valuetext", "2 of 13 lessons done");
+    await expect(tracks.getByRole("link", { name: /^Continue with lesson 2: / })).toBeVisible();
+    await expect(
+      tracks.getByRole("link", { name: "Continue with lesson 3: Give context and the reason why" }),
+    ).toBeVisible();
   });
 
   test("shows the three latest stories and the tracks coming next", async ({ page }) => {
@@ -138,7 +253,7 @@ test.describe("home page", () => {
     // Prompt Engineering's first lesson is out, so that track has left "Coming next".
     const next = page.getByRole("region", { name: "Coming next" });
     await expect(next.getByRole("listitem")).toHaveCount(5);
-    await expect(next.getByText("Prompt Engineering")).toHaveCount(0);
+    await expect(next.getByText("Prompt Engineering", { exact: true })).toHaveCount(0);
     await expect(next.getByRole("listitem").first()).toContainText("Building with LLM APIs");
     await expect(next.getByRole("listitem").first()).toContainText("Up next");
     await expect(next.getByText("Up next")).toHaveCount(1);

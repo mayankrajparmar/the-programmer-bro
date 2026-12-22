@@ -369,7 +369,7 @@
   }
 
   /*
-   * The learning path on the home page: a rail that joins the modules and draws itself as it
+   * A path of stops (the tracks coming next): a rail that joins them and draws itself as it
    * scrolls into view, down the side on phones and along the top from 1024px. Driven by the
    * scroll position; without scroll timelines it is simply drawn.
    */
@@ -408,6 +408,11 @@
     border: 2px solid var(--amber);
     border-radius: var(--radius-pill);
     background-color: var(--amber);
+  }
+
+  /* A stop still ahead: a ring instead of a filled dot. */
+  .tpb-path-node-open {
+    background-color: var(--bg);
   }
 
   @media (min-width: 64rem) {
@@ -622,6 +627,18 @@
 
   html[data-motion] [data-inview] .tpb-rise-mask {
     animation: tpb-rise-mask 0.9s var(--ease-tpb) var(--d, 0s) both;
+  }
+
+  /*
+   * A model's reply arriving word by word (features/home/prompt-compare): each word appears
+   * 24ms after the one before, once the reply is on screen and each time it's asked for again.
+   */
+  html[data-motion] [data-inview-group]:not([data-inview]) .tpb-stream-word {
+    opacity: 0;
+  }
+
+  html[data-motion] [data-inview] [data-on="true"] .tpb-stream-word {
+    animation: tpb-fade 0.12s linear calc(0.25s + var(--i, 0) * 24ms) both;
   }
 
   /*
