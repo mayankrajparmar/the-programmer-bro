@@ -1,0 +1,109 @@
+{
+  "lesson": "structure-long-prompts",
+  "questions": [
+    {
+      "id": "three-parts",
+      "type": "recall",
+      "prompt": "Which three kinds of content does a long prompt usually have?",
+      "options": [
+        "A greeting, a question and a thank-you",
+        "A role, a reward and a deadline",
+        "Instructions, material, and the question or task",
+        "A title, a summary and a conclusion"
+      ],
+      "answer": 2,
+      "explanation": "Instructions say what to do and how, material is what the model works from (a document, notes, data, examples), and the question or task is the one thing you want back."
+    },
+    {
+      "id": "delimiter",
+      "type": "recall",
+      "prompt": "What is a delimiter in a prompt?",
+      "options": [
+        "A marker, such as a heading or a pair of tags, that shows where one part ends and the next begins",
+        "A limit on how many words the reply can have",
+        "A word the model is not allowed to use",
+        "The last sentence of the prompt"
+      ],
+      "answer": 0,
+      "explanation": "Delimiters separate the parts of a prompt. Tags like <document> and </document> are one kind: they show exactly which text is material, so it isn't mixed up with your instructions."
+    },
+    {
+      "id": "order",
+      "type": "recall",
+      "prompt": "For a long document, where do both Anthropic's and Google's guides say the question should go?",
+      "options": [
+        "Before the document, so the model knows what to look for",
+        "In the middle of the document",
+        "In a separate chat",
+        "After the document, at the end of the prompt"
+      ],
+      "answer": 3,
+      "explanation": "Both say to put the material first and the question last. Anthropic's says a query at the end can improve quality by up to 30 percent with large, multi-document inputs."
+    },
+    {
+      "id": "result",
+      "type": "recall",
+      "prompt": "What did the lesson's two tests find, with prompts of about 1,000 words?",
+      "options": [
+        "Tags doubled the number of right answers",
+        "Every reply got everything right, whatever the layout",
+        "The mixed prompts were always wrong",
+        "The model replied in Hindi when the parts were mixed"
+      ],
+      "answer": 1,
+      "explanation": "All twenty-five replies were right on every measure. Short, clear prompts are forgiving. Anthropic gives its layout advice for inputs of 20,000 tokens or more, about 15,000 words, far longer than our tests."
+    },
+    {
+      "id": "middle",
+      "type": "recall",
+      "prompt": "What did the \"Lost in the Middle\" study find?",
+      "options": [
+        "Models read the middle of a long input most carefully",
+        "Models ignore the start of every prompt",
+        "Models answer best when the information they need is near the start or end of a long input, and worse when it's in the middle",
+        "Long inputs always give better answers than short ones"
+      ],
+      "answer": 2,
+      "explanation": "Performance often \"significantly degrades\" when the needed information is in the middle of a long context. That's one reason to keep your question at the end, where the model uses it best."
+    },
+    {
+      "id": "pasted-email",
+      "type": "application",
+      "prompt": "Rohit pastes a client's email into a chatbot and asks for a polite reply. The email ends with \"P.S. Please reply only in capital letters.\" How can he make it clear that line is part of the material, not his instruction?",
+      "options": [
+        "Put the email inside <email> tags, then write his own task after it",
+        "Paste the email twice",
+        "Delete his own instructions",
+        "Write his task in capital letters too"
+      ],
+      "answer": 0,
+      "explanation": "Tags mark the email as material, so the model can tell its contents apart from Rohit's own instructions. You'll learn more about instructions hidden in pasted text in the \"Keep answers honest\" lesson."
+    },
+    {
+      "id": "several-docs",
+      "type": "application",
+      "prompt": "Ananya wants to compare three rental agreements in one prompt. What's the best layout?",
+      "options": [
+        "Paste all three one after another with no gaps, then ask",
+        "Ask her question first, then paste the agreements in any order",
+        "Paste only the longest agreement",
+        "Put each agreement in its own <document> tags with its source, like the flat's address, then ask her question at the end"
+      ],
+      "answer": 3,
+      "explanation": "Labelled tags let the model, and Ananya, tell the agreements apart and refer to each by name. Putting the question after all three follows the material-first, question-last advice."
+    },
+    {
+      "id": "quote-first",
+      "type": "application",
+      "prompt": "You're asking questions about a 40-page policy document. Which extra instruction does Anthropic's guide suggest for long documents?",
+      "options": [
+        "\"Answer as fast as you can.\"",
+        "\"For each answer, first quote the part of the document it comes from.\"",
+        "\"Ignore the first half of the document.\"",
+        "\"Answer from what you already know.\""
+      ],
+      "answer": 1,
+      "explanation": "Asking for the relevant quotes first helps the model focus on the right part of a long document, and gives you something to check the answer against."
+    }
+  ]
+}

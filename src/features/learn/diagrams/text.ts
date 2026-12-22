@@ -24,6 +24,7 @@ import { blockMarkdown } from "./transformer-block";
 import { blanksFilledMarkdown, leaveResultsMarkdown } from "./context-and-why";
 import { copyingMarkdown, sortingShapesMarkdown } from "./examples";
 import { roleOpeningsMarkdown, roleResultsMarkdown } from "./roles";
+import { layoutsMarkdown, structureResultsMarkdown } from "./structure";
 import { briefPartsMarkdown, briefResultsMarkdown } from "./say-what-you-want";
 import { chatAsTextMarkdown, contextChancesMarkdown } from "./what-is-a-prompt";
 
@@ -73,5 +74,7 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   CopyingDiagram: copyingMarkdown,
   RoleOpeningsDiagram: roleOpeningsMarkdown,
   RoleResultsDiagram: roleResultsMarkdown,
+  LayoutsDiagram: layoutsMarkdown,
+  StructureResultsDiagram: structureResultsMarkdown,
   ContextChancesDiagram: contextChancesMarkdown,
 };
