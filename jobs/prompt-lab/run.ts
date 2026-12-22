@@ -1,4 +1,10 @@
-import { hashPrompt, type Experiment, type SavedRuns } from "./experiment.ts";
+import {
+  hashPrompt,
+  type Experiment,
+  type ReplyMetrics,
+  type SavedRuns,
+  type ThinkingLevel,
+} from "./experiment.ts";
 
 /*
  * Runs every prompt of an experiment the set number of times, one call at a time, each as a
@@ -10,10 +16,20 @@ export interface Reply {
   text: string;
   /** The exact model version that answered, if the API says. */
   modelVersion?: string;
+  /** Tokens in the reply, and tokens spent thinking first, if the API says. */
+  outputTokens?: number;
+  thoughtsTokens?: number;
 }
 
-/** Sends one prompt as a new chat, with its system prompt if it has one, and returns the reply. */
-export type Generate = (prompt: string, system?: string) => Promise<Reply>;
+/**
+ * Sends one prompt as a new chat, with its system prompt and thinking level if it has them,
+ * and returns the reply.
+ */
+export type Generate = (
+  prompt: string,
+  system?: string,
+  thinking?: ThinkingLevel,
+) => Promise<Reply>;
 
 export class GenerateError extends Error {
   readonly retry: boolean;
@@ -36,6 +52,8 @@ export interface RunOptions {
   retryDelayMs?: number;
   wait?: (ms: number) => Promise<void>;
   now?: () => Date;
+  /** Milliseconds, for timing each reply. */
+  clock?: () => number;
   log?: (line: string) => void;
 }
 
@@ -51,21 +69,35 @@ export async function runExperiment({
   retryDelayMs = 15_000,
   wait = sleep,
   now = () => new Date(),
+  clock = () => performance.now(),
   log = () => {},
 }: RunOptions): Promise<SavedRuns> {
   let modelVersion: string | undefined;
   let calls = 0;
 
-  const ask = async (text: string, system?: string): Promise<string> => {
+  const ask = async (
+    text: string,
+    system?: string,
+    thinking?: ThinkingLevel,
+  ): Promise<{ answer: string; metrics: ReplyMetrics }> => {
     for (let attempt = 1; ; attempt++) {
       if (calls++ > 0) await wait(spacingMs);
       try {
-        const reply = await generate(text, system);
+        const started = clock();
+        const reply = await generate(text, system, thinking);
+        const ms = Math.round(clock() - started);
         const answer = reply.text.trim();
         // An empty reply (a blocked answer, say) would quietly skew every count.
         if (!answer) throw new GenerateError("the model sent an empty reply", { retry: true });
         modelVersion ??= reply.modelVersion;
-        return answer;
+        return {
+          answer,
+          metrics: {
+            ms,
+            ...(reply.outputTokens === undefined ? {} : { outputTokens: reply.outputTokens }),
+            ...(reply.thoughtsTokens === undefined ? {} : { thoughtsTokens: reply.thoughtsTokens }),
+          },
+        };
       } catch (error) {
         const retry = error instanceof GenerateError ? error.retry : true;
         if (!retry || attempt >= attempts) throw error;
@@ -78,11 +110,14 @@ export async function runExperiment({
   const prompts: SavedRuns["prompts"] = [];
   for (const prompt of experiment.prompts) {
     const replies: string[] = [];
+    const metrics: ReplyMetrics[] = [];
     for (let run = 1; run <= experiment.runs; run++) {
       log(`${prompt.id}: run ${run} of ${experiment.runs}`);
-      replies.push(await ask(prompt.text, prompt.system));
+      const result = await ask(prompt.text, prompt.system, prompt.thinking);
+      replies.push(result.answer);
+      metrics.push(result.metrics);
     }
-    prompts.push({ ...prompt, hash: hashPrompt(prompt.text), replies });
+    prompts.push({ ...prompt, hash: hashPrompt(prompt.text), replies, metrics });
   }
 
   return {

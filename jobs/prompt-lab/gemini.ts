@@ -1,5 +1,13 @@
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import type { ThinkingLevel as LabThinkingLevel } from "./experiment.ts";
 import { GenerateError, type Generate } from "./run.ts";
+
+const THINKING: Record<LabThinkingLevel, ThinkingLevel> = {
+  minimal: ThinkingLevel.MINIMAL,
+  low: ThinkingLevel.LOW,
+  medium: ThinkingLevel.MEDIUM,
+  high: ThinkingLevel.HIGH,
+};
 
 /*
  * Sends a prompt to Gemini as a brand-new chat: no earlier messages, the model's default
@@ -20,14 +28,23 @@ export function createGeminiGenerate({
     httpOptions: { timeout: 120_000, retryOptions: { attempts: 1 } },
   });
 
-  return async (prompt, system) => {
+  return async (prompt, system, thinking) => {
     try {
+      const config = {
+        ...(system ? { systemInstruction: system } : {}),
+        ...(thinking ? { thinkingConfig: { thinkingLevel: THINKING[thinking] } } : {}),
+      };
       const response = await ai.models.generateContent({
         model,
         contents: prompt,
-        ...(system ? { config: { systemInstruction: system } } : {}),
+        ...(Object.keys(config).length ? { config } : {}),
       });
-      return { text: response.text ?? "", modelVersion: response.modelVersion };
+      return {
+        text: response.text ?? "",
+        modelVersion: response.modelVersion,
+        outputTokens: response.usageMetadata?.candidatesTokenCount,
+        thoughtsTokens: response.usageMetadata?.thoughtsTokenCount,
+      };
     } catch (error) {
       if (error instanceof ApiError) {
         const quota = error.status === 429;

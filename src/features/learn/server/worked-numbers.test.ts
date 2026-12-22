@@ -53,6 +53,16 @@ import {
 import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
 import STRUCTURE_QUIZ from "../../../../content/quizzes/structure-long-prompts.json";
+import THINK_QUIZ from "../../../../content/quizzes/room-to-think.json";
+import {
+  finalTotal,
+  RIGHT_TOTAL,
+  ranOn as thinkRanOn,
+  THINK_RUNS,
+  thinkRun,
+  thinkStats,
+  wrongTotals,
+} from "../diagrams/room-to-think";
 import {
   ANSWER_TEST,
   measureCount as structureCount,
@@ -1688,5 +1698,96 @@ describe("worked numbers in Prompt Engineering lesson 6", () => {
     expect((20_000 * 75) / 100).toBe(15_000);
     expect(body).toContain("20,000 tokens is about 15,000 words");
     expect(new Set(STRUCTURE_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 7", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/07-room-to-think.mdx"),
+    "utf8",
+  );
+  const quizText = THINK_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  const ids = ["direct-minimal", "steps-minimal", "direct-high", "steps-high"] as const;
+  const stats = Object.fromEntries(ids.map((id) => [id, thinkStats(id)])) as Record<
+    (typeof ids)[number],
+    ReturnType<typeof thinkStats>
+  >;
+
+  it("works out the right total by hand, as the lesson does", () => {
+    expect(2 * 120 * 1.05).toBeCloseTo(252, 10);
+    expect(1850 * 0.9).toBeCloseTo(1665, 10);
+    expect(1850 * 0.9 * 1.18).toBeCloseTo(1964.7, 10);
+    expect(3 * 40 * 1.18).toBeCloseTo(141.6, 10);
+    expect(RIGHT_TOTAL).toBe(2358);
+    expect(body).toContain("which makes ₹2,358.30, or **₹2,358**");
+    expect(17 * 24).toBe(17 * 20 + 17 * 4);
+    expect(17 * 24).toBe(408);
+  });
+
+  it("comes from ten real runs of each way of asking, as the lesson says", () => {
+    expect(THINK_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(thinkRanOn).toBe("21 December 2026");
+    expect(body).toContain(`on ${thinkRanOn}`);
+    const question = /```prompt\n([\s\S]*?)\n```/.exec(body)![1]!;
+    for (const id of ids) {
+      expect(thinkRun(id).replies).toHaveLength(10);
+      expect(thinkRun(id).text.startsWith(question)).toBe(true);
+    }
+    expect(thinkRun("direct-minimal").thinking).toBeUndefined();
+    expect(thinkRun("steps-high").thinking).toBe("high");
+  });
+
+  it("scores every reply against the right total", () => {
+    expect(ids.map((id) => stats[id].right)).toEqual([0, 10, 10, 10]);
+    expect(wrongTotals()).toEqual([
+      [2328, 3],
+      [2357, 3],
+      [2382, 2],
+      [2386, 1],
+      [2389, 1],
+    ]);
+    expect(body).toContain(
+      "It gave five different wrong totals, from ₹2,328 to ₹2,389, each off by between ₹1 and ₹31",
+    );
+    const offs = wrongTotals().map(([total]) => Math.abs(total - RIGHT_TOTAL));
+    expect([Math.min(...offs), Math.max(...offs)]).toEqual([1, 31]);
+    expect(quizText).toContain("from ₹2,328 to ₹2,389");
+  });
+
+  it("checks the step-by-step working, not just the total", () => {
+    for (const id of ["steps-minimal", "steps-high"] as const) {
+      for (const reply of thinkRun(id).replies) {
+        expect(reply).toMatch(/1,?665/);
+        expect(reply).toMatch(/2,?358\.30/);
+        expect(finalTotal(reply)).toBe(RIGHT_TOTAL);
+      }
+    }
+  });
+
+  it("states the times, lengths and thinking tokens as measured", () => {
+    const s1 = (id: (typeof ids)[number]) => stats[id].medianSeconds.toFixed(1);
+    expect([
+      s1("direct-minimal"),
+      s1("steps-minimal"),
+      s1("direct-high"),
+      s1("steps-high"),
+    ]).toEqual(["0.9", "1.6", "3.1", "4.4"]);
+    expect(body).toContain("a median of 1.6 seconds against 0.9");
+    expect(body).toContain("about 160 words instead of 2");
+    expect([stats["steps-minimal"].medianWords, stats["direct-minimal"].medianWords]).toEqual([
+      160, 2,
+    ]);
+    expect(stats["direct-minimal"].medianThoughts).toBeUndefined();
+    expect(Math.round(stats["direct-high"].medianThoughts!)).toBe(1063);
+    expect(body).toContain("a median of 1,063 thinking tokens, and 3.1 seconds a reply");
+    expect(body).toContain("took a median of 4.4 seconds");
+    // About 40% longer than high thinking alone.
+    const extra = stats["steps-high"].medianSeconds / stats["direct-high"].medianSeconds - 1;
+    expect(Math.round(extra * 10) * 10).toBe(40);
+    expect(body).toContain("about 40% longer than high thinking alone");
+    expect(quizText).toContain("about 40% slower than high thinking alone");
+    expect(new Set(THINK_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
   });
 });

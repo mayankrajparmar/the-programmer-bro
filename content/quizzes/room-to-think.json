@@ -1,0 +1,104 @@
+{
+  "lesson": "room-to-think",
+  "questions": [
+    {
+      "id": "why-it-helps",
+      "type": "recall",
+      "prompt": "Why does asking a model to work step by step help with multi-step problems?",
+      "options": [
+        "It makes the model use a calculator",
+        "Each step it writes becomes part of what it reads next, so later steps can build on earlier ones",
+        "It gives the model more time to search the internet",
+        "Models are only allowed to do maths when asked politely"
+      ],
+      "answer": 1,
+      "explanation": "A model writes one token at a time, and what it has written so far is part of its input. Asked for only the answer, it has to write the total with nothing on its scratch paper."
+    },
+    {
+      "id": "chain-of-thought",
+      "type": "recall",
+      "prompt": "What is chain-of-thought prompting?",
+      "options": [
+        "Asking a model to write out its reasoning before the answer",
+        "Linking several chatbots together",
+        "Sending the same prompt many times",
+        "Asking the model to remember earlier chats"
+      ],
+      "answer": 0,
+      "explanation": "The 2022 paper that named it describes a chain of thought as \"a series of intermediate reasoning steps\". Asking for those steps before the answer helped models with arithmetic and reasoning."
+    },
+    {
+      "id": "thinking-tokens",
+      "type": "recall",
+      "prompt": "What are thinking tokens?",
+      "options": [
+        "Tokens you type in a thinking app",
+        "The tokens in the final answer",
+        "Tokens a reasoning model writes privately while working a problem out, before its answer",
+        "A reward the model earns for thinking"
+      ],
+      "answer": 2,
+      "explanation": "A reasoning model writes out its working privately first. That working is counted in thinking tokens: you don't usually see them, but they take time, and on an API you pay for them."
+    },
+    {
+      "id": "result-direct",
+      "type": "recall",
+      "prompt": "Asked for only the total, with minimal thinking, how many of Gemini's ten answers were the right ₹2,358?",
+      "options": ["All ten", "Five", "Nine", "None"],
+      "answer": 3,
+      "explanation": "It gave five different wrong totals, from ₹2,328 to ₹2,389. Asking for step-by-step working, or turning up its thinking, got the right total all ten times."
+    },
+    {
+      "id": "both",
+      "type": "recall",
+      "prompt": "What happened when the lesson asked for steps and turned up the thinking at the same time?",
+      "options": [
+        "Still ten of ten right, but about 40% slower than high thinking alone",
+        "It got worse than with minimal thinking",
+        "The model refused to show its working",
+        "It was twice as fast"
+      ],
+      "answer": 0,
+      "explanation": "High thinking already did the working privately, so asking for steps added time and nothing else. The Wharton study found asking for steps gave reasoning models \"minimal benefits\" and took 20% to 80% longer."
+    },
+    {
+      "id": "when-to-ask",
+      "type": "application",
+      "prompt": "Meera uses a fast free chatbot to split a restaurant bill of ₹4,380 between 6 friends, where 2 of them didn't have drinks worth ₹540. What should she do?",
+      "options": [
+        "Ask for only the answer, because it's faster",
+        "Ask it to work it out step by step, with the amounts per person on the last line",
+        "Ask it to be very confident",
+        "Ask the same question in all caps"
+      ],
+      "answer": 1,
+      "explanation": "It's a multi-step sum on a fast model that isn't thinking much, which is exactly when the lesson's test went wrong without working. Steps also let her check where any mistake is."
+    },
+    {
+      "id": "skip-it",
+      "type": "application",
+      "prompt": "Arjun has switched on his chatbot's \"thinking\" mode for a tricky logic puzzle. Should he also add \"think step by step\"?",
+      "options": [
+        "Yes, always add it, because more thinking is always better",
+        "Yes, and also ask it three times in the same chat",
+        "Probably not: a model that already thinks first gains little from it, and it adds time",
+        "No, thinking mode can't solve puzzles"
+      ],
+      "answer": 2,
+      "explanation": "With thinking turned up, the model works the problem out privately first. In the lesson's test, adding \"step by step\" on top made replies about 40% slower for the same right answers."
+    },
+    {
+      "id": "answer-line",
+      "type": "application",
+      "prompt": "You ask for step-by-step working on many invoices and want to copy each final amount into a spreadsheet. Which instruction helps most?",
+      "options": [
+        "\"Be quick.\"",
+        "\"Don't show your working.\"",
+        "\"Use lots of headings.\"",
+        "\"Give the final amount on the last line, starting with 'Answer:'.\""
+      ],
+      "answer": 3,
+      "explanation": "A fixed last line keeps the working and the answer apart, so the answer is easy to find and copy, and you still get the working to check."
+    }
+  ]
+}

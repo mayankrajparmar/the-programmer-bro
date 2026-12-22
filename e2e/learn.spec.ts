@@ -71,9 +71,9 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Lesson 6 is a draft, which previews show: Module B has two lessons out here, one on the
-    // live site (e2e/production).
-    await expect(page.getByText("4 lessons · 2 out now")).toBeVisible();
+    // Lessons 6 and 7 are drafts, which previews show: Module B has three lessons out here, one
+    // on the live site (e2e/production).
+    await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/roles-and-system-prompts",
@@ -82,8 +82,12 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/structure-long-prompts",
     );
-    // The other seven are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Give the model room to think/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Give the model room to think/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/room-to-think",
+    );
+    // The other six are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Get the format you need/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -117,6 +121,19 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 7's four ways of asking and the wrong totals", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/room-to-think");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Give the model room to think",
+    );
+    const minimal = page.getByRole("region", { name: "Minimal thinking (the default)" });
+    await expect(minimal.getByText("0 of 10 right", { exact: true })).toBeVisible();
+    await expect(minimal.getByText("10 of 10 right", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Totals given without working" }).getByRole("listitem"),
+    ).toHaveCount(5);
   });
 
   test("shows lesson 6's layouts and both tests' results", async ({ page }) => {
@@ -533,6 +550,7 @@ test.describe("learning section", () => {
     "/learn/prompt-engineering/examples",
     "/learn/prompt-engineering/roles-and-system-prompts",
     "/learn/prompt-engineering/structure-long-prompts",
+    "/learn/prompt-engineering/room-to-think",
   ];
 
   for (const theme of ["dark", "light"] as const) {

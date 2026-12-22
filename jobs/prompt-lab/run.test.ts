@@ -22,6 +22,7 @@ describe("runExperiment", () => {
       seen.push(prompt);
       return { text: `  reply ${seen.length}\n`, modelVersion: "gemini-test-001" };
     };
+    let tick = 0;
     const runs = await runExperiment({
       experiment,
       name: "say-what-you-want",
@@ -29,6 +30,7 @@ describe("runExperiment", () => {
       generate,
       wait: noWait,
       now: at,
+      clock: () => (tick += 250),
     });
     expect(seen).toEqual([
       "Write about UPI.",
@@ -48,11 +50,14 @@ describe("runExperiment", () => {
           ...experiment.prompts[0],
           hash: hashPrompt("Write about UPI."),
           replies: ["reply 1", "reply 2"],
+          // The fake clock ticks 250 ms between the start and end of each call.
+          metrics: [{ ms: 250 }, { ms: 250 }],
         },
         {
           ...experiment.prompts[1],
           hash: hashPrompt("Explain UPI in 100 words."),
           replies: ["reply 3", "reply 4"],
+          metrics: [{ ms: 250 }, { ms: 250 }],
         },
       ],
     });
@@ -170,6 +175,66 @@ describe("system prompts", () => {
     const report = formatReport(runs);
     expect(report).toContain("System prompt:\n\n```text\nYou are a patient teacher.\n```");
     expect(report).not.toContain("with no system prompt");
+  });
+});
+
+describe("thinking levels and reply metrics", () => {
+  const thinking: Experiment = {
+    lesson: "room-to-think",
+    runs: 2,
+    prompts: [
+      { id: "default", label: "Default thinking", text: "What is 2 + 2?" },
+      { id: "high", label: "High thinking", text: "What is 2 + 2?", thinking: "high" },
+    ],
+  };
+
+  it("sends each prompt's thinking level, and saves time and tokens for every reply", async () => {
+    const calls: (string | undefined)[] = [];
+    let tick = 0;
+    const runs = await runExperiment({
+      experiment: thinking,
+      name: "room-to-think",
+      model: "m",
+      generate: async (_prompt, _system, level) => {
+        calls.push(level);
+        return level === "high"
+          ? { text: "4", outputTokens: 3, thoughtsTokens: 120 }
+          : { text: "4", outputTokens: 3 };
+      },
+      wait: noWait,
+      clock: () => (tick += 100),
+    });
+    expect(calls).toEqual([undefined, undefined, "high", "high"]);
+    expect(runs.prompts[0]).not.toHaveProperty("thinking");
+    expect(runs.prompts[1]?.thinking).toBe("high");
+    expect(runs.prompts[0]?.metrics).toEqual([
+      { ms: 100, outputTokens: 3 },
+      { ms: 100, outputTokens: 3 },
+    ]);
+    expect(runs.prompts[1]?.metrics).toEqual([
+      { ms: 100, outputTokens: 3, thoughtsTokens: 120 },
+      { ms: 100, outputTokens: 3, thoughtsTokens: 120 },
+    ]);
+    expect(runsMatch(thinking, runs)).toBe(true);
+    // Changing only the thinking level makes the saved replies stale.
+    const changed = {
+      ...thinking,
+      prompts: [thinking.prompts[0]!, { ...thinking.prompts[1]!, thinking: "low" as const }],
+    };
+    expect(runsMatch(changed, runs)).toBe(false);
+    const report = formatReport(runs);
+    expect(report).toContain("Thinking level: high.");
+    expect(report).toContain("Per reply: median 100 ms, 3 reply tokens, 120 thinking tokens.");
+    expect(report).toContain("Per reply: median 100 ms, 3 reply tokens.");
+  });
+
+  it("rejects a thinking level the model doesn't have", () => {
+    expect(() =>
+      parseExperiment("room-to-think", {
+        ...thinking,
+        prompts: [{ id: "a", label: "A", text: "Hi", thinking: "maximum" }],
+      }),
+    ).toThrow("prompts[0].thinking must be one of minimal, low, medium, high, or left out");
   });
 });
 
