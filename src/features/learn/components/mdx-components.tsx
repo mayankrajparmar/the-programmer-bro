@@ -4,6 +4,7 @@ import { Callout, type CalloutKind } from "@/components/ui/callout";
 import { CodeBlock, InlineCode } from "@/components/ui/code-block";
 import { isCodeLanguage } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
+import { isLessonComingSoon } from "../server/content";
 import { AiLayersDiagram } from "../diagrams/ai-layers";
 import { AiTimelineDiagram } from "../diagrams/ai-timeline";
 import {
@@ -117,6 +118,8 @@ function Pre({ children }: { children?: ReactNode }) {
 }
 
 function Anchor({ href = "", children }: { href?: string; children?: ReactNode }) {
+  // Becomes a link by itself once that lesson is published.
+  if (isLessonComingSoon(href)) return <>{children} (coming soon)</>;
   const external = /^https?:\/\//.test(href);
   return (
     <a

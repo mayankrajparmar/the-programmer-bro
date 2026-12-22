@@ -1,6 +1,6 @@
 import { absoluteUrl } from "@/features/seo";
 import { DIAGRAM_MARKDOWN } from "../diagrams/text";
-import type { Lesson } from "./content";
+import { isLessonComingSoon, type Lesson } from "./content";
 
 /*
  * A lesson as plain Markdown, for AI tools that read llms-full.txt instead of the
@@ -50,6 +50,9 @@ export function mdxToMarkdown(body: string): string {
       (_, text: string) => `## Key takeaways\n\n${text.trim()}`,
     )
     .replace(/<sup>([^<]*)<\/sup>/g, "^$1")
+    .replace(/\[([^\]]+)\]\((\/learn\/[^)]+)\)/g, (link, text: string, href: string) =>
+      isLessonComingSoon(href) ? `${text} (coming soon)` : link,
+    )
     .trim();
 
   // Code samples may show HTML on purpose, so only check the prose.

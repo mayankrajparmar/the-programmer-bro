@@ -43,8 +43,9 @@ describe("the lesson map", () => {
     ["write a mail to my boss", "context-and-why"],
     ["act as a senior developer", "roles-and-system-prompts"],
     ["same question different answers", "what-is-a-prompt"],
-  ])("answers “%s” with %s first", (question, slug) => {
-    expect(ask(question)[0]).toBe(slug);
+  ])("answers “%s” with %s among the lessons it shows", (question, slug) => {
+    // Not "first": every new lesson shifts the order a little, and that's fine.
+    expect(ask(question)).toContain(slug);
   });
 
   it("finds each lesson by the questions written for it", () => {

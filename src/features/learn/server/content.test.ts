@@ -11,6 +11,7 @@ import {
   getTracks,
   getComingNext,
   getUpcomingTracks,
+  isLessonComingSoon,
 } from "./content";
 
 /*
@@ -284,5 +285,25 @@ describe("quiz rules", () => {
       modules: [{ id: "A", title: "M", lessons: [lesson, lesson] }],
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("isLessonComingSoon", () => {
+  it("tells a lesson that's out from one still being written", () => {
+    expect(isLessonComingSoon("/learn/how-ai-works/tokens")).toBe(false);
+    const planned = getTracks()
+      .flatMap((track) => track.lessons)
+      .find((lesson) => !lesson.published);
+    if (planned) expect(isLessonComingSoon(planned.href)).toBe(true);
+  });
+
+  it("leaves every other link alone", () => {
+    for (const href of ["/contact", "/learn", "/learn/how-ai-works", "https://example.com/learn"]) {
+      expect(isLessonComingSoon(href)).toBe(false);
+    }
+  });
+
+  it("fails on a lesson that isn't in any plan", () => {
+    expect(() => isLessonComingSoon("/learn/how-ai-works/tokenz")).toThrow(/isn't in any/);
   });
 });
