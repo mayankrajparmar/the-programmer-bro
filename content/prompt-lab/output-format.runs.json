@@ -1,0 +1,377 @@
+{
+  "experiment": "output-format",
+  "lesson": "output-format",
+  "model": "gemini-3.5-flash-lite",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-26T14:22:44.965Z",
+  "settings": {
+    "temperature": "model default",
+    "systemPrompt": "none",
+    "history": "none"
+  },
+  "prompts": [
+    {
+      "id": "json-named",
+      "label": "“JSON”, by name",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON.",
+      "hash": "d29cf104d8bfdc5617ef342f177d8f70060eaafc246ebb0dd9771385e69f4e94",
+      "replies": [
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"item\": \"chocolate truffle cake\",\n    \"quantity\": 1,\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"item\": \"vanilla cupcakes\",\n    \"quantity\": 24,\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"item\": \"pineapple cake\",\n    \"quantity\": 2,\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"item\": \"Same as last time\",\n    \"quantity\": null,\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"item\": \"chocolate truffle cake\",\n    \"quantity\": 1,\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"item\": \"vanilla cupcakes\",\n    \"quantity\": 24,\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"item\": \"pineapple cakes\",\n    \"quantity\": 2,\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"item\": \"Same as last time\",\n    \"quantity\": null,\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer_name\": \"Meera\",\n    \"order_items\": [\n      {\n        \"item\": \"chocolate truffle cake\",\n        \"quantity\": 1\n      }\n    ],\n    \"delivery_date\": \"2027-01-03\",\n    \"delivery_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer_name\": \"Farhan\",\n    \"order_items\": [\n      {\n        \"item\": \"vanilla cupcakes\",\n        \"quantity\": 24\n      }\n    ],\n    \"delivery_date\": \"2027-01-05\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer_name\": \"Rohit\",\n    \"order_items\": [\n      {\n        \"item\": \"pineapple cake\",\n        \"quantity\": 2\n      }\n    ],\n    \"delivery_date\": \"2027-01-04\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer_name\": \"Lakshmi\",\n    \"order_items\": [\n      {\n        \"item\": \"Same as last time\",\n        \"quantity\": 1\n      }\n    ],\n    \"delivery_date\": \"2027-01-06\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"order\": \"1 chocolate truffle cake\",\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"order\": \"24 vanilla cupcakes\",\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"order\": \"2 pineapple cakes\",\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"order\": \"Same as last time\",\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"order\": \"1 chocolate truffle cake\",\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null,\n    \"notes\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"order\": \"24 vanilla cupcakes\",\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null,\n    \"notes\": \"Updated from 12 to 24 cupcakes\"\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"order\": \"2 pineapple cakes\",\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500,\n    \"notes\": null\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"order\": \"Same as last time\",\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null,\n    \"notes\": \"Repeat order based on history\"\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"order\": \"1 chocolate truffle cake\",\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"location\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"order\": \"24 vanilla cupcakes\",\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"order\": \"2 pineapple cakes\",\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"order\": \"Same as last time\",\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"item\": \"chocolate truffle cake\",\n    \"quantity\": 1,\n    \"date\": \"2027-01-03\",\n    \"delivery_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"item\": \"vanilla cupcakes\",\n    \"quantity\": 24,\n    \"date\": \"2027-01-05\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"item\": \"pineapple cakes\",\n    \"quantity\": 2,\n    \"date\": \"2027-01-04\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"item\": \"Same as last time\",\n    \"quantity\": null,\n    \"date\": \"2027-01-06\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"order\": \"1 chocolate truffle cake\",\n    \"date\": \"2027-01-03\",\n    \"delivery_type\": \"pickup\",\n    \"address\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"order\": \"24 vanilla cupcakes\",\n    \"date\": \"2027-01-05\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"order\": \"2 pineapple cakes\",\n    \"date\": \"2027-01-04\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"order\": \"Same as last time\",\n    \"date\": \"2027-01-06\",\n    \"delivery_type\": \"delivery\",\n    \"address\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"item\": \"chocolate truffle cake\",\n    \"quantity\": 1,\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"pickup\",\n    \"location\": null,\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"item\": \"vanilla cupcakes\",\n    \"quantity\": 24,\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"HSR Layout\",\n    \"advance_paid\": null\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"item\": \"pineapple cake\",\n    \"quantity\": 2,\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"Indiranagar\",\n    \"advance_paid\": 500\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"item\": \"Same as last time\",\n    \"quantity\": null,\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"delivery\",\n    \"location\": \"Koramangala\",\n    \"advance_paid\": null\n  }\n]\n```",
+        "```json\n[\n  {\n    \"customer\": \"Meera\",\n    \"order_details\": \"1 chocolate truffle cake\",\n    \"date\": \"2027-01-03\",\n    \"fulfillment_type\": \"Pickup\",\n    \"location\": null,\n    \"advance_paid\": null,\n    \"notes\": null\n  },\n  {\n    \"customer\": \"Farhan\",\n    \"order_details\": \"24 vanilla cupcakes\",\n    \"date\": \"2027-01-05\",\n    \"fulfillment_type\": \"Delivery\",\n    \"location\": \"HSR Layout\",\n    \"advance_paid\": null,\n    \"notes\": \"Updated from 12 to 24 cupcakes\"\n  },\n  {\n    \"customer\": \"Rohit\",\n    \"order_details\": \"2 pineapple cakes\",\n    \"date\": \"2027-01-04\",\n    \"fulfillment_type\": \"Delivery\",\n    \"location\": \"Indiranagar\",\n    \"advance_paid\": \"500 UPI\",\n    \"notes\": null\n  },\n  {\n    \"customer\": \"Lakshmi\",\n    \"order_details\": \"Same as last time\",\n    \"date\": \"2027-01-06\",\n    \"fulfillment_type\": \"Delivery\",\n    \"location\": \"Koramangala\",\n    \"advance_paid\": null,\n    \"notes\": \"Repeat order\"\n  }\n]\n```"
+      ],
+      "metrics": [
+        {
+          "ms": 1005,
+          "outputTokens": 321
+        },
+        {
+          "ms": 5201,
+          "outputTokens": 321
+        },
+        {
+          "ms": 944,
+          "outputTokens": 402
+        },
+        {
+          "ms": 2078,
+          "outputTokens": 292
+        },
+        {
+          "ms": 861,
+          "outputTokens": 337
+        },
+        {
+          "ms": 1070,
+          "outputTokens": 292
+        },
+        {
+          "ms": 2180,
+          "outputTokens": 321
+        },
+        {
+          "ms": 1394,
+          "outputTokens": 292
+        },
+        {
+          "ms": 1602,
+          "outputTokens": 321
+        },
+        {
+          "ms": 3015,
+          "outputTokens": 343
+        }
+      ]
+    },
+    {
+      "id": "json-shown",
+      "label": "JSON, with the shape shown",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON. Reply with only the JSON, in exactly this shape:\n\n{\n  \"orders\": [\n    {\n      \"customer\": \"Asha\",\n      \"item\": \"lemon cake\",\n      \"quantity\": 1,\n      \"date\": \"2026-12-31\",\n      \"delivery_area\": \"Jayanagar\",\n      \"advance\": null\n    }\n  ]\n}\n\nUse one object for each customer, with any later changes applied. quantity and advance are plain numbers. date is YYYY-MM-DD. delivery_area is null if they'll pick it up. If the messages don't say something, use null. Don't guess.",
+      "hash": "5a59d635776e9cfad3955902596a747ad5b829406ac272adccfd0bd8e71076ab",
+      "replies": [
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cake\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cake\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cake\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cake\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}"
+      ],
+      "metrics": [
+        {
+          "ms": 967,
+          "outputTokens": 281
+        },
+        {
+          "ms": 2926,
+          "outputTokens": 281
+        },
+        {
+          "ms": 3083,
+          "outputTokens": 281
+        },
+        {
+          "ms": 932,
+          "outputTokens": 281
+        },
+        {
+          "ms": 4104,
+          "outputTokens": 281
+        },
+        {
+          "ms": 922,
+          "outputTokens": 281
+        },
+        {
+          "ms": 759,
+          "outputTokens": 281
+        },
+        {
+          "ms": 2149,
+          "outputTokens": 281
+        },
+        {
+          "ms": 1532,
+          "outputTokens": 281
+        },
+        {
+          "ms": 802,
+          "outputTokens": 281
+        }
+      ]
+    },
+    {
+      "id": "json-schema",
+      "label": "“JSON”, with a schema set in the API",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "description": "One order for each customer, with any later changes applied.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "customer": {
+                  "type": "string"
+                },
+                "item": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What they ordered. Null if the messages don't say."
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "How many. Null if the messages don't say."
+                },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The day it's needed, as YYYY-MM-DD."
+                },
+                "delivery_area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Null if they'll pick it up."
+                },
+                "advance": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Rupees already paid. Null if the messages don't say."
+                }
+              },
+              "required": [
+                "customer",
+                "item",
+                "quantity",
+                "date",
+                "delivery_area",
+                "advance"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orders"
+        ]
+      },
+      "hash": "d29cf104d8bfdc5617ef342f177d8f70060eaafc246ebb0dd9771385e69f4e94",
+      "replies": [
+        "{\"orders\":[{\"customer\":\"Meera\",\"item\":\"chocolate truffle cake\",\"quantity\":1,\"date\":\"2027-01-03\",\"delivery_area\":null,\"advance\":null},{\"customer\":\"Farhan\",\"item\":\"vanilla cupcakes\",\"quantity\":24,\"date\":\"2027-01-05\",\"delivery_area\":\"HSR Layout\",\"advance\":null},{\"customer\":\"Rohit\",\"item\":\"pineapple cake\",\"quantity\":2,\"date\":\"2027-01-04\",\"delivery_area\":\"Indiranagar\",\"advance\":500},{\"customer\":\"Lakshmi\",\"item\":null,\"quantity\":null,\"date\":\"2027-01-06\",\"delivery_area\":\"Koramangala\",\"advance\":null}]}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\"orders\":[{\"customer\":\"Meera\",\"item\":\"chocolate truffle cake\",\"quantity\":1,\"date\":\"2027-01-03\",\"delivery_area\":null,\"advance\":null},{\"customer\":\"Farhan\",\"item\":\"vanilla cupcakes\",\"quantity\":24,\"date\":\"2027-01-05\",\"delivery_area\":\"HSR Layout\",\"advance\":null},{\"customer\":\"Rohit\",\"item\":\"pineapple cake\",\"quantity\":2,\"date\":\"2027-01-04\",\"delivery_area\":\"Indiranagar\",\"advance\":500},{\"customer\":\"Lakshmi\",\"item\":null,\"quantity\":null,\"date\":\"2027-01-06\",\"delivery_area\":\"Koramangala\",\"advance\":null}]}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\"orders\":[{\"customer\":\"Meera\",\"item\":\"chocolate truffle cake\",\"quantity\":1,\"date\":\"2027-01-03\",\"delivery_area\":null,\"advance\":null},{\"customer\":\"Farhan\",\"item\":\"vanilla cupcakes\",\"quantity\":24,\"date\":\"2027-01-05\",\"delivery_area\":\"HSR Layout\",\"advance\":null},{\"customer\":\"Rohit\",\"item\":\"pineapple cake\",\"quantity\":2,\"date\":\"2027-01-04\",\"delivery_area\":\"Indiranagar\",\"advance\":500},{\"customer\":\"Lakshmi\",\"item\":null,\"quantity\":null,\"date\":\"2027-01-06\",\"delivery_area\":\"Koramangala\",\"advance\":null}]}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}",
+        "{\n  \"orders\": [\n    {\n      \"customer\": \"Meera\",\n      \"item\": \"chocolate truffle cake\",\n      \"quantity\": 1,\n      \"date\": \"2027-01-03\",\n      \"delivery_area\": null,\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Farhan\",\n      \"item\": \"vanilla cupcakes\",\n      \"quantity\": 24,\n      \"date\": \"2027-01-05\",\n      \"delivery_area\": \"HSR Layout\",\n      \"advance\": null\n    },\n    {\n      \"customer\": \"Rohit\",\n      \"item\": \"pineapple cakes\",\n      \"quantity\": 2,\n      \"date\": \"2027-01-04\",\n      \"delivery_area\": \"Indiranagar\",\n      \"advance\": 500\n    },\n    {\n      \"customer\": \"Lakshmi\",\n      \"item\": null,\n      \"quantity\": null,\n      \"date\": \"2027-01-06\",\n      \"delivery_area\": \"Koramangala\",\n      \"advance\": null\n    }\n  ]\n}"
+      ],
+      "metrics": [
+        {
+          "ms": 860,
+          "outputTokens": 162
+        },
+        {
+          "ms": 8907,
+          "outputTokens": 281
+        },
+        {
+          "ms": 1095,
+          "outputTokens": 281
+        },
+        {
+          "ms": 972,
+          "outputTokens": 281
+        },
+        {
+          "ms": 795,
+          "outputTokens": 162
+        },
+        {
+          "ms": 2042,
+          "outputTokens": 281
+        },
+        {
+          "ms": 855,
+          "outputTokens": 281
+        },
+        {
+          "ms": 840,
+          "outputTokens": 162
+        },
+        {
+          "ms": 1596,
+          "outputTokens": 281
+        },
+        {
+          "ms": 1265,
+          "outputTokens": 281
+        }
+      ]
+    },
+    {
+      "id": "table-named",
+      "label": "“Table”, by name",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into a table.",
+      "hash": "cd5916e9101230c59e91d2f2fe9a38da87d712a4f416147a6ddedea35d420d86",
+      "replies": [
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 (since December 26, 2026 has passed and the dates mentioned—Jan 3rd, 4th, 5th, 6th—refer to the upcoming January).\n\n| Customer Name | Date | Items | Fulfillment Type | Payment / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 3 Jan | 1 Chocolate Truffle Cake | Self Pickup | - |\n| **Rohit** | 4 Jan (4/1) | 2 Pineapple Cakes | Delivery (Indiranagar) | ₹500 advance paid via UPI |\n| **Farhan** | 5 Jan | 24 Vanilla Cupcakes | Delivery (HSR Layout) | Updated from initial order of 12 |\n| **Lakshmi** | 6 Jan | Same as last time | Delivery (Koramangala) | Requires reference to past order |",
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 (since December 26, 2026 has passed and the dates are for January):\n\n| Customer | Date | Order Details | Delivery Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 3 Jan | 1 Chocolate Truffle Cake | Self Pickup | Pickup |\n| **Rohit** | 4 Jan (4/1) | 2 Pineapple Cakes | Delivery | Indiranagar<br>*(Paid ₹500 advance via UPI)* |\n| **Farhan** | 5 Jan | 24 Vanilla Cupcakes | Delivery | HSR Layout<br>*(Updated from 12)* |\n| **Lakshmi** | 6 Jan | Same as last time | Delivery | Koramangala |",
+        "Here is the table of orders based on the WhatsApp messages (assuming the current year is 2027 for the upcoming January dates):\n\n| Customer Name | Date | Items & Quantity | Pickup / Delivery | Location | Advance Paid | Remarks |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 3 Jan | 1 Chocolate Truffle Cake | Pickup | - | - | - |\n| **Rohit** | 4 Jan | 2 Pineapple Cakes | Delivery | Indiranagar | ₹500 (UPI) | - |\n| **Farhan** | 5 Jan | 24 Vanilla Cupcakes | Delivery | HSR Layout | - | Updated from 12 to 24 cupcakes |\n| **Lakshmi** | 6 Jan | Same as last time | Delivery | Koramangala | - | Requires reference to past order |",
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 for the upcoming January dates:\n\n| Name | Order Details | Date | Delivery Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 1 Chocolate Truffle Cake | 3 Jan | Self Pickup | - |\n| **Rohit** | 2 Pineapple Cakes | 4 Jan | Delivery | Indiranagar <br>*(Advance: ₹500 via UPI)* |\n| **Farhan** | 24 Vanilla Cupcakes | 5 Jan | Delivery | HSR Layout <br>*(Updated from 12)* |\n| **Lakshmi** | Same as last time | 6 Jan | Delivery | Koramangala |",
+        "Here is the table summarizing the WhatsApp orders based on the messages provided:\n\n| Customer Name | Order Details | Date | Fulfillment Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 1 Chocolate Truffle Cake | 3 Jan 2027 | Pickup | Self-pickup |\n| **Farhan** | 24 Vanilla Cupcakes *(updated from 12)* | 5 Jan 2027 | Delivery | HSR Layout |\n| **Rohit** | 2 Pineapple Cakes | 4 Jan 2027 | Delivery | Indiranagar (₹500 advance paid via UPI) |\n| **Lakshmi** | Same as last time | 6 Jan 2027 | Delivery | Koramangala |\n\n*(Note: Years are assumed to be 2027 since today's date is 26 December 2026).*",
+        "Here is the table of orders based on the WhatsApp messages, assuming the current year is 2027 for the upcoming January dates:\n\n| Customer Name | Item(s) & Quantity | Date | Delivery Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 1 Chocolate Truffle Cake | 3 Jan | Self Pickup | — |\n| **Farhan** | 24 Vanilla Cupcakes *(updated from 12)* | 5 Jan | Delivery | HSR Layout |\n| **Rohit** | 2 Pineapple Cakes | 4 Jan | Delivery | Indiranagar (₹500 advance paid via UPI) |\n| **Lakshmi** | Same as last time (Repeat order) | 6 Jan | Delivery | Koramangala |",
+        "Here is the table of orders based on the WhatsApp messages (assuming the current year is 2027 for the upcoming January dates):\n\n| Customer Name | Item(s) & Quantity | Date | Fulfillment Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 1 Chocolate Truffle Cake | 3 Jan | Self Pickup | — |\n| **Farhan** | 24 Vanilla Cupcakes *(updated from 12)* | 5 Jan | Delivery | HSR Layout |\n| **Rohit** | 2 Pineapple Cakes | 4 Jan | Delivery | Indiranagar (₹500 advance paid via UPI) |\n| **Lakshmi** | Same as last time (Not specified) | 6 Jan | Delivery | Koramangala |",
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 (since December 26, 2026 has passed and the dates mentioned—Jan 3 to Jan 6—are upcoming):\n\n| Name | Date | Items | Delivery Type | Advance Paid | Location | Notes |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 3 Jan | 1 Chocolate Truffle Cake | Self Pickup | — | — | — |\n| **Farhan** | 5 Jan | 24 Vanilla Cupcakes | Delivery | — | HSR Layout | Updated from 12 to 24 cupcakes |\n| **Rohit** | 4 Jan | 2 Pineapple Cakes | Delivery | ₹500 (UPI) | Indiranagar | — |\n| **Lakshmi** | 6 Jan | Same as last time | Delivery | — | Koramangala | Needs clarification on \"last time\" order |",
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 (since December 26, 2026 has passed and the dates mentioned—Jan 3rd, 4th, 5th, 6th—refer to the upcoming January).\n\n| Customer | Date | Order Details | Fulfilment Type | Notes / Payment |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meera** | 3 Jan | 1 Chocolate Truffle Cake | Self Pickup | - |\n| **Rohit** | 4 Jan (4/1) | 2 Pineapple Cakes | Delivery (Indiranagar) | ₹500 advance paid via UPI |\n| **Farhan** | 5 Jan | 24 Vanilla Cupcakes | Delivery (HSR Layout) | Updated from initial order of 12 |\n| **Lakshmi** | 6 Jan | \"Same as last time\" | Delivery (Koramangala) | Requires checking previous order history |",
+        "Here is the table summarizing the WhatsApp orders, assuming the current year is 2027 (since December 26, 2026 has passed and the dates are for January):\n\n| Customer | Order Details | Qty | Date | Delivery Type | Location / Notes |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| **Meera** | Chocolate truffle cake | 1 | 3 Jan | Pickup | Self pickup |\n| **Farhan** | Vanilla cupcakes | 24 | 5 Jan | Delivery | HSR Layout (updated from 12) |\n| **Rohit** | Pineapple cakes | 2 | 4 Jan | Delivery | Indiranagar (₹500 advance paid via UPI) |\n| **Lakshmi** | Same as last time | - | 6 Jan | Delivery | Koramangala |"
+      ],
+      "metrics": [
+        {
+          "ms": 2987,
+          "outputTokens": 218
+        },
+        {
+          "ms": 1081,
+          "outputTokens": 193
+        },
+        {
+          "ms": 2129,
+          "outputTokens": 199
+        },
+        {
+          "ms": 795,
+          "outputTokens": 173
+        },
+        {
+          "ms": 3006,
+          "outputTokens": 208
+        },
+        {
+          "ms": 1893,
+          "outputTokens": 179
+        },
+        {
+          "ms": 5524,
+          "outputTokens": 179
+        },
+        {
+          "ms": 2937,
+          "outputTokens": 220
+        },
+        {
+          "ms": 1747,
+          "outputTokens": 222
+        },
+        {
+          "ms": 4483,
+          "outputTokens": 191
+        }
+      ]
+    },
+    {
+      "id": "table-shown",
+      "label": "Table, with the columns shown",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into a table. Reply with only the table, with exactly these columns:\n\n| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Asha | lemon cake | 1 | 2026-12-31 | Jayanagar | |\n\nUse one row for each customer, with any later changes applied. quantity and advance are plain numbers. date is YYYY-MM-DD. delivery_area is empty if they'll pick it up. If the messages don't say something, leave the cell empty. Don't guess.",
+      "hash": "07faeb203e87e4a16bbaaa94888cb29a7e9a64742b98b5223a46b362caadf21e",
+      "replies": [
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cake | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |",
+        "| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Meera | chocolate truffle cake | 1 | 2027-01-03 | | |\n| Farhan | vanilla cupcakes | 24 | 2027-01-05 | HSR Layout | |\n| Rohit | pineapple cakes | 2 | 2027-01-04 | Indiranagar | 500 |\n| Lakshmi | | | 2027-01-06 | Koramangala | |"
+      ],
+      "metrics": [
+        {
+          "ms": 2720,
+          "outputTokens": 139
+        },
+        {
+          "ms": 562,
+          "outputTokens": 139
+        },
+        {
+          "ms": 2991,
+          "outputTokens": 139
+        },
+        {
+          "ms": 1637,
+          "outputTokens": 139
+        },
+        {
+          "ms": 2097,
+          "outputTokens": 139
+        },
+        {
+          "ms": 654,
+          "outputTokens": 139
+        },
+        {
+          "ms": 806,
+          "outputTokens": 139
+        },
+        {
+          "ms": 532,
+          "outputTokens": 139
+        },
+        {
+          "ms": 697,
+          "outputTokens": 139
+        },
+        {
+          "ms": 548,
+          "outputTokens": 139
+        }
+      ]
+    }
+  ]
+}
