@@ -1,0 +1,70 @@
+{
+  "lesson": "output-format",
+  "runs": 10,
+  "prompts": [
+    {
+      "id": "json-named",
+      "label": "“JSON”, by name",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON."
+    },
+    {
+      "id": "json-shown",
+      "label": "JSON, with the shape shown",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON. Reply with only the JSON, in exactly this shape:\n\n{\n  \"orders\": [\n    {\n      \"customer\": \"Asha\",\n      \"item\": \"lemon cake\",\n      \"quantity\": 1,\n      \"date\": \"2026-12-31\",\n      \"delivery_area\": \"Jayanagar\",\n      \"advance\": null\n    }\n  ]\n}\n\nUse one object for each customer, with any later changes applied. quantity and advance are plain numbers. date is YYYY-MM-DD. delivery_area is null if they'll pick it up. If the messages don't say something, use null. Don't guess."
+    },
+    {
+      "id": "json-schema",
+      "label": "“JSON”, with a schema set in the API",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into JSON.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "description": "One order for each customer, with any later changes applied.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "customer": {
+                  "type": "string"
+                },
+                "item": {
+                  "type": ["string", "null"],
+                  "description": "What they ordered. Null if the messages don't say."
+                },
+                "quantity": {
+                  "type": ["integer", "null"],
+                  "description": "How many. Null if the messages don't say."
+                },
+                "date": {
+                  "type": ["string", "null"],
+                  "description": "The day it's needed, as YYYY-MM-DD."
+                },
+                "delivery_area": {
+                  "type": ["string", "null"],
+                  "description": "Null if they'll pick it up."
+                },
+                "advance": {
+                  "type": ["integer", "null"],
+                  "description": "Rupees already paid. Null if the messages don't say."
+                }
+              },
+              "required": ["customer", "item", "quantity", "date", "delivery_area", "advance"]
+            }
+          }
+        },
+        "required": ["orders"]
+      }
+    },
+    {
+      "id": "table-named",
+      "label": "“Table”, by name",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into a table."
+    },
+    {
+      "id": "table-shown",
+      "label": "Table, with the columns shown",
+      "text": "Today is 26 December 2026.\n\n<messages>\nMeera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.\nFarhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout\nRohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI\nLakshmi: Same as last time please, for the 6th. Koramangala\nFarhan: Sorry, make that 24 cupcakes, not 12\n</messages>\n\nTurn these WhatsApp orders into a table. Reply with only the table, with exactly these columns:\n\n| customer | item | quantity | date | delivery_area | advance |\n| --- | --- | --- | --- | --- | --- |\n| Asha | lemon cake | 1 | 2026-12-31 | Jayanagar | |\n\nUse one row for each customer, with any later changes applied. quantity and advance are plain numbers. date is YYYY-MM-DD. delivery_area is empty if they'll pick it up. If the messages don't say something, leave the cell empty. Don't guess."
+    }
+  ]
+}

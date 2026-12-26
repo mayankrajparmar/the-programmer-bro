@@ -30,6 +30,7 @@ export function formatReport(runs: SavedRuns): string {
       "",
       ...(prompt.system ? ["System prompt:", "", "```text", prompt.system, "```", ""] : []),
       ...(prompt.thinking ? [`Thinking level: ${prompt.thinking}.`, ""] : []),
+      ...(prompt.schema ? ["The API made the reply follow a JSON Schema.", ""] : []),
       "```text",
       prompt.text,
       "```",

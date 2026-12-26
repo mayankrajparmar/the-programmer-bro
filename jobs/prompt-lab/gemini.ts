@@ -28,11 +28,12 @@ export function createGeminiGenerate({
     httpOptions: { timeout: 120_000, retryOptions: { attempts: 1 } },
   });
 
-  return async (prompt, system, thinking) => {
+  return async (prompt, system, thinking, schema) => {
     try {
       const config = {
         ...(system ? { systemInstruction: system } : {}),
         ...(thinking ? { thinkingConfig: { thinkingLevel: THINKING[thinking] } } : {}),
+        ...(schema ? { responseMimeType: "application/json", responseJsonSchema: schema } : {}),
       };
       const response = await ai.models.generateContent({
         model,

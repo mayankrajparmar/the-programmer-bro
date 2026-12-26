@@ -53,6 +53,7 @@ import {
 import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
 import STRUCTURE_QUIZ from "../../../../content/quizzes/structure-long-prompts.json";
+import FORMAT_QUIZ from "../../../../content/quizzes/output-format.json";
 import THINK_QUIZ from "../../../../content/quizzes/room-to-think.json";
 import {
   finalTotal,
@@ -96,6 +97,15 @@ import {
   replyStats,
 } from "../diagrams/say-what-you-want";
 import { MEANING_MAP } from "../diagrams/meaning-map";
+import {
+  FIELD_NAMES,
+  FORMAT_RUNS,
+  formatRun,
+  formatStats,
+  nameCount,
+  ranOn as formatRanOn,
+  replyOrders,
+} from "../diagrams/output-format";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
 import {
@@ -1789,5 +1799,94 @@ describe("worked numbers in Prompt Engineering lesson 7", () => {
     expect(body).toContain("about 40% longer than high thinking alone");
     expect(quizText).toContain("about 40% slower than high thinking alone");
     expect(new Set(THINK_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 8", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/08-output-format.mdx"),
+    "utf8",
+  );
+  const quizText = FORMAT_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  const ids = ["json-named", "json-shown", "json-schema", "table-named", "table-shown"] as const;
+  const named = formatRun("json-named").replies;
+
+  it("comes from ten real runs of each prompt, as the lesson says", () => {
+    expect(FORMAT_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(formatRanOn).toBe("26 December 2026");
+    expect(body).toContain(`on ${formatRanOn}`);
+    const messages = /```prompt\n([\s\S]*?)\n```/.exec(body)![1]!;
+    for (const id of ids) {
+      expect(formatRun(id).replies).toHaveLength(10);
+      expect(formatRun(id).text).toContain(messages);
+    }
+    // The schema prompt is the short one, word for word; only the schema differs.
+    expect(formatRun("json-schema").text).toBe(formatRun("json-named").text);
+    expect(formatRun("json-schema")).toHaveProperty("schema");
+    expect(formatRun("json-named").text).toMatch(/Turn these WhatsApp orders into JSON\.$/);
+    expect(formatRun("json-shown").text).toContain(
+      "If the messages don't say something, use null. Don't guess.",
+    );
+  });
+
+  it("scores every prompt as Figure 2 and the text say", () => {
+    expect(ids.map((id) => formatStats(id).ready)).toEqual([0, 10, 10, 0, 10]);
+    expect(ids.map((id) => formatStats(id).shapes)).toEqual([9, 1, 1, 10, 1]);
+    expect(ids.map((id) => formatStats(id).lowestScore)).toEqual([
+      undefined,
+      24,
+      24,
+      undefined,
+      24,
+    ]);
+    expect(body).toContain("came in nine different shapes");
+    expect(body).toContain("The ten tables had ten different sets of columns");
+    expect(quizText).toContain("Nine different shapes");
+  });
+
+  it("read the traps right in all fifty replies", () => {
+    for (const id of ids) {
+      for (const reply of formatRun(id).replies) {
+        const orders = replyOrders(id, reply).map((order) => JSON.stringify(order));
+        expect(orders).toHaveLength(4);
+        expect(orders.find((order) => order.includes("Farhan"))).toMatch(/24/);
+        expect(orders.find((order) => order.includes("Rohit"))).toMatch(/2027-01-04|4 Jan/);
+      }
+    }
+  });
+
+  it("counts every field name in Figure 1, and leaves none out", () => {
+    expect(nameCount("address")).toBe(7);
+    expect(nameCount("location")).toBe(3);
+    expect(body).toContain("it works on seven of those replies and fails on the other three");
+    expect(nameCount("order_items")).toBe(1);
+    const listed = new Set<string>(FIELD_NAMES.flatMap((f) => f.names.join(" + ").split(" + ")));
+    const used = named.flatMap((reply) => replyOrders("json-named", reply).flatMap(Object.keys));
+    expect(used.filter((name) => !listed.has(name))).toEqual([]);
+    // Each of the ten named what was ordered in exactly one way.
+    const what = FIELD_NAMES.find((field) => field.meaning === "What, and how many")!;
+    expect(what.names.reduce((sum, name) => sum + nameCount(name), 0)).toBe(10);
+  });
+
+  it("wraps every named reply: code blocks for JSON, a sentence for tables", () => {
+    for (const reply of named) expect(reply).toMatch(/^```json\n[\s\S]*\n```$/);
+    for (const reply of formatRun("table-named").replies)
+      expect(reply).toMatch(/^Here is the table/);
+  });
+
+  it("finds one invented quantity for Lakshmi among the five that had one", () => {
+    const quantities = named
+      .map((reply) =>
+        JSON.stringify(
+          replyOrders("json-named", reply).find((order) =>
+            JSON.stringify(order).includes("Lakshmi"),
+          ),
+        ),
+      )
+      .flatMap((order) => /"quantity":(null|\d+)/.exec(order)?.[1] ?? []);
+    expect(quantities.sort()).toEqual(["1", "null", "null", "null", "null"]);
+    expect(body).toContain("Four left it empty, and one wrote `1`");
   });
 });
