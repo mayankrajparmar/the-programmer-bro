@@ -147,55 +147,31 @@
                   "type": "string"
                 },
                 "item": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "description": "What they ordered. Null if the messages don't say."
                 },
                 "quantity": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
+                  "type": ["integer", "null"],
                   "description": "How many. Null if the messages don't say."
                 },
                 "date": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "description": "The day it's needed, as YYYY-MM-DD."
                 },
                 "delivery_area": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "description": "Null if they'll pick it up."
                 },
                 "advance": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
+                  "type": ["integer", "null"],
                   "description": "Rupees already paid. Null if the messages don't say."
                 }
               },
-              "required": [
-                "customer",
-                "item",
-                "quantity",
-                "date",
-                "delivery_area",
-                "advance"
-              ]
+              "required": ["customer", "item", "quantity", "date", "delivery_area", "advance"]
             }
           }
         },
-        "required": [
-          "orders"
-        ]
+        "required": ["orders"]
       },
       "hash": "d29cf104d8bfdc5617ef342f177d8f70060eaafc246ebb0dd9771385e69f4e94",
       "replies": [

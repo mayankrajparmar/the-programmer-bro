@@ -35,6 +35,7 @@ import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
 import { BlanksFilledDiagram, LeaveResultsDiagram } from "../diagrams/context-and-why";
 import { CopyingDiagram, SortingShapesDiagram } from "../diagrams/examples";
 import { RoleOpeningsDiagram, RoleResultsDiagram } from "../diagrams/roles";
+import { FieldNamesDiagram, FormatResultsDiagram } from "../diagrams/output-format";
 import { ThinkGridDiagram, WrongTotalsDiagram } from "../diagrams/room-to-think";
 import { LayoutsDiagram, StructureResultsDiagram } from "../diagrams/structure";
 import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
@@ -207,5 +208,7 @@ export const lessonComponents: MDXComponents = {
   StructureResultsDiagram,
   ThinkGridDiagram,
   WrongTotalsDiagram,
+  FieldNamesDiagram,
+  FormatResultsDiagram,
   ContextChancesDiagram,
 };

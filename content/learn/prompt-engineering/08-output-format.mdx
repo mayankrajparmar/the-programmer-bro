@@ -1,0 +1,167 @@
+---
+description: Get a table, a list or JSON you can use straight away by showing the shape you want, and see how fifty real replies from Gemini changed when we did.
+inShort: Naming a format, like "JSON" or "a table", leaves the model to choose the details, and it chooses differently each time. Show the exact shape you want, with one filled-in line, and say what to do when something is missing.
+lastReviewed: 2026-12-26
+draft: true
+sources:
+  - title: Increase output consistency
+    url: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency
+    type: Docs
+    note: Anthropic's guide to getting the same format every time, starting with defining that format exactly.
+  - title: Structured outputs
+    url: https://ai.google.dev/gemini-api/docs/structured-output
+    type: Docs
+    note: Google's guide to making Gemini follow a JSON Schema, and what that does and doesn't guarantee.
+  - title: "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models"
+    url: https://arxiv.org/abs/2408.02442
+    type: Paper
+    note: A 2024 study of how strict formats affect a model's reasoning.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the fifty replies in this lesson, through Google's Gemini API.
+---
+
+You're posting wedding cards and ask twenty relatives to "send me your address". One sends a map pin. One sends a voice note. One writes "same building as Sharma ji, third floor". Every answer is right, and not one can be copied straight onto an envelope.
+
+Next time you send a small form: name, flat number, street, city, PIN code. Now every answer comes back the same way.
+
+Asking a model for "a table" or "JSON" is like asking for an address. In this lesson you'll learn to send the form instead, and see what a difference it made in fifty real replies from Gemini.
+
+## Naming a format isn't the same as showing it
+
+Three formats come up most when you want to use an answer somewhere else:
+
+- **A list:** one item on each line, for steps or things to do.
+- **A table:** rows and columns, for comparing things or pasting into a spreadsheet.
+- **JSON:** data written as names and values, which programs can read easily. This is one order in JSON:
+
+```json
+{ "customer": "Asha", "item": "lemon cake", "quantity": 1 }
+```
+
+Here `quantity` is a **field**: a name with a value next to it.
+
+When you ask for "a table", you've named the format, but you haven't said which columns, in what order, how to write dates or what goes in an empty cell. The model has to decide all of that. Anthropic's guide says to settle it yourself: "Precisely define the output format you want using JSON, XML, or custom templates".
+
+The easiest way to define a shape is to show it, as you saw in [Show, don't just tell: examples](/learn/prompt-engineering/examples).
+
+## A real test: five messages, five ways of asking
+
+We made up five WhatsApp messages to a home baker:
+
+```prompt
+Meera: Hi, one chocolate truffle cake for 3rd Jan please. I'll pick it up myself.
+Farhan: Need 12 vanilla cupcakes on 5 January, deliver to HSR Layout
+Rohit: 2 pineapple cakes for 4/1, delivery in Indiranagar. Sent 500 advance on UPI
+Lakshmi: Same as last time please, for the 6th. Koramangala
+Farhan: Sorry, make that 24 cupcakes, not 12
+```
+
+There are three traps. Farhan changes his order, "4/1" has to be read as 4 January and not April 1, and Lakshmi never says what she wants.
+
+We asked Gemini 3.5 Flash-Lite to turn these into JSON and into a table. First we only named the format: "Turn these WhatsApp orders into JSON." Then we showed the shape, with one made-up order filled in and a few rules under it. For JSON we also tried a third way, which we'll come to below. Each prompt ran ten times, in a fresh chat with the model's default settings, on 26 December 2026. We wrote the right answers and the scoring rules before the run.
+
+<Figure caption="Figure 1: the field names Gemini chose when we asked only for “JSON”, and how many of the ten replies used each. Real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab. A different model, or the same one on another day, will give different replies.">
+  <FieldNamesDiagram />
+</Figure>
+
+<Figure caption="Figure 2: how the ten replies to each prompt did. A reply was “ready to use” if it held only the JSON or only the table. The answer key has 24 values: four customers with six fields each.">
+  <FormatResultsDiagram />
+</Figure>
+
+## What we found
+
+**Gemini understood the orders every time.** All fifty replies gave Farhan 24 cupcakes and put Rohit's order on 4 January. The way we asked didn't change how well it read the messages.
+
+**Naming the format gave a new shape almost every time.** The ten "JSON" replies came in nine different shapes. The order itself was sometimes `item` and `quantity`, sometimes `order`, and once a list called `order_items`. If you write a program that looks for `address`, it works on seven of those replies and fails on the other three, which used `location`. The ten tables had ten different sets of columns.
+
+**None of those twenty replies was ready to use.** Every "JSON" reply was wrapped in a code block, which starts and ends with three backticks. A chat app turns that into a neat box, but a program expecting JSON stops at the first backtick. Every table came with a sentence before it, such as "Here is the table summarizing the WhatsApp orders".
+
+**Showing the shape fixed all of it.** With the shape in the prompt, all ten JSON replies had the same fields and nothing else around them, and all ten tables had our six columns. Every value matched our answer key.
+
+## Say what to do when something is missing
+
+Look at Lakshmi's order again. "Same as last time" doesn't tell you the item or the number.
+
+When we only named the format, five of the ten JSON replies had a quantity for her. Four left it empty, and one wrote `1`. She never said one. A made-up number in a neat table is easy to miss, because it looks just like the real ones.
+
+Our shown prompts had a rule for this: "If the messages don't say something, use null. Don't guess." **Null** is JSON's word for "no value". All ten replies followed it. In a table, ask for an empty cell or "Not said" instead.
+
+So a good format has two parts: the shape, and what goes in the gaps.
+
+## If you're building an app: set a schema
+
+The third way we tried doesn't depend on the wording of the prompt. Many model APIs let you attach a **schema**: a description of the exact fields and what type each one is, such as text or a whole number. The API then makes the reply fit it. Google and Anthropic both call this **structured outputs**.
+
+We sent the short prompt again, "Turn these WhatsApp orders into JSON", with a schema attached. All ten replies were ready to use, in one shape, with every value right. The rules about dates and missing values went into the schema's descriptions instead of the prompt.
+
+A schema fixes the shape, not the facts. Google's guide says it plainly: "it does not guarantee the values are semantically correct". A wrong date can still be a perfectly written date, so check the values that matter.
+
+Chat apps usually don't let you attach a schema. Showing the shape is the next best thing, and in our test it did just as well.
+
+<Callout kind="warn">
+
+If the task needs working out, let the model do that first. A 2024 study found that "stricter format constraints generally lead to greater performance degradation in reasoning tasks". Our orders needed no sums, so we didn't see this. For anything that does, ask for the working first and the table or JSON at the end, as in [Give the model room to think](/learn/prompt-engineering/room-to-think).
+
+</Callout>
+
+## Which format should you ask for?
+
+- **You'll read it once:** plain sentences, or a short list.
+- **You'll compare things or paste it into a sheet:** a table, with the columns named.
+- **A program will read it:** JSON, with a schema if you can set one.
+- **You'll send it to someone:** the shape they expect, such as an email or a notice.
+
+## Two prompts to keep
+
+Replace everything in square brackets.
+
+**Messy text to a table for your spreadsheet:**
+
+```prompt
+<text>
+[paste your messages, notes or bills here]
+</text>
+
+Turn the text above into a table. Reply with only the table, with exactly these columns:
+
+| [column 1] | [column 2] | [column 3] |
+| --- | --- | --- |
+| [a made-up example] | [example] | [example] |
+
+Use one row for each [order, bill or person]. Write dates as YYYY-MM-DD and amounts as plain numbers. If the text doesn't say something, leave the cell empty. Don't guess, and don't include the example row.
+```
+
+**Messy text to JSON for your app:**
+
+```prompt
+<text>
+[paste the text here]
+</text>
+
+Turn the text above into JSON. Reply with only the JSON, with no code block, in exactly this shape:
+
+{ "[list name]": [ { "[field 1]": "[example text]", "[field 2]": [example number], "[field 3]": null } ] }
+
+[Field 2] is a plain number. Dates are YYYY-MM-DD. If the text doesn't say something, use null. Don't guess.
+```
+
+<TryIt>
+
+1. Copy five or six real messages: orders, plans for a trip or expenses from a group chat. Change the names first.
+2. In a new chat, ask "Turn these into a table." Do it again in another new chat. Are the columns the same?
+3. Now use the table prompt above, with your own columns, in two more new chats. Compare them again.
+4. Look for something the messages never said. Did any reply fill it in anyway?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- Naming a format leaves the details to the model. Ten replies to "JSON" came in nine shapes, and ten tables had ten different sets of columns.
+- Showing the exact shape, with one line filled in, gave the same shape every time, ready to use.
+- Say what to do with missing information, such as "use null" or "leave it empty", so the model doesn't fill the gap with a guess.
+- If you're building an app, attach a schema. It guarantees the shape, but you still have to check the values.
+- When a task needs working out, ask for the working first and the format last.
+
+</KeyTakeaways>
