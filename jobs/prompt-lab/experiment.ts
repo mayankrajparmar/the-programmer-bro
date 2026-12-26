@@ -35,6 +35,11 @@ export interface LabPrompt {
    * the model uses its own default (minimal, for Gemini 3.5 Flash-Lite).
    */
   thinking?: ThinkingLevel;
+  /**
+   * A JSON Schema the API makes the reply follow (Gemini's "structured output"), for lessons
+   * about formats. Left out, the reply is free text, as in a chat.
+   */
+  schema?: Record<string, unknown>;
 }
 
 /** What one reply cost: how long it took, and the tokens it used, when the API says. */
@@ -129,18 +134,27 @@ export function parseExperiment(name: string, value: unknown): Experiment {
           `${where}.thinking must be one of ${THINKING_LEVELS.join(", ")}, or left out`,
         );
       }
+      if (
+        prompt?.schema !== undefined &&
+        (typeof prompt.schema !== "object" ||
+          prompt.schema === null ||
+          typeof prompt.schema.type !== "string")
+      ) {
+        problems.push(`${where}.schema must be a JSON Schema with a type, or left out`);
+      }
     });
   }
   if (problems.length) throw new Error(`Experiment "${name}": ${problems.join("; ")}.`);
   return {
     lesson: data.lesson!,
     runs: data.runs!,
-    prompts: data.prompts!.map(({ id, label, text, system, thinking }) => ({
+    prompts: data.prompts!.map(({ id, label, text, system, thinking, schema }) => ({
       id,
       label,
       text,
       ...(system === undefined ? {} : { system }),
       ...(thinking === undefined ? {} : { thinking }),
+      ...(schema === undefined ? {} : { schema }),
     })),
   };
 }
@@ -168,6 +182,7 @@ export function runsMatch(experiment: Experiment, saved: SavedRuns): boolean {
         run.text === prompt.text &&
         run.system === prompt.system &&
         run.thinking === prompt.thinking &&
+        JSON.stringify(run.schema) === JSON.stringify(prompt.schema) &&
         run.hash === hashPrompt(prompt.text) &&
         run.replies.length === experiment.runs
       );

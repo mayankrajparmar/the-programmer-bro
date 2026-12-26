@@ -302,3 +302,48 @@ describe("formatReport", () => {
     expect(report).toContain("| 2 | 9 | 0 | 0 | 1 |");
   });
 });
+
+describe("JSON Schemas", () => {
+  const schema = { type: "object", properties: { name: { type: "string" } } };
+  const withSchema: Experiment = {
+    lesson: "output-format",
+    runs: 1,
+    prompts: [
+      { id: "free", label: "No schema", text: "Give me JSON." },
+      { id: "fixed", label: "With a schema", text: "Give me JSON.", schema },
+    ],
+  };
+
+  it("sends each prompt's schema, saves it, and notices when it changes", async () => {
+    const calls: unknown[] = [];
+    const runs = await runExperiment({
+      experiment: withSchema,
+      name: "output-format",
+      model: "m",
+      generate: async (_prompt, _system, _thinking, sent) => {
+        calls.push(sent);
+        return { text: "{}" };
+      },
+      wait: noWait,
+    });
+    expect(calls).toEqual([undefined, schema]);
+    expect(runs.prompts[0]).not.toHaveProperty("schema");
+    expect(runsMatch(withSchema, runs)).toBe(true);
+    const changed = {
+      ...withSchema,
+      prompts: [withSchema.prompts[0]!, { ...withSchema.prompts[1]!, schema: { type: "array" } }],
+    };
+    expect(runsMatch(changed, runs)).toBe(false);
+    expect(formatReport(runs)).toContain("The API made the reply follow a JSON Schema.");
+  });
+
+  it("keeps a schema through parsing, and rejects one without a type", () => {
+    expect(parseExperiment("output-format", withSchema).prompts[1]?.schema).toEqual(schema);
+    expect(() =>
+      parseExperiment("output-format", {
+        ...withSchema,
+        prompts: [{ id: "a", label: "A", text: "Hi", schema: {} }],
+      }),
+    ).toThrow("prompts[0].schema must be a JSON Schema with a type, or left out");
+  });
+});
