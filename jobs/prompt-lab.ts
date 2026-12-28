@@ -41,14 +41,19 @@ try {
 }
 
 const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-const calls = experiment.prompts.length * experiment.runs;
+const calls =
+  experiment.runs *
+  experiment.prompts.reduce((sum, prompt) => sum + 1 + (prompt.before?.length ?? 0), 0);
 console.log(
   `${name}: ${experiment.prompts.length} prompts × ${experiment.runs} runs = ${calls} calls to ${model}.`,
 );
 
 if (args["dry-run"]) {
-  for (const prompt of experiment.prompts)
-    console.log(`\n[${prompt.id}] ${prompt.label}\n${prompt.text}`);
+  for (const prompt of experiment.prompts) {
+    console.log(`\n[${prompt.id}] ${prompt.label}`);
+    for (const step of prompt.before ?? []) console.log(`\n(${step.id})\n${step.text}`);
+    console.log(`\n${prompt.text}`);
+  }
   console.log("\nDry run: no model was called and nothing was saved.");
   process.exit(0);
 }

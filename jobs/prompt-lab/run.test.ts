@@ -347,3 +347,71 @@ describe("JSON Schemas", () => {
     ).toThrow("prompts[0].schema must be a JSON Schema with a type, or left out");
   });
 });
+
+describe("prompt chains", () => {
+  const chain: Experiment = {
+    lesson: "prompt-chaining",
+    runs: 2,
+    prompts: [
+      {
+        id: "chain",
+        label: "Chain",
+        text: "Fix {{draft}} using {{review}}.",
+        thinking: "low",
+        before: [
+          { id: "draft", text: "Write a draft." },
+          { id: "review", text: "Review {{draft}}." },
+        ],
+      },
+    ],
+  };
+
+  it("feeds each reply into the next step, saves every step and adds up the cost", async () => {
+    const calls: [string, unknown][] = [];
+    let tick = 0;
+    const runs = await runExperiment({
+      experiment: chain,
+      name: "prompt-chaining",
+      model: "m",
+      generate: async (prompt, _system, thinking) => {
+        calls.push([prompt, thinking]);
+        // "$&" would be special in a plain string replace.
+        return { text: `reply ${calls.length} $&`, outputTokens: 10 };
+      },
+      wait: noWait,
+      clock: () => (tick += 100),
+    });
+    expect(calls.slice(0, 3)).toEqual([
+      ["Write a draft.", undefined],
+      ["Review reply 1 $&.", undefined],
+      ["Fix reply 1 $& using reply 2 $&.", "low"],
+    ]);
+    const saved = runs.prompts[0]!;
+    expect(saved.replies).toEqual(["reply 3 $&", "reply 6 $&"]);
+    expect(saved.steps).toEqual([
+      { draft: "reply 1 $&", review: "reply 2 $&" },
+      { draft: "reply 4 $&", review: "reply 5 $&" },
+    ]);
+    expect(saved.metrics).toEqual([
+      { ms: 300, outputTokens: 30 },
+      { ms: 300, outputTokens: 30 },
+    ]);
+    expect(runsMatch(chain, runs)).toBe(true);
+    const changed = structuredClone(chain);
+    changed.prompts[0]!.before![0]!.text = "Write another draft.";
+    expect(runsMatch(changed, runs)).toBe(false);
+    expect(formatReport(runs)).toContain("Step 2 (`review`):");
+  });
+
+  it("rejects a slot no earlier step fills, and keeps a good chain through parsing", () => {
+    expect(parseExperiment("prompt-chaining", chain)).toEqual(chain);
+    const early = structuredClone(chain);
+    early.prompts[0]!.before!.reverse();
+    expect(() => parseExperiment("prompt-chaining", early)).toThrow(
+      "prompts[0].before[0] uses {{draft}}, which no earlier step fills",
+    );
+    const empty = structuredClone(chain);
+    empty.prompts[0]!.before = [];
+    expect(() => parseExperiment("prompt-chaining", empty)).toThrow("at least one step");
+  });
+});

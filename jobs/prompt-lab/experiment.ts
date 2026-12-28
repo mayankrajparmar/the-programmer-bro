@@ -18,6 +18,13 @@ export const MAX_RUNS = 10;
 export const THINKING_LEVELS = ["minimal", "low", "medium", "high"] as const;
 export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
 
+/** One earlier step of a prompt chain. */
+export interface LabStep {
+  /** Short and stable, like "outline". Later steps put its reply in with {{outline}}. */
+  id: string;
+  text: string;
+}
+
 export interface LabPrompt {
   /** Short and stable, like "vague": the lesson and its tests find the prompt by it. */
   id: string;
@@ -40,9 +47,18 @@ export interface LabPrompt {
    * about formats. Left out, the reply is free text, as in a chat.
    */
   schema?: Record<string, unknown>;
+  /**
+   * Prompts sent first, in order, for lessons about chaining. Each is its own fresh chat, and
+   * its reply fills in {{id}} wherever a later step, or `text`, asks for it. The system
+   * prompt, thinking level and schema belong to the last step, `text`.
+   */
+  before?: LabStep[];
 }
 
-/** What one reply cost: how long it took, and the tokens it used, when the API says. */
+/**
+ * What one reply cost: how long it took, and the tokens it used, when the API says. For a
+ * chain, the sum of every step.
+ */
 export interface ReplyMetrics {
   /** Milliseconds from sending the prompt to getting the whole reply. */
   ms: number;
@@ -66,6 +82,8 @@ export interface SavedPrompt extends LabPrompt {
   replies: string[];
   /** One for each reply, in the same order. Runs saved before this was added don't have it. */
   metrics?: ReplyMetrics[];
+  /** For a chain, the replies of the steps before the last one, by step id, for each run. */
+  steps?: Record<string, string>[];
 }
 
 export interface SavedRuns {
@@ -89,6 +107,42 @@ export const hashPrompt = (text: string) => createHash("sha256").update(text).di
 
 export const experimentPath = (name: string, dir = LAB_DIR) => join(dir, `${name}.json`);
 export const runsPath = (name: string, dir = LAB_DIR) => join(dir, `${name}.runs.json`);
+
+const SLOT = /\{\{([a-z0-9-]+)\}\}/g;
+
+/** Puts earlier replies into a step's text, in place of each {{id}}. */
+export const fillSlots = (text: string, replies: Readonly<Record<string, string>>) =>
+  text.replace(SLOT, (slot, id: string) => replies[id] ?? slot);
+
+/** What's wrong with a chain: bad steps, or a {{slot}} that no earlier step fills. */
+function chainProblems(where: string, prompt: Partial<LabPrompt>): string[] {
+  const { before, text } = prompt;
+  if (before === undefined) return [];
+  if (!Array.isArray(before) || before.length === 0) {
+    return [`${where}.before must list at least one step, or be left out`];
+  }
+  const problems: string[] = [];
+  const known = new Set<string>();
+  const checkSlots = (place: string, content: string) => {
+    for (const [, id] of content.matchAll(SLOT)) {
+      if (!known.has(id!)) problems.push(`${place} uses {{${id}}}, which no earlier step fills`);
+    }
+  };
+  before.forEach((step, index) => {
+    const place = `${where}.before[${index}]`;
+    if (typeof step?.id !== "string" || !NAME.test(step.id)) {
+      problems.push(`${place}.id must be lowercase words with hyphens`);
+    } else if (known.has(step.id)) {
+      problems.push(`${place}.id "${step.id}" is used twice`);
+    }
+    if (typeof step?.text !== "string" || !step.text.trim())
+      problems.push(`${place}.text is missing`);
+    else checkSlots(place, step.text);
+    if (typeof step?.id === "string") known.add(step.id);
+  });
+  if (typeof text === "string") checkSlots(`${where}.text`, text);
+  return problems;
+}
 
 /** Checks an experiment's shape and returns it, or throws with every problem found. */
 export function parseExperiment(name: string, value: unknown): Experiment {
@@ -142,19 +196,23 @@ export function parseExperiment(name: string, value: unknown): Experiment {
       ) {
         problems.push(`${where}.schema must be a JSON Schema with a type, or left out`);
       }
+      problems.push(...chainProblems(where, prompt ?? {}));
     });
   }
   if (problems.length) throw new Error(`Experiment "${name}": ${problems.join("; ")}.`);
   return {
     lesson: data.lesson!,
     runs: data.runs!,
-    prompts: data.prompts!.map(({ id, label, text, system, thinking, schema }) => ({
+    prompts: data.prompts!.map(({ id, label, text, system, thinking, schema, before }) => ({
       id,
       label,
       text,
       ...(system === undefined ? {} : { system }),
       ...(thinking === undefined ? {} : { thinking }),
       ...(schema === undefined ? {} : { schema }),
+      ...(before === undefined
+        ? {}
+        : { before: before.map((step) => ({ id: step.id, text: step.text })) }),
     })),
   };
 }
@@ -183,6 +241,7 @@ export function runsMatch(experiment: Experiment, saved: SavedRuns): boolean {
         run.system === prompt.system &&
         run.thinking === prompt.thinking &&
         JSON.stringify(run.schema) === JSON.stringify(prompt.schema) &&
+        JSON.stringify(run.before) === JSON.stringify(prompt.before) &&
         run.hash === hashPrompt(prompt.text) &&
         run.replies.length === experiment.runs
       );
