@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { hashPrompt, parseExperiment, runsMatch, type Experiment } from "./experiment.ts";
+import {
+  fillSlots,
+  hashPrompt,
+  parseExperiment,
+  runsMatch,
+  type Experiment,
+} from "./experiment.ts";
 import { formatReport } from "./report.ts";
 import { GenerateError, runExperiment, type Generate } from "./run.ts";
 
@@ -401,6 +407,13 @@ describe("prompt chains", () => {
     changed.prompts[0]!.before![0]!.text = "Write another draft.";
     expect(runsMatch(changed, runs)).toBe(false);
     expect(formatReport(runs)).toContain("Step 2 (`review`):");
+  });
+
+  it("fills a word count in when a step asks for one", () => {
+    expect(fillSlots("{{draft:words}} words: {{draft}}", { draft: "One two three." })).toBe(
+      "3 words: One two three.",
+    );
+    expect(fillSlots("{{later:words}}", { draft: "One" })).toBe("{{later:words}}");
   });
 
   it("rejects a slot no earlier step fills, and keeps a good chain through parsing", () => {

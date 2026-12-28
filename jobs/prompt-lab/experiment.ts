@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { countWords } from "../../src/lib/words.ts";
 
 /*
  * A prompt-lab experiment: the prompts one lesson compares, and how many times to run each.
@@ -49,7 +50,8 @@ export interface LabPrompt {
   schema?: Record<string, unknown>;
   /**
    * Prompts sent first, in order, for lessons about chaining. Each is its own fresh chat, and
-   * its reply fills in {{id}} wherever a later step, or `text`, asks for it. The system
+   * its reply fills in {{id}} wherever a later step, or `text`, asks for it, and its word
+   * count fills in {{id:words}}. The system
    * prompt, thinking level and schema belong to the last step, `text`.
    */
   before?: LabStep[];
@@ -108,11 +110,18 @@ export const hashPrompt = (text: string) => createHash("sha256").update(text).di
 export const experimentPath = (name: string, dir = LAB_DIR) => join(dir, `${name}.json`);
 export const runsPath = (name: string, dir = LAB_DIR) => join(dir, `${name}.runs.json`);
 
-const SLOT = /\{\{([a-z0-9-]+)\}\}/g;
+const SLOT = /\{\{([a-z0-9-]+)(:words)?\}\}/g;
 
-/** Puts earlier replies into a step's text, in place of each {{id}}. */
+/**
+ * Puts earlier replies into a step's text, in place of each {{id}}. {{id:words}} puts in the
+ * reply's word count instead, counted here: the kind of check a program does between steps.
+ */
 export const fillSlots = (text: string, replies: Readonly<Record<string, string>>) =>
-  text.replace(SLOT, (slot, id: string) => replies[id] ?? slot);
+  text.replace(SLOT, (slot, id: string, words?: string) => {
+    const reply = replies[id];
+    if (reply === undefined) return slot;
+    return words ? String(countWords(reply)) : reply;
+  });
 
 /** What's wrong with a chain: bad steps, or a {{slot}} that no earlier step fills. */
 function chainProblems(where: string, prompt: Partial<LabPrompt>): string[] {

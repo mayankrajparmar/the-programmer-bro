@@ -5,6 +5,8 @@ import {
   checkRules,
   countSentences,
   LAST_LINE,
+  madeUpNames,
+  numbersIn,
   RULES,
   score,
 } from "./prompt-chaining-key";
@@ -73,8 +75,25 @@ describe("lesson 9's ten checks", () => {
     expect(broken(article)).toEqual(rules);
   });
 
-  it("don't mistake ₹12,400 for the 12 cameras", () => {
-    expect(broken(GOOD.replace("up 12 security", "up new security"))).toEqual([6]);
+  it("read amounts written in words", () => {
+    expect(numbersIn("seventy-five thousand five hundred and fifty rupees")).toEqual([75_550]);
+    expect(numbersIn("₹45,800, twelve cameras and one hundred forty people")).toEqual([
+      45_800, 12, 140,
+    ]);
+    const inWords = "seventy-five thousand five hundred fifty rupees";
+    expect(broken(GOOD.replace("₹75,550", inWords))).toEqual([]);
+    expect(broken(GOOD.replace("up 12 security", "up sixteen security"))).toEqual([6]);
+  });
+
+  it("don't fail an article for leaving a corrected figure out", () => {
+    expect(broken(GOOD.replace("up 12 security", "up new security"))).toEqual([]);
+  });
+
+  it("catch people who aren't in the notes", () => {
+    const extra = GOOD.replace("Thank you also to", "Rajesh Kumar helped too, and so did");
+    expect(broken(extra)).toEqual([8]);
+    expect(madeUpNames(extra)).toEqual(["Rajesh Kumar"]);
+    expect(madeUpNames(GOOD)).toEqual([]);
   });
 
   it("score only the final article when the steps are in one reply", () => {

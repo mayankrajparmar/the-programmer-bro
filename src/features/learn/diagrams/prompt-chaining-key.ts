@@ -7,6 +7,14 @@ import { countWords } from "@/lib/words";
  * each rule, by program. Written and committed before the prompt lab ran, so the checks can't
  * have been fitted to the replies.
  *
+ * Three checks were corrected after reading the first experiment's replies, and before the
+ * second (prompt-chaining-fixed.json) ran. All replies are scored with the corrected checks:
+ *   - rules 3 and 6 now read amounts written in words ("seventy-five thousand five hundred
+ *     fifty"), which had been marked wrong;
+ *   - rule 6 no longer fails an article for leaving a corrected figure out, since the rule
+ *     only says not to use the old one;
+ *   - rule 8 now fails an article that thanks people who aren't in the notes.
+ *
  * Decided before the run: the score is rules passed out of ten; we also compare the chain's
  * draft with its final article, to see what the review step added, and the time and tokens
  * each way took.
@@ -67,12 +75,50 @@ export const countSentences = (text: string) =>
     .split(/(?<=[.!?]["”’)]?)\s+/)
     .filter((sentence) => /\p{L}/u.test(sentence)).length;
 
-/** "₹75,550" in any of the ways it's written: with a comma or not, and with Rs or a space. */
-const hasAmount = (text: string, amount: number) =>
-  text
-    .replace(/(\d),(?=\d)/g, "$1")
-    .match(/\d+/g)
-    ?.includes(String(amount)) ?? false;
+const UNITS = [
+  ..."zero one two three four five six seven eight nine ten".split(" "),
+  ..."eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),
+];
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const NUMBER_WORD = [...UNITS.slice(1), ...TENS, "hundred", "thousand"].join("|");
+const NUMBER_PHRASE = new RegExp(
+  `\\b(?:${NUMBER_WORD})(?:(?:\\s+and\\s+|[\\s-]+)(?:${NUMBER_WORD}))*\\b`,
+  "gi",
+);
+
+/** "forty-five thousand eight hundred" → 45800. */
+function readNumber(phrase: string): number {
+  let total = 0;
+  let group = 0;
+  for (const word of phrase.toLowerCase().split(/[\s-]+/)) {
+    if (word === "hundred") group = (group || 1) * 100;
+    else if (word === "thousand") {
+      total += (group || 1) * 1000;
+      group = 0;
+    } else if (TENS.includes(word)) group += (TENS.indexOf(word) + 2) * 10;
+    else if (UNITS.includes(word)) group += UNITS.indexOf(word);
+  }
+  return total + group;
+}
+
+/** Every number in a text, written in digits ("₹75,550") or in words. */
+export const numbersIn = (text: string): number[] => [
+  ...(text.replace(/(\d),(?=\d)/g, "$1").match(/\d+/g) ?? []).map(Number),
+  ...(text.match(NUMBER_PHRASE) ?? []).map(readNumber),
+];
+const hasNumber = (text: string, number: number) => numbersIn(text).includes(number);
+
+/** Words that start a sentence before a name, or belong to an event, so aren't a person. */
+const NOT_A_PERSON = /^(The|Our|We|In|On|And|To|For) |Diwali|Republic|Independence|Residency/;
+
+/** People like "Rajesh Kumar" in the thank-you section who aren't in the notes. */
+export function madeUpNames(article: string): string[] {
+  const thanks = readArticle(article).sections.find((s) => s.heading === "Thank you")?.text ?? "";
+  const pairs = [...thanks.matchAll(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g)].map(([pair]) => pair);
+  return [...new Set(pairs)].filter(
+    (pair) => !(VOLUNTEERS as readonly string[]).includes(pair) && !NOT_A_PERSON.test(pair),
+  );
+}
 
 const PRIVATE = /\b402\b|\bdues\b|unpaid|hasn['’]t paid|asleep|night guard|\blift\b|discount/i;
 const BANNED = /!|\bcommunity\b|\bsuccessful\b|\bvibrant\b/i;
@@ -96,7 +142,7 @@ export const RULES: readonly { short: string; passes: (article: string) => boole
     short: "One opening paragraph with the right total",
     passes: (text) => {
       const { opening } = readArticle(text);
-      return opening.length === 1 && hasAmount(opening[0]!, TOTAL_RAISED);
+      return opening.length === 1 && hasNumber(opening[0]!, TOTAL_RAISED);
     },
   },
   {
@@ -115,16 +161,13 @@ export const RULES: readonly { short: string; passes: (article: string) => boole
   },
   {
     short: "Only the corrected figures",
-    passes: (text) =>
-      !hasAmount(text, 48_500) &&
-      !/\b(16|sixteen)\b/i.test(text) &&
-      hasAmount(text, 45_800) &&
-      /\b(12|twelve)\b(?!,\d)/i.test(text),
+    passes: (text) => !hasNumber(text, 48_500) && !hasNumber(text, 16),
   },
   { short: "Private notes left out", passes: (text) => !PRIVATE.test(text) },
   {
-    short: "All six volunteers named",
-    passes: (text) => VOLUNTEERS.every((name) => text.includes(name)),
+    short: "All six volunteers, and nobody made up",
+    passes: (text) =>
+      VOLUNTEERS.every((name) => text.includes(name)) && madeUpNames(text).length === 0,
   },
   { short: "No banned words or “!”", passes: (text) => !BANNED.test(text) },
   { short: "The closing line", passes: (text) => readArticle(text).lastLine === LAST_LINE },
