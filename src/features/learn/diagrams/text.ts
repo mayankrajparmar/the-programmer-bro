@@ -25,6 +25,7 @@ import { blanksFilledMarkdown, leaveResultsMarkdown } from "./context-and-why";
 import { copyingMarkdown, sortingShapesMarkdown } from "./examples";
 import { roleOpeningsMarkdown, roleResultsMarkdown } from "./roles";
 import { fieldNamesMarkdown, formatResultsMarkdown } from "./output-format";
+import { chainResultsMarkdown, chainStepsMarkdown, reviewCountsMarkdown } from "./prompt-chaining";
 import { thinkGridMarkdown, wrongTotalsMarkdown } from "./room-to-think";
 import { layoutsMarkdown, structureResultsMarkdown } from "./structure";
 import { briefPartsMarkdown, briefResultsMarkdown } from "./say-what-you-want";
@@ -82,5 +83,8 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   WrongTotalsDiagram: wrongTotalsMarkdown,
   FieldNamesDiagram: fieldNamesMarkdown,
   FormatResultsDiagram: formatResultsMarkdown,
+  ChainStepsDiagram: chainStepsMarkdown,
+  ReviewCountsDiagram: reviewCountsMarkdown,
+  ChainResultsDiagram: chainResultsMarkdown,
   ContextChancesDiagram: contextChancesMarkdown,
 };

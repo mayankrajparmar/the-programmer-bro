@@ -54,6 +54,7 @@ import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
 import STRUCTURE_QUIZ from "../../../../content/quizzes/structure-long-prompts.json";
 import FORMAT_QUIZ from "../../../../content/quizzes/output-format.json";
+import CHAIN_QUIZ from "../../../../content/quizzes/prompt-chaining.json";
 import THINK_QUIZ from "../../../../content/quizzes/room-to-think.json";
 import {
   finalTotal,
@@ -106,6 +107,18 @@ import {
   ranOn as formatRanOn,
   replyOrders,
 } from "../diagrams/output-format";
+import {
+  articleStats,
+  articleWords,
+  chainRun,
+  FIRST_RUNS,
+  FIXED_RUNS,
+  medianSeconds,
+  ranOn as chainRanOn,
+  REVIEW_COUNTS,
+  stepReplies,
+} from "../diagrams/prompt-chaining";
+import { checkRules, madeUpNames, score, VOLUNTEERS } from "../diagrams/prompt-chaining-key";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
 import {
@@ -1888,5 +1901,128 @@ describe("worked numbers in Prompt Engineering lesson 8", () => {
       .flatMap((order) => /"quantity":(null|\d+)/.exec(order)?.[1] ?? []);
     expect(quantities.sort()).toEqual(["1", "null", "null", "null", "null"]);
     expect(body).toContain("Four left it empty, and one wrote `1`");
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 9", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/09-prompt-chaining.mdx"),
+    "utf8",
+  );
+  const ids = ["one", "steps-in-one", "chain", "draft-then-fix", "chain-fixed"] as const;
+  const stats = (id: (typeof ids)[number]) => articleStats(chainRun(id).replies);
+  const passes = (replies: string[]) => replies.map((reply) => checkRules(reply)[7]);
+
+  it("comes from ten real runs of each way, as the lesson says", () => {
+    for (const runs of [FIRST_RUNS, FIXED_RUNS]) expect(runs.model).toBe("gemini-3.5-flash-lite");
+    expect(chainRanOn).toBe("28 December 2026");
+    expect(body).toContain(`on ${chainRanOn}`);
+    for (const id of ids) expect(chainRun(id).replies).toHaveLength(10);
+    const notes = chainRun("one").text;
+    expect(notes.match(/^- /gm)).toHaveLength(13);
+    expect(notes.match(/^\d+\. /gm)).toHaveLength(10);
+    for (const note of /```prompt\n([\s\S]*?)\n```/.exec(body)![1]!.split("\n")) {
+      expect(notes).toContain(note);
+    }
+  });
+
+  it("scores each way as Figure 3 and the text say", () => {
+    expect(ids.map((id) => stats(id).averageRules.toFixed(1))).toEqual([
+      "8.4",
+      "7.7",
+      "8.7",
+      "8.5",
+      "9.2",
+    ]);
+    expect(ids.map((id) => stats(id).rightPeople)).toEqual([6, 8, 6, 8, 10]);
+    expect(ids.map((id) => stats(id).rightLength)).toEqual([0, 1, 1, 0, 2]);
+    expect(ids.map((id) => medianSeconds(id).toFixed(1))).toEqual([
+      "2.4",
+      "8.4",
+      "13.0",
+      "7.0",
+      "14.6",
+    ]);
+    expect(medianSeconds("chain") / medianSeconds("one")).toBeGreaterThan(5);
+    // Nine rules right in all ten repaired articles; only the length is left.
+    expect(stats("chain-fixed").byRule).toEqual([2, 10, 10, 10, 10, 10, 10, 10, 10, 10]);
+    expect(stats("chain").medianWords).toBe(251);
+    expect(stats("chain-fixed").medianWords).toBe(288);
+  });
+
+  it("recounts every review's word count in Figure 2", () => {
+    const gaps = REVIEW_COUNTS.map(({ really, said }) => Math.abs(said - really));
+    expect([Math.min(...gaps), Math.max(...gaps)]).toEqual([13, 76]);
+    const reviews = stepReplies("chain", "review");
+    // Each number in the figure is really in that review.
+    REVIEW_COUNTS.forEach(({ said }, index) => {
+      expect(reviews[index]).toMatch(new RegExp(`${said} words`));
+    });
+    const passed = REVIEW_COUNTS.filter(({ said }) => said >= 300);
+    expect(passed.map(({ really }) => really)).toEqual([247, 245]);
+    expect(reviews[1]).toContain("The total word count of the article is 318 words.");
+  });
+
+  it("counts the made-up volunteers, and shows why they appeared", () => {
+    const drafts = stepReplies("chain", "draft");
+    const invented = drafts.flatMap((draft, index) => (madeUpNames(draft).length ? [index] : []));
+    expect(invented).toHaveLength(4);
+    expect(drafts.flatMap(madeUpNames)).toEqual(
+      expect.arrayContaining(["Rajesh Kumar", "Priya Sharma"]),
+    );
+    expect(chainRun("one").replies.flatMap(madeUpNames)).toEqual([]);
+    expect(chainRun("chain-fixed").replies.flatMap(madeUpNames)).toEqual([]);
+    // The draft step never saw the notes, and those outlines' thank-you parts were short of
+    // names; the draft made the number up to six.
+    expect(chainRun("chain").before![1]!.text).not.toContain("<notes>");
+    for (const index of invented) {
+      const outline = stepReplies("chain", "outline")[index]!;
+      const thanks = outline.slice(outline.lastIndexOf("Thank you"));
+      const listed = VOLUNTEERS.filter((name) => thanks.includes(name)).length;
+      expect([0, 4]).toContain(listed);
+      const draft = drafts[index]!;
+      const thanked = draft.slice(draft.indexOf("## Thank you"));
+      const real = VOLUNTEERS.filter((name) => thanked.includes(name)).length;
+      expect(real + madeUpNames(draft).length).toBe(6);
+    }
+  });
+
+  it("gives the repaired chain the notes and a real count at every step", () => {
+    const { before, text } = chainRun("chain-fixed");
+    for (const step of [...before!.map((item) => item.text), text])
+      expect(step).toContain("<notes>");
+    expect(before![2]!.text).toContain("A word counter says the article has {{draft:words}} words");
+    const drafts = stepReplies("chain-fixed", "draft");
+    expect(articleWords(drafts[0]!)).toBe(230);
+    // Four drafts left out a volunteer, and made nobody up; every final article is right.
+    const missing = drafts.filter((draft) => VOLUNTEERS.some((name) => !draft.includes(name)));
+    expect(missing).toHaveLength(4);
+    expect(drafts.flatMap(madeUpNames)).toEqual([]);
+    expect(stats("chain-fixed").rightPeople).toBe(10);
+  });
+
+  it("shows the short chain fixed no missing name, only added words", () => {
+    const drafts = stepReplies("draft-then-fix", "draft");
+    const finals = chainRun("draft-then-fix").replies;
+    expect(passes(finals)).toEqual(passes(drafts));
+    expect(articleStats(finals).averageRules).toBe(articleStats(drafts).averageRules);
+    expect(articleStats(finals).byRule).toEqual(articleStats(drafts).byRule);
+    expect(articleStats(finals).medianWords).toBeGreaterThan(articleStats(drafts).medianWords);
+  });
+
+  it("splits the replies that listed the steps into eight good ones and two lost ones", () => {
+    const { replies } = chainRun("steps-in-one");
+    const finished = replies.filter((reply) => reply.includes("=== FINAL ==="));
+    expect(finished).toHaveLength(8);
+    const average = finished.reduce((sum, reply) => sum + score(reply), 0) / finished.length;
+    expect(average.toFixed(1)).toBe("9.1");
+    const lost = replies.filter((reply) => !finished.includes(reply));
+    expect(Math.max(...lost.map(articleWords))).toBe(1402);
+  });
+
+  it("says the same in the quiz", () => {
+    const text = JSON.stringify(CHAIN_QUIZ);
+    expect(text).toContain("the draft had 245 words");
+    expect(text).toContain("all ten articles followed nine of the ten rules");
   });
 });

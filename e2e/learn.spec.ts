@@ -71,8 +71,8 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Lesson 8 is a draft, which previews show: Module B is complete here, and has three of its
-    // four lessons out on the live site (e2e/production).
+    // Lessons 8 and 9 are drafts, which previews show: Module B is complete here and Module C has
+    // begun. The live site has three of Module B's four lessons (e2e/production).
     await expect(page.getByText("4 lessons", { exact: true })).toHaveCount(2);
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
@@ -90,8 +90,13 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/output-format",
     );
-    // The other five are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Break big tasks into steps/ })).toHaveCount(0);
+    await expect(page.getByText("5 lessons · 1 out now")).toBeVisible();
+    await expect(main.getByRole("link", { name: /Break big tasks into steps/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/prompt-chaining",
+    );
+    // The other four are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Prompts for coding/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -125,6 +130,20 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 9's chain, miscounts and results", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/prompt-chaining");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Break big tasks into steps");
+    await expect(
+      page.getByRole("list", { name: "A chain of four prompts" }).getByRole("listitem"),
+    ).toHaveCount(4);
+    const counts = page.getByRole("list", { name: "Word counts, draft by draft" });
+    await expect(counts.getByRole("listitem")).toHaveCount(10);
+    await expect(counts.getByRole("listitem").nth(1)).toContainText("245");
+    const ways = page.getByRole("list", { name: "Five ways to get the article" });
+    await expect(ways.getByRole("listitem")).toHaveCount(5);
+    await expect(ways.getByRole("listitem").last()).toContainText("9.2 of 10");
   });
 
   test("shows lesson 8's field names and results", async ({ page }) => {
@@ -570,6 +589,7 @@ test.describe("learning section", () => {
     "/learn/prompt-engineering/structure-long-prompts",
     "/learn/prompt-engineering/room-to-think",
     "/learn/prompt-engineering/output-format",
+    "/learn/prompt-engineering/prompt-chaining",
   ];
 
   for (const theme of ["dark", "light"] as const) {

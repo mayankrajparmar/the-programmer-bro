@@ -243,7 +243,7 @@ recount them.
 1. On the lesson's branch, add `content/prompt-lab/<name>.json` with the lesson's slug, how many
    times to run each prompt (1 to 10) and the prompts, each with an `id`, a `label` and the exact
    `text` to send, and optionally a `system` prompt, a `thinking` level, a JSON `schema`,
-   or steps to send `before` it, whose replies fill in `{{id}}` (a prompt chain). Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
+   or steps to send `before` it, whose replies fill in `{{id}}`, and their word counts `{{id:words}}` (a prompt chain). Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
 2. Push the branch, then in GitHub open **Actions → Prompt lab → Run workflow**, choose the
    lesson's branch (it refuses `main`) and type the name. It runs every prompt on Gemini
    (`gemini-3.5-flash-lite`, or the `GEMINI_MODEL` variable) with the `GEMINI_API_KEY` secret the

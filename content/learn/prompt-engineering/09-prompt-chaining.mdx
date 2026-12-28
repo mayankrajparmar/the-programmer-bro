@@ -1,0 +1,174 @@
+---
+description: Split a big writing job into outline, draft, review and fix, and see in fifty real articles where a chain of prompts helps, where it breaks and how to fix it.
+inShort: Prompt chaining splits a big job into smaller prompts, where each reply feeds the next prompt. It costs more time, and it isn't better by itself. Its real strength is that you can look between the steps, see what went wrong and fix that step.
+lastReviewed: 2026-12-28
+draft: true
+sources:
+  - title: Building effective agents
+    url: https://www.anthropic.com/research/building-effective-agents
+    type: Article
+    note: Anthropic's guide to simple patterns for working with models, starting with prompt chaining and when to use it.
+  - title: Prompting best practices
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+    type: Docs
+    note: Anthropic's current advice on when chaining is still useful, and its most common pattern of draft, review and refine.
+  - title: Prompt Chaining or Stepwise Prompt? Refinement in Text Summarization
+    url: https://arxiv.org/abs/2406.00507
+    type: Paper
+    note: A 2024 study that compared a chain of three prompts with one prompt that lists the same steps.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the replies in this lesson, through Google's Gemini API.
+---
+
+Your housing society asks you to write the yearly newsletter. You don't open a blank page and write it from top to bottom in one go. You read the notes and plan the sections. You write a draft. You check it against what the committee asked for. Then you fix what's wrong.
+
+You can give a model the same four steps, one prompt at a time. In this lesson we'll have a model write one newsletter fifty times, in five different ways. The first attempt didn't go the way we expected, and that's the most useful part.
+
+## What prompt chaining is
+
+**Prompt chaining** means splitting a big job into smaller prompts, where each reply goes into the next prompt. Anthropic's guide says it suits jobs that can be split cleanly into fixed steps, and that you pay for better results with extra time.
+
+For writing, the usual chain is outline, draft, review and fix:
+
+<Figure caption="Figure 1: a chain of four prompts for one article. Each step is its own prompt, and you can read the reply before you send the next one.">
+  <ChainStepsDiagram />
+</Figure>
+
+## A real test: one newsletter, ten rules
+
+We made up 13 messy notes about a year at Sunrise Residency, such as these:
+
+```prompt
+- Diwali mela, 1 November: raised ₹48,500 from the food stalls. Fatima Khan organised it.
+- The night guard was found asleep twice. Keep this private, please.
+- Correction from Suresh Nair, our treasurer: the Diwali mela raised ₹45,800, not ₹48,500.
+```
+
+Then we wrote ten rules a program can check. For example: 300 to 340 words in all, exactly three sentences in each section, use only the corrected figures, leave out anything private, and thank all six volunteers by name.
+
+We asked Gemini 3.5 Flash-Lite for the article in three ways, ten times each, on 28 December 2026:
+
+- **One prompt:** the notes, the rules and "write the article".
+- **One prompt that lists the steps:** the same, but asking for the outline, draft, review and final article in one reply.
+- **A chain of four prompts:** outline, draft, review and fix, each in a fresh chat.
+
+We wrote the checks before the run. Reading the replies showed that three of the checks were unfair or missed something, so we corrected them and scored every reply again.
+
+## The first chain barely helped
+
+One prompt followed 8.4 of the ten rules on average. The chain followed 8.7, and took more than five times as long: a median of 13.0 seconds against 2.4. That's a lot of waiting for very little.
+
+With one prompt, we'd have had to guess why. With a chain, we could read what came out of each step. Two things had gone wrong.
+
+**The review step made up its numbers.** We asked it to check the word count. All ten reviews gave a count, and all ten were wrong, by between 13 and 76 words. Two of them passed a draft that was more than 50 words too short.
+
+<Figure caption="Figure 2: how long each of the ten drafts really was, and how long the review step said it was. Real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab.">
+  <ReviewCountsDiagram />
+</Figure>
+
+This isn't surprising if you remember [Tokens](/learn/how-ai-works/tokens): a model reads chunks of text, not words, so it's poor at counting them. But the review sounded sure: "The total word count of the article is 318 words." It was 245.
+
+**The draft step made up people.** In four of the ten chains, the draft thanked volunteers who don't exist, such as "Rajesh Kumar" and "Priya Sharma". That never happened with one prompt.
+
+Here's why. The draft step got the outline and the rules, but not the notes. In those four runs, the thank-you part of the outline listed four names, or none. The rules said to thank six people. So the model invented enough names to make six.
+
+<Callout kind="warn">
+
+Each step in a chain knows only what you give it. If something gets lost in one step, the next step can't know it's missing, and may fill the gap with a guess.
+
+</Callout>
+
+## Repairing the chain
+
+We changed two things and ran it ten more times:
+
+1. **Every step got the original notes,** and was told to use only facts from them.
+2. **A real word counter did the counting.** We put its number into the review and fix prompts: "A word counter says the article has 230 words".
+
+We also tried a shorter chain: one prompt for the draft and one to check and fix it, with the notes and the real word count.
+
+<Figure caption="Figure 3: five ways to get the same article, ten replies each, scored by the same program. Times are the median for all the steps together, on the site's test server. A different model, or the same one on another day, will give different results.">
+  <ChainResultsDiagram />
+</Figure>
+
+**The made-up people were gone.** All ten articles thanked the right six volunteers and nobody else. On nine of the ten rules, the repaired chain was right every time.
+
+**Length was still hard.** Even with the right count, only two of the ten articles landed between 300 and 340 words. They did get closer: a median of 288 words, up from 251. If a length really matters, check it yourself and ask again.
+
+**Skipping the review didn't work.** "Check it and fix it" in one step made the articles a little longer and fixed nothing else. If a draft had left out a volunteer, the fixed version left them out too. In the repaired chain, four drafts left out a volunteer too. There, the review wrote the problems down first, and all four were fixed.
+
+**Listing the steps in one prompt was a gamble.** Eight of those ten replies followed 9.1 rules on average, about as good as the repaired chain. The other two never marked a final article, and one of them ran to 1,402 words. A 2024 study of summaries, using other models, also found that a chain generally did better than one prompt with the same steps in it.
+
+## When a chain is worth it
+
+Use a chain when:
+
+- **The job has clear stages,** and each one gives you something you can check, like an outline.
+- **A mistake early on would spoil the rest.** It's quicker to fix an outline than a finished article.
+- **You want to do something between the steps,** such as adding your own ideas or counting words with a real tool.
+
+Stay with one prompt when the job is short, or when one good prompt already gets it right. Start there, and split the job only when you see it going wrong.
+
+Newer models that [think before they answer](/learn/prompt-engineering/room-to-think) do much of this planning by themselves. Anthropic's guide says separate prompts are "still useful when you need to inspect intermediate outputs". In other words, when you want to look.
+
+## Doing it in a chat app
+
+You don't need any code. Send the steps as separate messages, and read each reply before you send the next one.
+
+- **In the same chat,** the model can still see your notes and its earlier replies, so nothing gets lost between steps. This is the easy way.
+- **In a new chat,** it sees only what you paste. That's good for a review, because it reads the draft without its own earlier thinking around it. But paste everything it needs: the notes, the rules and the draft.
+
+Your own reading is the best check between steps. For numbers, use a real tool: the word count in Google Docs, or a calculator.
+
+## Three prompts to keep
+
+Send them one after another, and replace everything in square brackets.
+
+**1. Outline:**
+
+```prompt
+<notes>
+[paste your notes]
+</notes>
+
+<rules>
+[your rules: length, sections, tone, what to leave out]
+</rules>
+
+I'm writing [what it is] for [who will read it]. Don't write it yet. First make an outline: for each section, list the facts from my notes that go in it, including every name and number. Then list anything in the notes that should be left out, and why.
+```
+
+**2. Draft,** once you've corrected the outline:
+
+```prompt
+Now write the full draft from the outline and my notes. Follow every rule. Use only facts from my notes. If something is missing, write [MISSING: what you need] instead of making it up.
+```
+
+**3. Review,** then ask it to fix what it found:
+
+```prompt
+Check the draft against my notes and each of my rules, one by one. For each rule, say what you found, then "pass" or "fix". Also list any name, number or fact that isn't in my notes. A word counter says the draft has [number] words. Don't rewrite it yet.
+```
+
+When you agree with the review, send: "Fix every problem you listed and change nothing else."
+
+<TryIt>
+
+1. Pick something you need to write: a report, a blog post or a long email. Put your notes and five rules in one prompt, and save the reply.
+2. In a new chat, do the same job with the three prompts above. Correct the outline yourself before you ask for the draft.
+3. Count the words in the draft with a real word counter, then ask the model to count them. How close was it?
+4. Compare the two versions. Was the chain worth the extra time for this job?
+
+</TryIt>
+
+<KeyTakeaways>
+
+- Prompt chaining splits a big job into smaller prompts, and each reply feeds the next. Outline, draft, review and fix is the usual chain for writing.
+- A chain isn't better by itself. Our first one followed 8.7 of ten rules, against 8.4 for one prompt, and took over five times as long.
+- Its real strength is that you can look between the steps. That's how we found and fixed the two weak ones.
+- Give every step what it needs. When the draft step didn't get the notes, it made people up.
+- Don't trust a model to count. Use a real tool between the steps, and give it the number.
+
+</KeyTakeaways>
