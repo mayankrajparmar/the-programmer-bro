@@ -1,0 +1,74 @@
+{
+  "experiment": "prompts-for-coding-rule",
+  "lesson": "prompts-for-coding",
+  "model": "gemini-3.5-flash-lite",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-31T14:46:25.896Z",
+  "settings": {
+    "temperature": "model default",
+    "systemPrompt": "none",
+    "history": "none"
+  },
+  "prompts": [
+    {
+      "id": "another-rule",
+      "label": "A less usual rule",
+      "text": "Here is my file, bill.js:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const share = Math.round((total / friends.length) * 100) / 100;\n  return friends.map((name) => ({ name, share }));\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```\n\nWhen I run splitBill(\"₹1,000\", [\"Asha\", \"Ravi\", \"Meena\"]), each friend gets 333.33. That adds up to ₹999.99, so one paisa is missing.\n\nWhat I expect: the shares always add up to the bill exactly. When a bill doesn't divide evenly, round every share down, and the last friend in the list pays all the leftover paise as well. So this bill should give 333.33, 333.33 and 333.34.\n\nFix it.\n\nGive me the whole file in one code block.",
+      "hash": "675e3de6fd2c1cba37e60808b52fc4051e053f7fb1e1a268fd1d46bc279c2f30",
+      "replies": [
+        "Here is the updated `bill.js` file that handles the remainder correctly by rounding down all shares and giving any leftover paisa to the last friend:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number in paise (integers to avoid floating-point issues).\nfunction readAmount(text) {\n  const floatVal = Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n  return Math.round(floatVal * 100);\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalPaise = readAmount(amount);\n  const numFriends = friends.length;\n  \n  // Floor division to get equal base share in paise\n  const baseSharePaise = Math.floor(totalPaise / numFriends);\n  \n  return friends.map((name, index) => {\n    let sharePaise = baseSharePaise;\n    \n    // Give any leftover paise to the last person\n    if (index === numFriends - 1) {\n      const distributed = baseSharePaise * numFriends;\n      const remainder = totalPaise - distributed;\n      sharePaise += remainder;\n    }\n    \n    return {\n      name,\n      share: sharePaise / 100\n    };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalInPaise = Math.round(readAmount(amount) * 100);\n  const numFriends = friends.length;\n  const baseShareInPaise = Math.floor(totalInPaise / numFriends);\n\n  return friends.map((name, index) => {\n    let shareInPaise = baseShareInPaise;\n    // The last friend absorbs any leftover paise from rounding/division remainder\n    if (index === numFriends - 1) {\n      const distributedSoFar = baseShareInPaise * numFriends;\n      shareInPaise += totalInPaise - distributedSoFar;\n    }\n    return { name, share: shareInPaise / 100 };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const totalPaise = Math.round(total * 100);\n  const baseSharePaise = Math.floor(totalPaise / friends.length);\n\n  return friends.map((name, index) => {\n    let sharePaise = baseSharePaise;\n    // Give any leftover paisa to the last friend in the list\n    if (index === friends.length - 1) {\n      const distributedPaise = baseSharePaise * friends.length;\n      const remainder = totalPaise - distributedPaise;\n      sharePaise += remainder;\n    }\n    return { name, share: sharePaise / 100 };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalInPaise = Math.round(readAmount(amount) * 100);\n  const numFriends = friends.length;\n  const baseShareInPaise = Math.floor(totalInPaise / numFriends);\n\n  return friends.map((name, index) => {\n    // The last friend absorbs any remaining paise from rounding down\n    const shareInPaise = index === numFriends - 1\n      ? totalInPaise - (baseShareInPaise * (numFriends - 1))\n      : baseShareInPaise;\n\n    return { name, share: shareInPaise / 100 };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const totalPaise = Math.round(total * 100);\n  const baseSharePaise = Math.floor(totalPaise / friends.length);\n  \n  return friends.map((name, index) => {\n    let sharePaise = baseSharePaise;\n    // Give any leftover paisa(s) to the last friend in the list\n    if (index === friends.length - 1) {\n      const distributedSoFar = baseSharePaise * friends.length;\n      sharePaise += (totalPaise - distributedSoFar);\n    }\n    return { name, share: sharePaise / 100 };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalInPaise = Math.round(readAmount(amount) * 100);\n  const count = friends.length;\n  const baseShareInPaise = Math.floor(totalInPaise / count);\n  const remainder = totalInPaise % count;\n\n  return friends.map((name, index) => {\n    // Give the leftover paisa(e) to the last friend\n    const extra = index === count - 1 ? remainder : 0;\n    const share = (baseShareInPaise + extra) / 100;\n    return { name, share };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalInPaise = Math.round(readAmount(amount) * 100);\n  const numFriends = friends.length;\n  const baseShareInPaise = Math.floor(totalInPaise / numFriends);\n\n  return friends.map((name, index) => {\n    let shareInPaise = baseShareInPaise;\n    \n    // The last friend absorbs all the remaining paise (rounding remainder)\n    if (index === numFriends - 1) {\n      const distributedSoFar = baseShareInPaise * numFriends;\n      const remainder = totalInPaise - distributedSoFar;\n      shareInPaise += remainder;\n    }\n\n    return {\n      name,\n      share: shareInPaise / 100,\n    };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "Here is the fixed `bill.js` file:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const totalInPaise = Math.round(readAmount(amount) * 100);\n  const count = friends.length;\n  const baseShareInPaise = Math.floor(totalInPaise / count);\n  const remainder = totalInPaise - baseShareInPaise * count;\n\n  return friends.map((name, index) => {\n    // Give the leftover paisa to the last friend\n    const extra = index === count - 1 ? remainder : 0;\n    const share = (baseShareInPaise + extra) / 100;\n    return { name, share };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const totalPaise = Math.round(total * 100);\n  const baseSharePaise = Math.floor(totalPaise / friends.length);\n\n  return friends.map((name, index) => {\n    let sharePaise = baseSharePaise;\n    // The last friend absorbs any leftover paise\n    if (index === friends.length - 1) {\n      const distributedPaise = baseSharePaise * friends.length;\n      const remainder = totalPaise - distributedPaise;\n      sharePaise += remainder;\n    }\n    const share = sharePaise / 100;\n    return { name, share };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```",
+        "```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const totalPaise = Math.round(total * 100);\n  const baseSharePaise = Math.floor(totalPaise / friends.length);\n  \n  return friends.map((name, index) => {\n    let sharePaise = baseSharePaise;\n    // Give any leftover paise from rounding down to the last friend\n    if (index === friends.length - 1) {\n      const distributedPaise = baseSharePaise * friends.length;\n      sharePaise += totalPaise - distributedPaise;\n    }\n    return { name, share: sharePaise / 100 };\n  });\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```"
+      ],
+      "metrics": [
+        {
+          "ms": 1387,
+          "outputTokens": 403
+        },
+        {
+          "ms": 1015,
+          "outputTokens": 336
+        },
+        {
+          "ms": 798,
+          "outputTokens": 333
+        },
+        {
+          "ms": 878,
+          "outputTokens": 318
+        },
+        {
+          "ms": 937,
+          "outputTokens": 332
+        },
+        {
+          "ms": 936,
+          "outputTokens": 311
+        },
+        {
+          "ms": 847,
+          "outputTokens": 352
+        },
+        {
+          "ms": 970,
+          "outputTokens": 326
+        },
+        {
+          "ms": 1174,
+          "outputTokens": 333
+        },
+        {
+          "ms": 897,
+          "outputTokens": 327
+        }
+      ]
+    }
+  ]
+}
