@@ -1,0 +1,11 @@
+{
+  "lesson": "prompts-for-coding",
+  "runs": 10,
+  "prompts": [
+    {
+      "id": "another-rule",
+      "label": "A less usual rule",
+      "text": "Here is my file, bill.js:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const share = Math.round((total / friends.length) * 100) / 100;\n  return friends.map((name) => ({ name, share }));\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```\n\nWhen I run splitBill(\"₹1,000\", [\"Asha\", \"Ravi\", \"Meena\"]), each friend gets 333.33. That adds up to ₹999.99, so one paisa is missing.\n\nWhat I expect: the shares always add up to the bill exactly. When a bill doesn't divide evenly, round every share down, and the last friend in the list pays all the leftover paise as well. So this bill should give 333.33, 333.33 and 333.34.\n\nFix it.\n\nGive me the whole file in one code block."
+    }
+  ]
+}
