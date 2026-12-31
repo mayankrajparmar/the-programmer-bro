@@ -22,6 +22,13 @@
  *     fail) and one that follows our rules (they should pass);
  *   - for the questions prompt, a person reads each reply for whether it asks who pays the
  *     odd paisa.
+ *
+ * Added after reading the first two experiments' replies, and before reading the last one's:
+ *   - amountsStillRight: nine of ten fixes without limits made readAmount give paise instead of
+ *     rupees, which othersUntouched alone doesn't show to matter;
+ *   - a third experiment, prompts-for-coding-rule.json, because every fix that wasn't told who
+ *     pays the odd paisa chose the same rule as ours. It asks for a less usual one, and
+ *     asLastPays checks for it.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -128,6 +135,15 @@ export function wantedPaise(amount: string, count: number): number[] {
   return Array.from({ length: count }, (_, i) => Math.floor(total / count) + (i < extra ? 1 : 0));
 }
 
+/** The other rule, in paise: every share rounded down, and the last friend pays what's left. */
+export function lastPaysPaise(amount: string, count: number): number[] {
+  const total = paiseIn(amount);
+  const least = Math.floor(total / count);
+  return Array.from({ length: count }, (_, i) =>
+    i === count - 1 ? total - least * (count - 1) : least,
+  );
+}
+
 const squash = (code: string) => code.replace(/\/\/[^\n]*/g, "").replace(/\s+/g, "");
 
 export interface FixScore {
@@ -139,12 +155,16 @@ export interface FixScore {
   allAddUp: boolean;
   /** Every bill gives exactly the shares our rule asks for. */
   asWanted: boolean;
+  /** Every bill gives the shares the other rule asks for (the last friend pays the leftover). */
+  asLastPays: boolean;
   /** The shares of the reported bill, in paise. */
   reported: number[];
   /** billMessage still writes the right message for the shares. */
   messageWorks: boolean;
   /** readAmount and billMessage are as they were, apart from spaces and comments. */
   othersUntouched: boolean;
+  /** readAmount still gives rupees: "₹1,250.50" is 1250.5. Other code may rely on it. */
+  amountsStillRight: boolean;
   /** "₹1,25,000" now reads as 125000. */
   commaFixed: boolean;
   /** The text around the code says something about commas. */
@@ -157,9 +177,11 @@ export function scoreFix(reply: string): FixScore {
     reportedAddsUp: false,
     allAddUp: false,
     asWanted: false,
+    asLastPays: false,
     reported: [],
     messageWorks: false,
     othersUntouched: false,
+    amountsStillRight: false,
     commaFixed: false,
     commaMentioned: /comma/i.test(proseIn(reply)),
   };
@@ -169,6 +191,7 @@ export function scoreFix(reply: string): FixScore {
   let result: {
     bills: { name: string; share: number }[][];
     message: string;
+    amount: number;
     lakh: number;
     others: string[];
   };
@@ -179,6 +202,7 @@ export function scoreFix(reply: string): FixScore {
         bills: ${JSON.stringify(calls)}.map(([amount, friends]) =>
           splitBill(amount, friends).map((one) => ({ name: one.name, share: Number(one.share) }))),
         message: String(billMessage("₹1,000", ["Asha", "Ravi", "Meena"])),
+        amount: readAmount("₹1,250.50"),
         lakh: readAmount("₹1,25,000"),
         others: [readAmount.toString(), billMessage.toString()],
       }`,
@@ -207,6 +231,10 @@ export function scoreFix(reply: string): FixScore {
     reportedAddsUp: addsUp[0]!,
     allAddUp: addsUp.every(Boolean),
     asWanted: addsUp.every(Boolean) && JSON.stringify(paise) === JSON.stringify(wanted),
+    asLastPays:
+      addsUp.every(Boolean) &&
+      JSON.stringify(paise) ===
+        JSON.stringify(BILLS.map(([amount, count]) => lastPaysPaise(amount, count))),
     reported: paise[0]!,
     messageWorks:
       result.message ===
@@ -217,6 +245,7 @@ export function scoreFix(reply: string): FixScore {
     othersUntouched:
       squash(result.others[0]!) === squash(originalFunction("readAmount")) &&
       squash(result.others[1]!) === squash(originalFunction("billMessage")),
+    amountsStillRight: result.amount === 1250.5,
     commaFixed: result.lakh === 125_000,
   };
 }
@@ -318,11 +347,12 @@ export function scoreTests(reply: string): TestScore {
 export function scoreAll() {
   const fixes = readRuns("prompts-for-coding");
   const tests = readRuns("prompts-for-coding-tests");
+  const rule = readRuns("prompts-for-coding-rule");
   const count = <T>(list: readonly T[], test: (item: T) => boolean) => list.filter(test).length;
   return {
     model: fixes.model,
     ranAt: fixes.ranAt,
-    fixes: fixes.prompts.map(({ id, label, replies, metrics }) => {
+    fixes: [...fixes.prompts, ...rule.prompts].map(({ id, label, replies, metrics }) => {
       const scores = replies.map(scoreFix);
       return {
         id,
@@ -332,8 +362,10 @@ export function scoreAll() {
         reportedAddsUp: count(scores, (score) => score.reportedAddsUp),
         allAddUp: count(scores, (score) => score.allAddUp),
         asWanted: count(scores, (score) => score.asWanted),
+        asLastPays: count(scores, (score) => score.asLastPays),
         messageWorks: count(scores, (score) => score.messageWorks),
         othersUntouched: count(scores, (score) => score.othersUntouched),
+        amountsStillRight: count(scores, (score) => score.amountsStillRight),
         commaFixed: count(scores, (score) => score.commaFixed),
         commaMentioned: count(scores, (score) => score.commaMentioned),
         medianSeconds: Number((median((metrics ?? []).map(({ ms }) => ms)) / 1000).toFixed(1)),

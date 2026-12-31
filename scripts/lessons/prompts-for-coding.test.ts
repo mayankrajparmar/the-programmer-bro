@@ -47,8 +47,23 @@ describe("scoring a fix", () => {
     expect(scoreFix(block(lastPays))).toMatchObject({
       allAddUp: true,
       asWanted: false,
+      asLastPays: true,
       reported: [33333, 33333, 33334],
       othersUntouched: true,
+      amountsStillRight: true,
+    });
+  });
+
+  it("sees when readAmount starts giving paise", () => {
+    const paise = BILL_JS.replace(/return Number\((.*)\);/, "return Number($1) * 100;").replace(
+      "const total = readAmount(amount);",
+      "const total = readAmount(amount) / 100;",
+    );
+    expect(scoreFix(block(paise))).toMatchObject({
+      runs: true,
+      messageWorks: true,
+      othersUntouched: false,
+      amountsStillRight: false,
     });
   });
 
