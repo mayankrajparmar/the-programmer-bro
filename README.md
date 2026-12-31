@@ -254,6 +254,10 @@ recount them.
    it states in `worked-numbers.test.ts` (`countWords` and `replyShape` in `src/lib/words.ts`
    help). A unit test fails if a prompt is edited after it was run, so run the lab again then.
 
+When the replies are code, don't run it on the site: score it with a script that saves its
+results, and a test that scores it again (lesson 10 of Prompt Engineering does this with
+`scripts/lessons/prompts-for-coding.ts`). Read the replies before you run any code from them.
+
 A commit pushed by the workflow doesn't start CI, so push another commit (or the lesson itself)
 afterwards to get the checks and a fresh preview.
 

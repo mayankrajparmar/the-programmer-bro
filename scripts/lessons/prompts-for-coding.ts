@@ -352,7 +352,7 @@ export function scoreAll() {
   return {
     model: fixes.model,
     ranAt: fixes.ranAt,
-    fixes: [...fixes.prompts, ...rule.prompts].map(({ id, label, replies, metrics }) => {
+    fixes: [...fixes.prompts, ...rule.prompts].map(({ id, label, replies, metrics, steps }) => {
       const scores = replies.map(scoreFix);
       return {
         id,
@@ -367,7 +367,11 @@ export function scoreAll() {
         othersUntouched: count(scores, (score) => score.othersUntouched),
         amountsStillRight: count(scores, (score) => score.amountsStillRight),
         commaFixed: count(scores, (score) => score.commaFixed),
-        commaMentioned: count(scores, (score) => score.commaMentioned),
+        // In the reply, or in the plan it was written from.
+        reportsOther: count(
+          scores.map((score, i) => score.commaMentioned || /comma/i.test(steps?.[i]?.plan ?? "")),
+          Boolean,
+        ),
         medianSeconds: Number((median((metrics ?? []).map(({ ms }) => ms)) / 1000).toFixed(1)),
       };
     }),

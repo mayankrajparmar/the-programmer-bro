@@ -1,9 +1,13 @@
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
   BILL_JS,
   FILE_FIXED,
   FILE_WITH_BUG,
+  RESULTS_PATH,
   runTests,
+  scoreAll,
   scoreFix,
   scoreTests,
   wantedPaise,
@@ -109,5 +113,31 @@ const { splitBill } = require("./bill.js");
     const script = `${start}assert.equal(1, 2);\nassert.ok(true);`;
     expect(runTests(script, FILE_WITH_BUG)).toEqual([false, true]);
     expect(runTests(`${start}nope();`, FILE_FIXED)).toBeNull();
+  });
+});
+
+describe("the lesson's results", () => {
+  it("match the saved replies when their code is run again", () => {
+    expect(scoreAll()).toEqual(JSON.parse(readFileSync(RESULTS_PATH, "utf8")));
+  });
+
+  it("shows the error bill.js really gives for a number", () => {
+    // Its own scope, so the file's functions and module stay out of the test's.
+    const code = `(() => { const module = {}; ${BILL_JS}\nreturn splitBill; })()`;
+    const splitBill = new Script(code, { filename: "bill.js" }).runInThisContext() as (
+      amount: unknown,
+      friends: string[],
+    ) => unknown;
+    let stack = "";
+    try {
+      splitBill(1000, ["Asha", "Ravi", "Meena"]);
+    } catch (error) {
+      stack = (error as Error).stack!;
+    }
+    const lesson = readFileSync(
+      "content/learn/prompt-engineering/10-prompts-for-coding.mdx",
+      "utf8",
+    );
+    expect(lesson).toContain(stack.split("\n").slice(0, 3).join("\n"));
   });
 });

@@ -1,0 +1,109 @@
+{
+  "lesson": "prompts-for-coding",
+  "questions": [
+    {
+      "id": "four-things",
+      "type": "recall",
+      "prompt": "Which four things should a bug-fixing prompt include?",
+      "options": [
+        "The code, a role, a joke and a deadline",
+        "The code, the language, your name and your computer's model",
+        "The code, what went wrong, what you expected and your limits",
+        "Only the code, because the model can work out the rest"
+      ],
+      "answer": 2,
+      "explanation": "The model can read the code, but it can't see what you saw, what you wanted or what must stay the same. You have to tell it."
+    },
+    {
+      "id": "fix-it",
+      "type": "recall",
+      "prompt": "In the lesson's test, what did \"It doesn't work properly. Fix it.\" get us?",
+      "options": [
+        "A fix for a different bug, in all ten replies",
+        "The right fix, in all ten replies",
+        "Questions about what was wrong",
+        "Code that didn't run"
+      ],
+      "answer": 0,
+      "explanation": "Every reply fixed the comma problem it could see in the code, and none touched the missing paisa. One line about what went wrong fixed our bug ten times out of ten."
+    },
+    {
+      "id": "limits",
+      "type": "recall",
+      "prompt": "Nine of the ten fixes without limits also changed readAmount, which we hadn't mentioned. Why does that matter?",
+      "options": [
+        "The new code was longer",
+        "The bill splitter stopped working",
+        "It made the program slower",
+        "Any other code that used readAmount would now get a number 100 times too big"
+      ],
+      "answer": 3,
+      "explanation": "The function started giving paise instead of rupees. The bill splitter still worked, so the problem would only show up somewhere else, later. \"Change only splitBill\" prevented it every time."
+    },
+    {
+      "id": "plan-value",
+      "type": "recall",
+      "prompt": "On the small bug, asking for a plan first didn't make the code better. What was the plan good for?",
+      "options": [
+        "It made the reply faster",
+        "It showed the decisions we hadn't made, such as who pays the odd paisa",
+        "It meant we didn't have to read the code",
+        "It removed the need for tests"
+      ],
+      "answer": 1,
+      "explanation": "All ten replies that planned first asked who should pay the odd paisa. When we asked for code straight away, the model picked for us."
+    },
+    {
+      "id": "error-message",
+      "type": "application",
+      "prompt": "Nikhil's program stops with a 12-line error. What should he send with his code?",
+      "options": [
+        "\"I'm getting an error.\"",
+        "Only the first word of the error",
+        "The whole error message, what he ran and what he expected",
+        "A request to rewrite the whole program"
+      ],
+      "answer": 2,
+      "explanation": "The error message says what went wrong and names the file and line. Together with what he ran and expected, the model has something to work from besides the code."
+    },
+    {
+      "id": "tests-trap",
+      "type": "application",
+      "prompt": "Priya's discount function has a bug she hasn't found yet. She asks, \"Write tests for this code.\" What's the risk?",
+      "options": [
+        "The tests may say the buggy answers are correct",
+        "The model will refuse",
+        "Tests can only be written before the code",
+        "The tests will change her function"
+      ],
+      "answer": 0,
+      "explanation": "The model reads the code and writes down what it does now. In our test, nine of ten sets of tests did that with the bug. She should list her rules, such as \"10% off above ₹500\", and ask for tests of those."
+    },
+    {
+      "id": "small-change",
+      "type": "application",
+      "prompt": "You need one label changed from \"Sumbit\" to \"Submit\". Should you ask for a plan first?",
+      "options": [
+        "Yes, always ask for a plan",
+        "Yes, and for tests as well",
+        "No, plans are only for people who can't code",
+        "No, the change is tiny and there's nothing to decide"
+      ],
+      "answer": 3,
+      "explanation": "A plan takes extra time, so it needs decisions worth seeing first. Save it for a new feature or a change across several files."
+    },
+    {
+      "id": "coding-tool",
+      "type": "application",
+      "prompt": "Your coding tool can open all your files. Which request gives it the best chance?",
+      "options": [
+        "\"Something's wrong with login. You can see the code.\"",
+        "\"Login fails after 30 minutes of doing nothing. It should ask for the password again, not show a blank page. Change only the login files, and write a test that fails first.\"",
+        "\"Make the login code better.\"",
+        "\"Fix every bug in the project.\""
+      ],
+      "answer": 1,
+      "explanation": "It says what happens, what should happen and what to leave alone, and it gives the tool a check to run. Seeing the files doesn't tell the tool any of that."
+    }
+  ]
+}
