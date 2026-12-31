@@ -54,7 +54,7 @@ test.describe("learning section", () => {
     await page.goto("/learn/prompt-engineering");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt Engineering");
     // All of Module A is out.
-    await expect(page.getByText("4 lessons", { exact: true })).toBeVisible();
+    await expect(page.getByText("4 lessons", { exact: true }).first()).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /What is a prompt, really\?/ })).toHaveAttribute(
       "href",
@@ -71,8 +71,9 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Module B has three of its four lessons out.
-    await expect(page.getByText("4 lessons · 3 out now")).toBeVisible();
+    // Lessons 8 to 10 are drafts, which previews show: Module B is complete here and Module C has
+    // begun. The live site has three of Module B's four lessons (e2e/production).
+    await expect(page.getByText("4 lessons", { exact: true })).toHaveCount(2);
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/roles-and-system-prompts",
@@ -85,8 +86,21 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/room-to-think",
     );
-    // The other six are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Get the format you need/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Get the format you need/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/output-format",
+    );
+    await expect(page.getByText("5 lessons · 2 out now")).toBeVisible();
+    await expect(main.getByRole("link", { name: /Break big tasks into steps/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/prompt-chaining",
+    );
+    await expect(main.getByRole("link", { name: /Prompts for coding/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/prompts-for-coding",
+    );
+    // The other three are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Keep answers honest/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -120,6 +134,47 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows what lesson 10's fixes and tests did", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/prompts-for-coding");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompts for coding");
+    const fixes = page.getByRole("list", { name: "Five ways to ask for the fix" });
+    await expect(fixes.getByRole("listitem")).toHaveCount(5);
+    // A numbered list in a lesson shows its numbers.
+    await expect(
+      page.locator("ol.tpb-list", { hasText: "It doesn't work properly. Fix it." }).first(),
+    ).toHaveCSS("list-style-type", "decimal");
+    await expect(fixes.getByRole("listitem").first()).toContainText("Fixed our bug0 of 10");
+    await expect(fixes.getByRole("listitem").nth(3)).toContainText("Left other code alone10 of 10");
+    await expect(page.getByRole("region", { name: "Tests written from the code" })).toContainText(
+      "33.33 + 33.33 + 33.33",
+    );
+  });
+
+  test("shows lesson 9's chain, miscounts and results", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/prompt-chaining");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Break big tasks into steps");
+    await expect(
+      page.getByRole("list", { name: "A chain of four prompts" }).getByRole("listitem"),
+    ).toHaveCount(4);
+    const counts = page.getByRole("list", { name: "Word counts, draft by draft" });
+    await expect(counts.getByRole("listitem")).toHaveCount(10);
+    await expect(counts.getByRole("listitem").nth(1)).toContainText("245");
+    const ways = page.getByRole("list", { name: "Five ways to get the article" });
+    await expect(ways.getByRole("listitem")).toHaveCount(5);
+    await expect(ways.getByRole("listitem").last()).toContainText("9.2 of 10");
+  });
+
+  test("shows lesson 8's field names and results", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/output-format");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Get the format you need");
+    const names = page.getByRole("list", { name: "Field names in ten replies to “JSON”" });
+    await expect(names.getByText("delivery_area")).toBeVisible();
+    await expect(names.getByRole("list", { name: "Names Gemini used" })).toHaveCount(7);
+    const results = page.getByRole("table", { name: "Ten replies to each prompt" });
+    await expect(results.getByRole("row")).toHaveCount(6);
+    await expect(results.getByRole("row", { name: /JSON, shape shown/ })).toContainText("24 of 24");
   });
 
   test("shows lesson 7's four ways of asking and the wrong totals", async ({ page }) => {
@@ -553,6 +608,9 @@ test.describe("learning section", () => {
     "/learn/prompt-engineering/roles-and-system-prompts",
     "/learn/prompt-engineering/structure-long-prompts",
     "/learn/prompt-engineering/room-to-think",
+    "/learn/prompt-engineering/output-format",
+    "/learn/prompt-engineering/prompt-chaining",
+    "/learn/prompt-engineering/prompts-for-coding",
   ];
 
   for (const theme of ["dark", "light"] as const) {

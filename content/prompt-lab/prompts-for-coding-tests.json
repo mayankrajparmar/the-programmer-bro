@@ -1,0 +1,21 @@
+{
+  "lesson": "prompts-for-coding",
+  "runs": 10,
+  "prompts": [
+    {
+      "id": "ask-first",
+      "label": "Questions before code",
+      "text": "Here is my file, bill.js:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const share = Math.round((total / friends.length) * 100) / 100;\n  return friends.map((name) => ({ name, share }));\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```\n\nWhen I run splitBill(\"₹1,000\", [\"Asha\", \"Ravi\", \"Meena\"]), each friend gets 333.33. That adds up to ₹999.99, so one paisa is missing.\n\nDon't write any code yet. First tell me:\n1. what causes the problem\n2. how you'd fix it\n3. anything you need me to decide, because I haven't told you"
+    },
+    {
+      "id": "tests-from-code",
+      "label": "“Write tests for this code”",
+      "text": "Here is my file, bill.js:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const share = Math.round((total / friends.length) * 100) / 100;\n  return friends.map((name) => ({ name, share }));\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```\n\nWrite tests for splitBill.\n\nWrite it as one plain Node script in one code block. Load the function with const { splitBill } = require(\"./bill.js\"), and check it with require(\"node:assert/strict\"). Don't use a test framework."
+    },
+    {
+      "id": "tests-from-rules",
+      "label": "Tests from your rules",
+      "text": "Here is my file, bill.js:\n\n```js\n// Reads an amount like \"₹1,250.50\" and gives the number.\nfunction readAmount(text) {\n  return Number(text.replace(\"₹\", \"\").replace(\",\", \"\"));\n}\n\n// Splits a bill between friends and gives each friend's share.\nfunction splitBill(amount, friends) {\n  const total = readAmount(amount);\n  const share = Math.round((total / friends.length) * 100) / 100;\n  return friends.map((name) => ({ name, share }));\n}\n\n// Writes the message we send in the group chat.\nfunction billMessage(amount, friends) {\n  const lines = splitBill(amount, friends).map(\n    ({ name, share }) => `${name}: ₹${share.toFixed(2)}`,\n  );\n  return [`Bill: ${amount}`, ...lines].join(\"\\n\");\n}\n\nmodule.exports = { readAmount, splitBill, billMessage };\n```\n\nWrite tests for splitBill. splitBill may have bugs, so don't copy what it does now. These are the rules it should follow:\n- It gives one share for each friend, in the same order as the list.\n- The shares always add up to the bill exactly.\n- When a bill doesn't divide evenly, the first friends in the list pay one paisa more each. So ₹1,000 between three friends is 333.34, 333.33 and 333.33.\n\nWrite it as one plain Node script in one code block. Load the function with const { splitBill } = require(\"./bill.js\"), and check it with require(\"node:assert/strict\"). Don't use a test framework."
+    }
+  ]
+}

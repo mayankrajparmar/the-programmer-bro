@@ -1,0 +1,193 @@
+---
+description: Get a bug fixed without new surprises. See what the error, the result you expected, your limits and a plan each add, in ninety real replies from Gemini.
+inShort: Give the model your code, what went wrong, what you expected and your limits. It can read the code, but it can't see what you saw or what you want. For anything bigger than a small fix, ask for a plan and its questions before the code, and write tests from your rules, not from the code.
+lastReviewed: 2026-12-31
+draft: true
+sources:
+  - title: Best practices for Claude Code
+    url: https://code.claude.com/docs/en/best-practices
+    type: Docs
+    note: Anthropic's guide to its coding tool. The parts on specific prompts and on giving the model a check to run apply to any tool.
+  - title: Prompt engineering for GitHub Copilot Chat
+    url: https://docs.github.com/en/copilot/concepts/prompting/prompt-engineering
+    type: Docs
+    note: GitHub's advice for prompting its coding assistant, including examples, small steps and tests.
+  - title: Can we find bugs using LLM-generated oracles?
+    url: https://arxiv.org/abs/2410.21136
+    type: Paper
+    note: A study of 24 Java projects on whether the tests that models write check what code should do, or only what it does now.
+  - title: Gemini 3.5 Flash-Lite
+    url: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+    type: Docs
+    note: The model that wrote the replies in this lesson, through Google's Gemini API.
+---
+
+Your code has a bug. You paste it into a chatbot, type "fix it", and get neat new code back in a second. But did it fix your bug, or a different one? And did it change something you didn't ask about?
+
+We tried it with a small program and ran the code from every reply. You don't need to be a programmer to follow along: the bug is one missing paisa.
+
+## The bug: one missing paisa
+
+This is part of `bill.js`, a small JavaScript file that splits a restaurant bill between friends. It's made of **functions**, named pieces of code that each do one job:
+
+```javascript
+// Reads an amount like "₹1,250.50" and gives the number.
+function readAmount(text) {
+  return Number(text.replace("₹", "").replace(",", ""));
+}
+
+// Splits a bill between friends and gives each friend's share.
+function splitBill(amount, friends) {
+  const total = readAmount(amount);
+  const share = Math.round((total / friends.length) * 100) / 100;
+  return friends.map((name) => ({ name, share }));
+}
+```
+
+Split ₹1,000 between Asha, Ravi and Meena, and each pays ₹333.33. That adds up to ₹999.99. One paisa is missing.
+
+We wrote this file for the test, and it has a second bug on purpose. `readAmount` removes only the first comma, so "₹1,25,000" can't be read as a number at all. Someone who splits only small bills would never notice.
+
+## Five ways to ask
+
+We asked Gemini 3.5 Flash-Lite to fix the file, ten times each way, on 31 December 2026. Each prompt adds one thing to the one before:
+
+1. **The code:** the file and "It doesn't work properly. Fix it."
+2. **What went wrong:** what we ran and what we got, "333.33 each, so one paisa is missing".
+3. **What we expected:** the shares add up exactly, and the first friends in the list pay the odd paise.
+4. **Our limits:** change only `splitBill`, use no library (code written by someone else), and tell us about other problems without fixing them.
+5. **A plan first:** the same brief, but the model writes a plan before it writes the code.
+
+Then a program ran each reply's code on 12 different bills.
+
+<Figure caption="Figure 1: what the ten replies to each prompt did when we ran their code. Real replies from Gemini 3.5 Flash-Lite, saved by the site's prompt lab. A different model, or the same one on another day, will give different results.">
+  <FixResultsDiagram />
+</Figure>
+
+## What each part adds
+
+**"Fix it" fixed the wrong bug, all ten times.** Every reply repaired the comma problem and left the missing paisa alone. That was a real bug, just not ours. The model saw something wrong in the code and had no way to know what we had seen. Nine of the ten gave no explanation at all.
+
+**Saying what went wrong got our bug fixed, all ten times.** One line did it: what we ran, and what came out.
+
+**Without limits, nine of ten fixes changed something else.** To count in paise, they rewrote `readAmount` too. It used to read "₹1,250.50" as 1250.5. Now it gave 125050. The bill splitter still worked, but any other code that uses `readAmount` would turn that dinner into a ₹1,25,050 one. The replies updated the comment above the function, but none warned that other code could break.
+
+**Limits stopped that, and got us a useful warning.** With "change only splitBill", all ten left the other functions exactly as they were. And because we'd asked, all ten also told us about the comma bug.
+
+## When does "what I expected" matter?
+
+In Figure 1, saying what we expected changed nothing. Even without it, all ten fixes gave the odd paisa to the first friends in the list. That was our rule too, so we got lucky.
+
+So we tried a less usual rule: the last friend pays whatever is left over. When we wrote that in the prompt, all ten fixes followed it. If we'd wanted that rule and not said so, all ten of the earlier fixes would have been wrong.
+
+Anthropic's guide to its coding tool puts it well: when there are two reasonable ways to do something, the model can't tell from the code which one you prefer. Say so before it starts. An example with real numbers, such as "₹1,000 between three should give 333.34, 333.33 and 333.33", is the clearest way.
+
+## Paste the whole error
+
+Our bug gave a wrong answer. Often the program stops with an **error message** instead. Here's a real one, from calling `splitBill(1000, ...)` with a number instead of text like "₹1,000":
+
+```text
+TypeError: text.replace is not a function
+    at readAmount (bill.js:3:22)
+    at splitBill (bill.js:8:17)
+```
+
+It looks scary, but it says exactly where to look: what went wrong, then the file, the line and the position on that line, and then which function called it. Paste all of it. "I'm getting an error" leaves out the only part that helps.
+
+## Ask for a plan first
+
+On this small bug, a plan made the code no better. The full brief already got everything right, and the plan nearly doubled the time, from 1.3 to 2.5 seconds.
+
+The plan helps in a different way: **it shows you the decisions before they're buried in code.** We sent only the code and what went wrong, and added: "Don't write any code yet. First tell me what causes the problem, how you'd fix it, and anything you need me to decide."
+
+All ten replies asked who should pay the odd paisa, and eight suggested the person who paid the bill. When we'd asked for the code straight away, all ten had simply picked.
+
+So for a one-line fix, skip the plan. For a new feature, or a change across several files, ask for one. And read it. One of our plans wanted to test leftover paise with "₹1,000 among 4 friends", which is exactly ₹250 each, with nothing left over.
+
+## Tests: use your rules, not the code
+
+A **test** is a small program that runs your code and checks the answer. Models write them quickly, but there's a trap. We asked for tests of the buggy file in two ways, ten times each:
+
+<Figure caption="Figure 2: tests written from the code, and tests written from our rules. The example is from a real reply of each kind. Good tests fail on the file with the bug and pass on a correct one.">
+  <TestResultsDiagram />
+</Figure>
+
+With "write tests for splitBill", the model read the code and wrote down what it does now. **Nine of the ten sets of tests said that the missing paisa was correct.** If you fixed the bug later, those tests would fail, and tell you that your fix was wrong. The tenth never tried a bill that divides unevenly.
+
+When we listed our three rules, and said "don't copy what it does now", all ten sets caught the bug and passed on the correct file.
+
+A study of 24 Java projects found something similar on a bigger scale: tests written by models mostly captured what the code did, not what it should do.
+
+## If your tool can see your files
+
+Coding tools such as Claude Code, GitHub Copilot and Cursor can open your files and often run commands. You don't have to paste as much, but the rest is the same. The tool still can't know what you saw, what you expected or what it mustn't touch.
+
+One thing is even better here: give it a check to run. "Write a test for this bug, see it fail, then fix the code until it passes" lets the tool find its own mistakes.
+
+<Callout kind="warn">
+
+Before you paste code, take out passwords, secret keys and customers' details. If it's your company's code, check which AI tools you're allowed to use. And run every fix yourself, with the case that failed before. Code that looks right isn't the same as code that works.
+
+</Callout>
+
+## Three prompts to keep
+
+Replace everything in square brackets.
+
+**Fix a bug:**
+
+```prompt
+Here is my file, [file name]:
+
+[paste the code]
+
+What I did: [what you ran or clicked]
+What happened: [the wrong result, or the whole error message]
+What I expected: [the right result, with a real example]
+
+Limits:
+- Change only [the function or part]. Leave everything else exactly as it is.
+- Don't add any library.
+- If you see another problem, tell me about it, but don't fix it.
+
+Fix it, then tell me in two sentences what was wrong and what you changed.
+```
+
+**Plan something bigger:**
+
+```prompt
+I want to [what you want to build or change]. Here is the code it touches:
+
+[paste the code]
+
+Don't write any code yet. First give me a short plan: what you'll change and where, which cases you'll check, and anything you need me to decide because I haven't said it.
+```
+
+**Write tests:**
+
+```prompt
+Write tests for [function]. It may have bugs, so don't copy what it does now. These are the rules it should follow:
+- [rule 1]
+- [rule 2, with an example: this input should give this result]
+
+Include the unusual cases, such as [an empty list, a very large number].
+```
+
+<TryIt>
+
+1. Copy the two functions from the top of this lesson into a chatbot with only "It doesn't work properly. Fix it." Which bug does it fix?
+2. In a new chat, use the bug prompt above, with the ₹1,000 bill. Did it change `readAmount`?
+3. Ask for tests of the same code, first without any rules and then with yours. Look for a test that expects 333.33 three times.
+4. Next time you see an error in your own project, paste the whole message and say what you expected.
+
+</TryIt>
+
+<KeyTakeaways>
+
+- Give four things: the code, what went wrong, what you expected and your limits. Paste error messages whole.
+- "Fix it" alone fixed a different bug in all ten replies.
+- Without limits, nine of ten fixes also changed a function we hadn't mentioned. Say what must stay the same, and ask to be told about other problems.
+- Ask for a plan and questions first when the job is bigger. That's where you find the decisions you forgot to make.
+- Have tests written from your rules. Tests written from buggy code can say the bug is correct.
+
+</KeyTakeaways>

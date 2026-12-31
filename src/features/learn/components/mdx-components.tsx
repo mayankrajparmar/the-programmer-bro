@@ -35,6 +35,13 @@ import { HindiTokensDiagram, TokenIdsDiagram } from "../diagrams/tokens";
 import { BlanksFilledDiagram, LeaveResultsDiagram } from "../diagrams/context-and-why";
 import { CopyingDiagram, SortingShapesDiagram } from "../diagrams/examples";
 import { RoleOpeningsDiagram, RoleResultsDiagram } from "../diagrams/roles";
+import { FieldNamesDiagram, FormatResultsDiagram } from "../diagrams/output-format";
+import {
+  ChainResultsDiagram,
+  ChainStepsDiagram,
+  ReviewCountsDiagram,
+} from "../diagrams/prompt-chaining";
+import { FixResultsDiagram, TestResultsDiagram } from "../diagrams/prompts-for-coding";
 import { ThinkGridDiagram, WrongTotalsDiagram } from "../diagrams/room-to-think";
 import { LayoutsDiagram, StructureResultsDiagram } from "../diagrams/structure";
 import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
@@ -156,7 +163,7 @@ export const lessonComponents: MDXComponents = {
   ),
   td: ({ children }) => <td className="border-b border-border px-4 py-3 align-top">{children}</td>,
   ul: ({ children, className }) => <ul className={cn("tpb-list", className)}>{children}</ul>,
-  ol: ({ children }) => <ol className="tpb-list list-decimal">{children}</ol>,
+  ol: ({ children }) => <ol className="tpb-list">{children}</ol>,
   Analogy,
   TryIt,
   Callout: LessonCallout,
@@ -207,5 +214,12 @@ export const lessonComponents: MDXComponents = {
   StructureResultsDiagram,
   ThinkGridDiagram,
   WrongTotalsDiagram,
+  FieldNamesDiagram,
+  FormatResultsDiagram,
+  ChainStepsDiagram,
+  ReviewCountsDiagram,
+  ChainResultsDiagram,
+  FixResultsDiagram,
+  TestResultsDiagram,
   ContextChancesDiagram,
 };

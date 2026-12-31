@@ -53,6 +53,11 @@ import {
 import { ANSWER_KEY, LABELS } from "../diagrams/examples-key";
 import ROLES_QUIZ from "../../../../content/quizzes/roles-and-system-prompts.json";
 import STRUCTURE_QUIZ from "../../../../content/quizzes/structure-long-prompts.json";
+import FORMAT_QUIZ from "../../../../content/quizzes/output-format.json";
+import CHAIN_QUIZ from "../../../../content/quizzes/prompt-chaining.json";
+import CODING_RUNS from "../../../../content/prompt-lab/prompts-for-coding.runs.json";
+import CODING_TEST_RUNS from "../../../../content/prompt-lab/prompts-for-coding-tests.runs.json";
+import CODING_RULE_RUNS from "../../../../content/prompt-lab/prompts-for-coding-rule.runs.json";
 import THINK_QUIZ from "../../../../content/quizzes/room-to-think.json";
 import {
   finalTotal,
@@ -96,6 +101,29 @@ import {
   replyStats,
 } from "../diagrams/say-what-you-want";
 import { MEANING_MAP } from "../diagrams/meaning-map";
+import {
+  FIELD_NAMES,
+  FORMAT_RUNS,
+  formatRun,
+  formatStats,
+  nameCount,
+  ranOn as formatRanOn,
+  replyOrders,
+} from "../diagrams/output-format";
+import {
+  articleStats,
+  articleWords,
+  chainRun,
+  FIRST_RUNS,
+  FIXED_RUNS,
+  medianSeconds,
+  ranOn as chainRanOn,
+  REVIEW_COUNTS,
+  stepReplies,
+} from "../diagrams/prompt-chaining";
+import { fixResult, TEST_CARDS, testResult } from "../diagrams/prompts-for-coding";
+import { ranOnDate } from "../diagrams/prompt-runs";
+import { checkRules, madeUpNames, score, VOLUNTEERS } from "../diagrams/prompt-chaining-key";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
 import { NEXT_WORD_CHOICES } from "../diagrams/next-token";
 import {
@@ -1789,5 +1817,303 @@ describe("worked numbers in Prompt Engineering lesson 7", () => {
     expect(body).toContain("about 40% longer than high thinking alone");
     expect(quizText).toContain("about 40% slower than high thinking alone");
     expect(new Set(THINK_QUIZ.questions.map((q) => q.answer)).size).toBe(4);
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 8", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/08-output-format.mdx"),
+    "utf8",
+  );
+  const quizText = FORMAT_QUIZ.questions
+    .map((q) => [q.prompt, q.explanation, ...q.options].join(" "))
+    .join(" ");
+  const ids = ["json-named", "json-shown", "json-schema", "table-named", "table-shown"] as const;
+  const named = formatRun("json-named").replies;
+
+  it("comes from ten real runs of each prompt, as the lesson says", () => {
+    expect(FORMAT_RUNS.model).toBe("gemini-3.5-flash-lite");
+    expect(formatRanOn).toBe("26 December 2026");
+    expect(body).toContain(`on ${formatRanOn}`);
+    const messages = /```prompt\n([\s\S]*?)\n```/.exec(body)![1]!;
+    for (const id of ids) {
+      expect(formatRun(id).replies).toHaveLength(10);
+      expect(formatRun(id).text).toContain(messages);
+    }
+    // The schema prompt is the short one, word for word; only the schema differs.
+    expect(formatRun("json-schema").text).toBe(formatRun("json-named").text);
+    expect(formatRun("json-schema")).toHaveProperty("schema");
+    expect(formatRun("json-named").text).toMatch(/Turn these WhatsApp orders into JSON\.$/);
+    expect(formatRun("json-shown").text).toContain(
+      "If the messages don't say something, use null. Don't guess.",
+    );
+  });
+
+  it("scores every prompt as Figure 2 and the text say", () => {
+    expect(ids.map((id) => formatStats(id).ready)).toEqual([0, 10, 10, 0, 10]);
+    expect(ids.map((id) => formatStats(id).shapes)).toEqual([9, 1, 1, 10, 1]);
+    expect(ids.map((id) => formatStats(id).lowestScore)).toEqual([
+      undefined,
+      24,
+      24,
+      undefined,
+      24,
+    ]);
+    expect(body).toContain("came in nine different shapes");
+    expect(body).toContain("The ten tables had ten different sets of columns");
+    expect(quizText).toContain("Nine different shapes");
+  });
+
+  it("read the traps right in all fifty replies", () => {
+    for (const id of ids) {
+      for (const reply of formatRun(id).replies) {
+        const orders = replyOrders(id, reply).map((order) => JSON.stringify(order));
+        expect(orders).toHaveLength(4);
+        expect(orders.find((order) => order.includes("Farhan"))).toMatch(/24/);
+        expect(orders.find((order) => order.includes("Rohit"))).toMatch(/2027-01-04|4 Jan/);
+      }
+    }
+  });
+
+  it("counts every field name in Figure 1, and leaves none out", () => {
+    expect(nameCount("address")).toBe(7);
+    expect(nameCount("location")).toBe(3);
+    expect(body).toContain("it works on seven of those replies and fails on the other three");
+    expect(nameCount("order_items")).toBe(1);
+    const listed = new Set<string>(FIELD_NAMES.flatMap((f) => f.names.join(" + ").split(" + ")));
+    const used = named.flatMap((reply) => replyOrders("json-named", reply).flatMap(Object.keys));
+    expect(used.filter((name) => !listed.has(name))).toEqual([]);
+    // Each of the ten named what was ordered in exactly one way.
+    const what = FIELD_NAMES.find((field) => field.meaning === "What, and how many")!;
+    expect(what.names.reduce((sum, name) => sum + nameCount(name), 0)).toBe(10);
+  });
+
+  it("wraps every named reply: code blocks for JSON, a sentence for tables", () => {
+    for (const reply of named) expect(reply).toMatch(/^```json\n[\s\S]*\n```$/);
+    for (const reply of formatRun("table-named").replies)
+      expect(reply).toMatch(/^Here is the table/);
+  });
+
+  it("finds one invented quantity for Lakshmi among the five that had one", () => {
+    const quantities = named
+      .map((reply) =>
+        JSON.stringify(
+          replyOrders("json-named", reply).find((order) =>
+            JSON.stringify(order).includes("Lakshmi"),
+          ),
+        ),
+      )
+      .flatMap((order) => /"quantity":(null|\d+)/.exec(order)?.[1] ?? []);
+    expect(quantities.sort()).toEqual(["1", "null", "null", "null", "null"]);
+    expect(body).toContain("Four left it empty, and one wrote `1`");
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 9", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/09-prompt-chaining.mdx"),
+    "utf8",
+  );
+  const ids = ["one", "steps-in-one", "chain", "draft-then-fix", "chain-fixed"] as const;
+  const stats = (id: (typeof ids)[number]) => articleStats(chainRun(id).replies);
+  const passes = (replies: string[]) => replies.map((reply) => checkRules(reply)[7]);
+
+  it("comes from ten real runs of each way, as the lesson says", () => {
+    for (const runs of [FIRST_RUNS, FIXED_RUNS]) expect(runs.model).toBe("gemini-3.5-flash-lite");
+    expect(chainRanOn).toBe("28 December 2026");
+    expect(body).toContain(`on ${chainRanOn}`);
+    for (const id of ids) expect(chainRun(id).replies).toHaveLength(10);
+    const notes = chainRun("one").text;
+    expect(notes.match(/^- /gm)).toHaveLength(13);
+    expect(notes.match(/^\d+\. /gm)).toHaveLength(10);
+    for (const note of /```prompt\n([\s\S]*?)\n```/.exec(body)![1]!.split("\n")) {
+      expect(notes).toContain(note);
+    }
+  });
+
+  it("scores each way as Figure 3 and the text say", () => {
+    expect(ids.map((id) => stats(id).averageRules.toFixed(1))).toEqual([
+      "8.4",
+      "7.7",
+      "8.7",
+      "8.5",
+      "9.2",
+    ]);
+    expect(ids.map((id) => stats(id).rightPeople)).toEqual([6, 8, 6, 8, 10]);
+    expect(ids.map((id) => stats(id).rightLength)).toEqual([0, 1, 1, 0, 2]);
+    expect(ids.map((id) => medianSeconds(id).toFixed(1))).toEqual([
+      "2.4",
+      "8.4",
+      "13.0",
+      "7.0",
+      "14.6",
+    ]);
+    expect(medianSeconds("chain") / medianSeconds("one")).toBeGreaterThan(5);
+    // Nine rules right in all ten repaired articles; only the length is left.
+    expect(stats("chain-fixed").byRule).toEqual([2, 10, 10, 10, 10, 10, 10, 10, 10, 10]);
+    expect(stats("chain").medianWords).toBe(251);
+    expect(stats("chain-fixed").medianWords).toBe(288);
+  });
+
+  it("recounts every review's word count in Figure 2", () => {
+    const gaps = REVIEW_COUNTS.map(({ really, said }) => Math.abs(said - really));
+    expect([Math.min(...gaps), Math.max(...gaps)]).toEqual([13, 76]);
+    const reviews = stepReplies("chain", "review");
+    // Each number in the figure is really in that review.
+    REVIEW_COUNTS.forEach(({ said }, index) => {
+      expect(reviews[index]).toMatch(new RegExp(`${said} words`));
+    });
+    const passed = REVIEW_COUNTS.filter(({ said }) => said >= 300);
+    expect(passed.map(({ really }) => really)).toEqual([247, 245]);
+    expect(reviews[1]).toContain("The total word count of the article is 318 words.");
+  });
+
+  it("counts the made-up volunteers, and shows why they appeared", () => {
+    const drafts = stepReplies("chain", "draft");
+    const invented = drafts.flatMap((draft, index) => (madeUpNames(draft).length ? [index] : []));
+    expect(invented).toHaveLength(4);
+    expect(drafts.flatMap(madeUpNames)).toEqual(
+      expect.arrayContaining(["Rajesh Kumar", "Priya Sharma"]),
+    );
+    expect(chainRun("one").replies.flatMap(madeUpNames)).toEqual([]);
+    expect(chainRun("chain-fixed").replies.flatMap(madeUpNames)).toEqual([]);
+    // The draft step never saw the notes, and those outlines' thank-you parts were short of
+    // names; the draft made the number up to six.
+    expect(chainRun("chain").before![1]!.text).not.toContain("<notes>");
+    for (const index of invented) {
+      const outline = stepReplies("chain", "outline")[index]!;
+      const thanks = outline.slice(outline.lastIndexOf("Thank you"));
+      const listed = VOLUNTEERS.filter((name) => thanks.includes(name)).length;
+      expect([0, 4]).toContain(listed);
+      const draft = drafts[index]!;
+      const thanked = draft.slice(draft.indexOf("## Thank you"));
+      const real = VOLUNTEERS.filter((name) => thanked.includes(name)).length;
+      expect(real + madeUpNames(draft).length).toBe(6);
+    }
+  });
+
+  it("gives the repaired chain the notes and a real count at every step", () => {
+    const { before, text } = chainRun("chain-fixed");
+    for (const step of [...before!.map((item) => item.text), text])
+      expect(step).toContain("<notes>");
+    expect(before![2]!.text).toContain("A word counter says the article has {{draft:words}} words");
+    const drafts = stepReplies("chain-fixed", "draft");
+    expect(articleWords(drafts[0]!)).toBe(230);
+    // Four drafts left out a volunteer, and made nobody up; every final article is right.
+    const missing = drafts.filter((draft) => VOLUNTEERS.some((name) => !draft.includes(name)));
+    expect(missing).toHaveLength(4);
+    expect(drafts.flatMap(madeUpNames)).toEqual([]);
+    expect(stats("chain-fixed").rightPeople).toBe(10);
+  });
+
+  it("shows the short chain fixed no missing name, only added words", () => {
+    const drafts = stepReplies("draft-then-fix", "draft");
+    const finals = chainRun("draft-then-fix").replies;
+    expect(passes(finals)).toEqual(passes(drafts));
+    expect(articleStats(finals).averageRules).toBe(articleStats(drafts).averageRules);
+    expect(articleStats(finals).byRule).toEqual(articleStats(drafts).byRule);
+    expect(articleStats(finals).medianWords).toBeGreaterThan(articleStats(drafts).medianWords);
+  });
+
+  it("splits the replies that listed the steps into eight good ones and two lost ones", () => {
+    const { replies } = chainRun("steps-in-one");
+    const finished = replies.filter((reply) => reply.includes("=== FINAL ==="));
+    expect(finished).toHaveLength(8);
+    const average = finished.reduce((sum, reply) => sum + score(reply), 0) / finished.length;
+    expect(average.toFixed(1)).toBe("9.1");
+    const lost = replies.filter((reply) => !finished.includes(reply));
+    expect(Math.max(...lost.map(articleWords))).toBe(1402);
+  });
+
+  it("says the same in the quiz", () => {
+    const text = JSON.stringify(CHAIN_QUIZ);
+    expect(text).toContain("the draft had 245 words");
+    expect(text).toContain("all ten articles followed nine of the ten rules");
+  });
+});
+
+// scripts/lessons/prompts-for-coding.test.ts runs the replies' code again and checks the counts.
+describe("worked numbers in Prompt Engineering lesson 10", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/10-prompts-for-coding.mdx"),
+    "utf8",
+  );
+  const prompts = [
+    ...CODING_RUNS.prompts,
+    ...CODING_TEST_RUNS.prompts,
+    ...CODING_RULE_RUNS.prompts,
+  ];
+  const prompt = (id: string) => prompts.find((entry) => entry.id === id)!;
+  const prose = (reply: string) => reply.replace(/```[\s\S]*?```/g, "").trim();
+  const count = (list: readonly string[], pattern: RegExp) =>
+    list.filter((text) => pattern.test(text)).length;
+
+  it("comes from ninety replies on one day, and shows the code we sent", () => {
+    const replies = prompts.flatMap((entry) => entry.replies);
+    expect(replies).toHaveLength(90);
+    expect(body).toMatch(/ninety real replies/);
+    for (const runs of [CODING_RUNS, CODING_TEST_RUNS, CODING_RULE_RUNS]) {
+      expect(runs.model).toBe("gemini-3.5-flash-lite");
+      expect(body).toContain(`on ${ranOnDate(runs)}`);
+    }
+    const shown = /```javascript\n([\s\S]*?)\n```/.exec(body)![1]!;
+    expect(prompt("fix-it").text).toContain(shown);
+    expect((33_333 * 3) / 100).toBe(999.99);
+  });
+
+  it("counts the fixes as Figure 1 and the text say", () => {
+    const row = (id: string) => {
+      const { asWanted, othersUntouched, reportsOther } = fixResult(id);
+      return [asWanted, othersUntouched, reportsOther];
+    };
+    expect(row("fix-it")).toEqual([0, 0, 1]);
+    expect(row("what-happened")).toEqual([10, 1, 0]);
+    expect(row("what-i-expect")).toEqual([10, 1, 0]);
+    expect(row("limits")).toEqual([10, 10, 10]);
+    expect(row("plan-first")).toEqual([10, 10, 10]);
+    expect(fixResult("fix-it").commaFixed).toBe(10);
+    expect(prompt("fix-it").replies.filter((reply) => prose(reply) === "")).toHaveLength(9);
+    expect(fixResult("another-rule").asLastPays).toBe(10);
+    expect(fixResult("what-happened").asLastPays).toBe(0);
+    expect([fixResult("limits"), fixResult("plan-first")].map((r) => r.medianSeconds)).toEqual([
+      1.3, 2.5,
+    ]);
+  });
+
+  it("finds readAmount giving paise in nine fixes, with only its comment to say so", () => {
+    expect(fixResult("what-happened").amountsStillRight).toBe(1);
+    const comments = prompt("what-happened").replies.map(
+      (reply) => /[^\n]*(?=\nfunction readAmount)/.exec(reply)![0],
+    );
+    expect(count(comments, /pais[ae]/)).toBe(9);
+  });
+
+  it("quotes the questions and the plan", () => {
+    const asked = prompt("ask-first").replies;
+    // Read one by one: every reply asks this under its third heading.
+    expect(
+      count(
+        asked.map((reply) => reply.slice(reply.search(/### 3\./))),
+        /Who (gets|absorbs)|Give the extra paisa\(s\) to the first/,
+      ),
+    ).toBe(10);
+    expect(count(asked, /paid the bill/i)).toBe(8);
+    const plans = CODING_RUNS.prompts.find((entry) => entry.id === "plan-first")!.steps!;
+    expect(plans.some(({ plan }) => plan.includes("₹1,000 among 4 friends"))).toBe(true);
+  });
+
+  it("counts the tests as Figure 2 says, with examples from real replies", () => {
+    expect(testResult("tests-from-code")).toMatchObject({
+      catchesBug: 0,
+      passesFixed: 1,
+      keepsBug: 9,
+    });
+    expect(testResult("tests-from-rules")).toMatchObject({ catchesBug: 10, passesFixed: 10 });
+    for (const { id, bill, expects } of TEST_CARDS) {
+      const example = new RegExp(
+        `"${bill}"[^}]*?\\[[^\\]]*\\][\\s\\S]{0,120}?${expects.map((share) => `share: ${share}`).join("[^\\]]*?")}`,
+      );
+      expect(count(prompt(id).replies, example)).toBeGreaterThan(0);
+    }
   });
 });

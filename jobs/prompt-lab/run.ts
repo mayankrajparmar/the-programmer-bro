@@ -1,6 +1,8 @@
 import {
+  fillSlots,
   hashPrompt,
   type Experiment,
+  type LabPrompt,
   type ReplyMetrics,
   type SavedRuns,
   type ThinkingLevel,
@@ -22,13 +24,14 @@ export interface Reply {
 }
 
 /**
- * Sends one prompt as a new chat, with its system prompt and thinking level if it has them,
- * and returns the reply.
+ * Sends one prompt as a new chat, with its system prompt, thinking level and JSON Schema if it
+ * has them, and returns the reply.
  */
 export type Generate = (
   prompt: string,
   system?: string,
   thinking?: ThinkingLevel,
+  schema?: LabPrompt["schema"],
 ) => Promise<Reply>;
 
 export class GenerateError extends Error {
@@ -59,6 +62,19 @@ export interface RunOptions {
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** A chain's cost: every step added up. A count the API left out of any step is left out. */
+function addMetrics(all: readonly ReplyMetrics[]): ReplyMetrics {
+  const sum = (key: "outputTokens" | "thoughtsTokens") =>
+    all.every((metric) => metric[key] !== undefined)
+      ? { [key]: all.reduce((total, metric) => total + metric[key]!, 0) }
+      : {};
+  return {
+    ms: all.reduce((total, metric) => total + metric.ms, 0),
+    ...sum("outputTokens"),
+    ...sum("thoughtsTokens"),
+  };
+}
+
 export async function runExperiment({
   experiment,
   name,
@@ -75,16 +91,20 @@ export async function runExperiment({
   let modelVersion: string | undefined;
   let calls = 0;
 
-  const ask = async (
-    text: string,
-    system?: string,
-    thinking?: ThinkingLevel,
-  ): Promise<{ answer: string; metrics: ReplyMetrics }> => {
+  const ask = async ({
+    text,
+    system,
+    thinking,
+    schema,
+  }: Pick<LabPrompt, "text" | "system" | "thinking" | "schema">): Promise<{
+    answer: string;
+    metrics: ReplyMetrics;
+  }> => {
     for (let attempt = 1; ; attempt++) {
       if (calls++ > 0) await wait(spacingMs);
       try {
         const started = clock();
-        const reply = await generate(text, system, thinking);
+        const reply = await generate(text, system, thinking, schema);
         const ms = Math.round(clock() - started);
         const answer = reply.text.trim();
         // An empty reply (a blocked answer, say) would quietly skew every count.
@@ -111,13 +131,28 @@ export async function runExperiment({
   for (const prompt of experiment.prompts) {
     const replies: string[] = [];
     const metrics: ReplyMetrics[] = [];
+    const steps: Record<string, string>[] = [];
     for (let run = 1; run <= experiment.runs; run++) {
       log(`${prompt.id}: run ${run} of ${experiment.runs}`);
-      const result = await ask(prompt.text, prompt.system, prompt.thinking);
+      const earlier: Record<string, string> = {};
+      const costs: ReplyMetrics[] = [];
+      for (const step of prompt.before ?? []) {
+        const result = await ask({ text: fillSlots(step.text, earlier) });
+        earlier[step.id] = result.answer;
+        costs.push(result.metrics);
+      }
+      const result = await ask({ ...prompt, text: fillSlots(prompt.text, earlier) });
       replies.push(result.answer);
-      metrics.push(result.metrics);
+      metrics.push(addMetrics([...costs, result.metrics]));
+      if (prompt.before) steps.push(earlier);
     }
-    prompts.push({ ...prompt, hash: hashPrompt(prompt.text), replies, metrics });
+    prompts.push({
+      ...prompt,
+      hash: hashPrompt(prompt.text),
+      replies,
+      metrics,
+      ...(prompt.before ? { steps } : {}),
+    });
   }
 
   return {

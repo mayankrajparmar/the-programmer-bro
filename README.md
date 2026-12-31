@@ -242,7 +242,8 @@ recount them.
 
 1. On the lesson's branch, add `content/prompt-lab/<name>.json` with the lesson's slug, how many
    times to run each prompt (1 to 10) and the prompts, each with an `id`, a `label` and the exact
-   `text` to send. Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
+   `text` to send, and optionally a `system` prompt, a `thinking` level, a JSON `schema`,
+   or steps to send `before` it, whose replies fill in `{{id}}`, and their word counts `{{id:words}}` (a prompt chain). Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
 2. Push the branch, then in GitHub open **Actions → Prompt lab → Run workflow**, choose the
    lesson's branch (it refuses `main`) and type the name. It runs every prompt on Gemini
    (`gemini-3.5-flash-lite`, or the `GEMINI_MODEL` variable) with the `GEMINI_API_KEY` secret the
@@ -252,6 +253,10 @@ recount them.
 3. Write the lesson from the saved replies, name the model and the date, and test every number
    it states in `worked-numbers.test.ts` (`countWords` and `replyShape` in `src/lib/words.ts`
    help). A unit test fails if a prompt is edited after it was run, so run the lab again then.
+
+When the replies are code, don't run it on the site: score it with a script that saves its
+results, and a test that scores it again (lesson 10 of Prompt Engineering does this with
+`scripts/lessons/prompts-for-coding.ts`). Read the replies before you run any code from them.
 
 A commit pushed by the workflow doesn't start CI, so push another commit (or the lesson itself)
 afterwards to get the checks and a fresh preview.
