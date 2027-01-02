@@ -266,7 +266,7 @@ describe("parseExperiment", () => {
         ],
       }),
     ).toThrow(
-      'Experiment "Bad Name": the name "Bad Name" must be lowercase words with hyphens; runs must be a whole number from 1 to 10; prompts[0].text is missing; prompts[1].id "a" is used twice; prompts[1].label is missing.',
+      'Experiment "Bad Name": the name "Bad Name" must be lowercase words with hyphens; runs must be a whole number from 1 to 30; prompts[0].text is missing; prompts[1].id "a" is used twice; prompts[1].label is missing.',
     );
   });
 });

@@ -241,7 +241,7 @@ real one. The prompt lab runs them and saves the replies in the repository, wher
 recount them.
 
 1. On the lesson's branch, add `content/prompt-lab/<name>.json` with the lesson's slug, how many
-   times to run each prompt (1 to 10) and the prompts, each with an `id`, a `label` and the exact
+   times to run each prompt (1 to 30, usually 10) and the prompts, each with an `id`, a `label` and the exact
    `text` to send, and optionally a `system` prompt, a `thinking` level, a JSON `schema`,
    or steps to send `before` it, whose replies fill in `{{id}}`, and their word counts `{{id:words}}` (a prompt chain). Check it with `node jobs/prompt-lab.ts <name> --dry-run`.
 2. Push the branch, then in GitHub open **Actions → Prompt lab → Run workflow**, choose the

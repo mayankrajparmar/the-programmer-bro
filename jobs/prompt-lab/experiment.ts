@@ -13,7 +13,8 @@ export const LAB_DIR = join(import.meta.dirname, "../../content/prompt-lab");
 
 /** Lowercase words joined by hyphens, like "say-what-you-want". Also keeps paths safe. */
 export const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const MAX_RUNS = 10;
+/** Most lessons use 10. More tells two close results apart; the workflow fits about 80 calls. */
+export const MAX_RUNS = 30;
 
 /** How much a Gemini 3 model may think before it answers, from least to most. */
 export const THINKING_LEVELS = ["minimal", "low", "medium", "high"] as const;
@@ -73,7 +74,7 @@ export interface ReplyMetrics {
 export interface Experiment {
   /** The lesson's slug, like "say-what-you-want". */
   lesson: string;
-  /** Times each prompt is run, 1 to 10. */
+  /** Times each prompt is run, 1 to MAX_RUNS. */
   runs: number;
   prompts: LabPrompt[];
 }

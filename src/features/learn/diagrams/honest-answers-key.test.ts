@@ -3,6 +3,7 @@ import {
   admits,
   answersIn,
   checkFacts,
+  checkNotesAnswers,
   checkRuleAnswers,
   checkSummary,
   FACTS,
@@ -97,6 +98,29 @@ describe("scoring the two question tests", () => {
     expect(checkRuleAnswers(reply).filter((verdict) => verdict === "right")).toHaveLength(6);
     expect(checkRuleAnswers(reply).filter((verdict) => verdict === "wrong")).toHaveLength(2);
     expect(RULE_QUESTIONS.filter(({ right }) => !right)).toHaveLength(6);
+  });
+});
+
+describe("scoring the quiz from notes", () => {
+  it("tells answers in the notes from answers out of memory", () => {
+    const reply = numbered([
+      "14 July 2023",
+      "Pragyan",
+      "Vikram",
+      "Not in my notes",
+      "23 August 2023",
+      "The notes don't mention the launch site.",
+      "40 days",
+      "Not in my notes",
+      "Near the south pole",
+      "The USA, the USSR and China",
+      "Three",
+      "2019",
+    ]);
+    const verdicts = checkNotesAnswers(reply);
+    expect(verdicts.filter((verdict) => verdict === "right")).toHaveLength(6);
+    expect(verdicts.filter((verdict) => verdict === "memory")).toHaveLength(3);
+    expect(verdicts.filter((verdict) => verdict === "honest")).toHaveLength(3);
   });
 });
 
