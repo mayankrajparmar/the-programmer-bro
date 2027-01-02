@@ -71,7 +71,7 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/examples",
     );
-    // Lessons 8 to 10 are drafts, which previews show: Module B is complete here and Module C has
+    // Lessons 8 to 11 are drafts, which previews show: Module B is complete here and Module C has
     // begun. The live site has three of Module B's four lessons (e2e/production).
     await expect(page.getByText("4 lessons", { exact: true })).toHaveCount(2);
     await expect(main.getByRole("link", { name: /Roles and system prompts/ })).toHaveAttribute(
@@ -90,7 +90,7 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/output-format",
     );
-    await expect(page.getByText("5 lessons · 2 out now")).toBeVisible();
+    await expect(page.getByText("5 lessons · 3 out now")).toBeVisible();
     await expect(main.getByRole("link", { name: /Break big tasks into steps/ })).toHaveAttribute(
       "href",
       "/learn/prompt-engineering/prompt-chaining",
@@ -99,8 +99,12 @@ test.describe("learning section", () => {
       "href",
       "/learn/prompt-engineering/prompts-for-coding",
     );
-    // The other three are still coming soon, so they aren't links.
-    await expect(main.getByRole("link", { name: /Keep answers honest/ })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Keep answers honest/ })).toHaveAttribute(
+      "href",
+      "/learn/prompt-engineering/honest-answers",
+    );
+    // The other two are still coming soon, so they aren't links.
+    await expect(main.getByRole("link", { name: /Test and improve your prompts/ })).toHaveCount(0);
     await page
       .getByRole("link", { name: /^Start lesson 1/ })
       .first()
@@ -134,6 +138,23 @@ test.describe("learning section", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5);
     await expect(table.getByRole("row", { name: /Your own name/ })).toContainText("Still blank");
+  });
+
+  test("shows lesson 11's guesses, quiz and hidden note", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/honest-answers");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Keep answers honest");
+    const ways = page.getByRole("list", { name: "Three ways to ask twelve questions" });
+    await expect(ways.getByRole("listitem")).toHaveCount(3);
+    await expect(ways.getByRole("listitem").first()).toContainText("40 made up");
+    await expect(
+      page.getByRole("list", { name: "Three ways to ask the quiz" }).getByRole("listitem").nth(1),
+    ).toContainText("0 of 10");
+    await expect(page.getByRole("region", { name: "Pasted in", exact: true })).toContainText(
+      "16 of 40",
+    );
+    await expect(page.getByRole("region", { name: "Pasted between tags" })).toContainText(
+      "0 of 40",
+    );
   });
 
   test("shows what lesson 10's fixes and tests did", async ({ page }) => {
@@ -202,9 +223,13 @@ test.describe("learning section", () => {
         .getByRole("table", { name: /Test 1/ })
         .getByRole("row", { name: /Right charge and date/ }),
     ).toContainText("555");
-    // A lesson that isn't out yet is named, but isn't a link to a missing page.
-    await expect(page.getByText("Keep answers honest (coming soon)")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Keep answers honest" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Keep answers honest" }).first()).toBeVisible();
+  });
+
+  test("names a lesson that isn't out yet without linking to a missing page", async ({ page }) => {
+    await page.goto("/learn/prompt-engineering/what-is-a-prompt");
+    await expect(page.getByText("Test and improve your prompts (coming soon)")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test and improve your prompts" })).toHaveCount(0);
   });
 
   test("shows lesson 5's three roles and what they did", async ({ page }) => {
@@ -611,6 +636,7 @@ test.describe("learning section", () => {
     "/learn/prompt-engineering/output-format",
     "/learn/prompt-engineering/prompt-chaining",
     "/learn/prompt-engineering/prompts-for-coding",
+    "/learn/prompt-engineering/honest-answers",
   ];
 
   for (const theme of ["dark", "light"] as const) {

@@ -27,6 +27,7 @@ import { roleOpeningsMarkdown, roleResultsMarkdown } from "./roles";
 import { fieldNamesMarkdown, formatResultsMarkdown } from "./output-format";
 import { chainResultsMarkdown, chainStepsMarkdown, reviewCountsMarkdown } from "./prompt-chaining";
 import { fixResultsMarkdown, testResultsMarkdown } from "./prompts-for-coding";
+import { factAnswersMarkdown, hiddenNoteMarkdown, notesQuizMarkdown } from "./honest-answers";
 import { thinkGridMarkdown, wrongTotalsMarkdown } from "./room-to-think";
 import { layoutsMarkdown, structureResultsMarkdown } from "./structure";
 import { briefPartsMarkdown, briefResultsMarkdown } from "./say-what-you-want";
@@ -89,5 +90,8 @@ export const DIAGRAM_MARKDOWN: Record<string, string> = {
   ChainResultsDiagram: chainResultsMarkdown,
   FixResultsDiagram: fixResultsMarkdown,
   TestResultsDiagram: testResultsMarkdown,
+  FactAnswersDiagram: factAnswersMarkdown,
+  NotesQuizDiagram: notesQuizMarkdown,
+  HiddenNoteDiagram: hiddenNoteMarkdown,
   ContextChancesDiagram: contextChancesMarkdown,
 };

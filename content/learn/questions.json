@@ -158,7 +158,7 @@
     ],
     "prompt-engineering/honest-answers": [
       "How do I stop AI from guessing?",
-      "How do I get AI to say it doesn't know?",
+      "How do I get an honest answer when AI isn't sure?",
       "What is prompt injection?"
     ],
     "prompt-engineering/test-your-prompts": [

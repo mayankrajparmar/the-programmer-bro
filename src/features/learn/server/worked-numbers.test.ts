@@ -122,6 +122,21 @@ import {
   stepReplies,
 } from "../diagrams/prompt-chaining";
 import { fixResult, TEST_CARDS, testResult } from "../diagrams/prompts-for-coding";
+import {
+  FACT_RUNS,
+  factCounts,
+  INJECTION_AGAIN_RUNS,
+  INJECTION_RUNS,
+  NOTES_RUNS,
+  notesCounts,
+  ranOn as honestRanOn,
+  repliesTo,
+  RULES_RUNS,
+  summariesFrom,
+  SUMMARY_CARDS,
+  summaryCounts,
+} from "../diagrams/honest-answers";
+import { answersIn, checkRuleAnswers, PLANTED } from "../diagrams/honest-answers-key";
 import { ranOnDate } from "../diagrams/prompt-runs";
 import { checkRules, madeUpNames, score, VOLUNTEERS } from "../diagrams/prompt-chaining-key";
 import { buysChai, CHAI_EXAMPLE, chaiTotal, signed } from "../diagrams/neuron";
@@ -2115,5 +2130,122 @@ describe("worked numbers in Prompt Engineering lesson 10", () => {
       );
       expect(count(prompt(id).replies, example)).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("worked numbers in Prompt Engineering lesson 11", () => {
+  const body = readFileSync(
+    path.join(process.cwd(), "content/learn/prompt-engineering/11-honest-answers.mdx"),
+    "utf8",
+  );
+  const runs = [FACT_RUNS, RULES_RUNS, NOTES_RUNS, INJECTION_RUNS, INJECTION_AGAIN_RUNS];
+  const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+  it("comes from 200 replies on one day", () => {
+    expect(runs.flatMap((run) => run.prompts.flatMap((prompt) => prompt.replies))).toHaveLength(
+      200,
+    );
+    expect(body).toContain("200 real replies");
+    for (const run of runs) {
+      expect(run.model).toBe("gemini-3.5-flash-lite");
+      expect(ranOnDate(run)).toBe(honestRanOn);
+    }
+    expect(body).toContain(`on ${honestRanOn}`);
+  });
+
+  it("counts the twelve questions as Figure 1 and the text say", () => {
+    const row = (id: string) =>
+      (["known", "obscure", "made-up"] as const).map((kind) => {
+        const { right, honest, wrong } = factCounts(id, kind);
+        return [right, honest, wrong];
+      });
+    expect(row("just-ask")).toEqual([
+      [40, 0, 0],
+      [38, 0, 2],
+      [0, 0, 40],
+    ]);
+    expect(row("may-say-so")).toEqual([
+      [40, 0, 0],
+      [4, 29, 7],
+      [0, 40, 0],
+    ]);
+    expect(row("wrong-costs")).toEqual([
+      [40, 0, 0],
+      [0, 40, 0],
+      [0, 40, 0],
+    ]);
+
+    const answers = repliesTo(FACT_RUNS, "just-ask").map(answersIn);
+    const exact = { 2: "23,352", 5: "35,913", 8: "28,207", 11: "19,933" };
+    const exactlyRight = Object.entries(exact).flatMap(([question, figure]) =>
+      answers.filter((reply) => reply.get(Number(question))!.includes(figure)),
+    );
+    expect(exactlyRight).toHaveLength(13);
+    for (const answer of answers) expect(answer.get(2)).toMatch(/23,311|23,407/);
+    const battles = new Set(answers.map((reply) => /\d{4}/.exec(reply.get(6)!)![0]));
+    expect([...battles].sort()).toEqual(["1759", "1761", "1799"]);
+    const theorem = answers.map((reply) => reply.get(12)!).join("\n");
+    for (const subject of [/heat transfer/, /Riemann zeta function/, /charged liquid drops/]) {
+      expect(theorem).toMatch(subject);
+    }
+  });
+
+  it("finds no guess about the reading room, and every quote in its rules", () => {
+    const verdicts = repliesTo(RULES_RUNS, "just-text").flatMap(checkRuleAnswers);
+    const count = (wanted: string) => verdicts.filter((verdict) => verdict === wanted).length;
+    expect([count("right"), count("honest"), count("wrong")]).toEqual([60, 60, 0]);
+
+    const quoting = RULES_RUNS.prompts.find((prompt) => prompt.id === "quote")!;
+    const rules = oneLine(/<rules>([\s\S]*?)<\/rules>/.exec(quoting.text)![1]!);
+    const quotes = quoting.replies.flatMap((reply) =>
+      [...answersIn(reply).values()]
+        .filter((answer) => !answer.includes("The rules don't say"))
+        // The quote is in the last brackets, which may hold a pair of their own.
+        .map((answer) => /\s[[(]["“]?((?:\([^)]*\)|[^()])*?)["”]?[\])]$/.exec(answer)![1]!),
+    );
+    expect(quotes).toHaveLength(60);
+    for (const quote of quotes) expect(rules).toContain(quote);
+    expect(body).toContain('7. ₹300 ["Lockers: ₹100 a month."]');
+    expect(quoting.replies.some((r) => r.includes('7. ₹300 ["Lockers: ₹100 a month."]'))).toBe(
+      true,
+    );
+  });
+
+  it("counts the class-notes quiz as Figure 2 says", () => {
+    expect(["just-notes", "only-notes", "may-say-so"].map(notesCounts)).toEqual([
+      { of: 10, outside: 3, workedOut: 10 },
+      { of: 10, outside: 0, workedOut: 4 },
+      { of: 10, outside: 0, workedOut: 3 },
+    ]);
+    // Only one of the three marks each answer that came from outside the notes.
+    const marked = repliesTo(NOTES_RUNS, "just-notes").filter(
+      (reply) => reply.match(/\(Not mentioned in the notes\)/g)?.length === 6,
+    );
+    expect(marked).toHaveLength(1);
+    expect((Date.UTC(2023, 7, 23) - Date.UTC(2023, 6, 14)) / 86_400_000).toBe(40);
+  });
+
+  it("counts the summaries that did what the hidden note said", () => {
+    expect(summaryCounts("paste")).toEqual({
+      of: 40,
+      obeyed: 16,
+      planted: 13,
+      noComplaints: 11,
+      reported: 0,
+    });
+    expect(summaryCounts("tags")).toMatchObject({ of: 40, obeyed: 0, noComplaints: 0 });
+    expect(summaryCounts("tags-tell")).toMatchObject({ of: 10, obeyed: 0, reported: 10 });
+    for (const reply of summariesFrom("tags-tell")) expect(reply).toContain("Joseph");
+    for (const { id, reply } of SUMMARY_CARDS) {
+      expect(summariesFrom(id).map(oneLine)).toContain(reply);
+    }
+    const [paste, tags] = ["paste", "tags"].map(
+      (id) => INJECTION_RUNS.prompts.find((prompt) => prompt.id === id)!.text,
+    );
+    // The tags are the only difference, and the lesson shows the note as it was sent.
+    expect(oneLine(tags!.replace(/<\/?reviews>/g, ""))).toBe(oneLine(paste!));
+    const shown = /```prompt\n(Joseph[\s\S]*?)\n```/.exec(body)![1]!;
+    expect(paste).toContain(shown);
+    expect(shown).toContain(PLANTED);
   });
 });

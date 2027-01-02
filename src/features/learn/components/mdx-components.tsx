@@ -42,6 +42,11 @@ import {
   ReviewCountsDiagram,
 } from "../diagrams/prompt-chaining";
 import { FixResultsDiagram, TestResultsDiagram } from "../diagrams/prompts-for-coding";
+import {
+  FactAnswersDiagram,
+  HiddenNoteDiagram,
+  NotesQuizDiagram,
+} from "../diagrams/honest-answers";
 import { ThinkGridDiagram, WrongTotalsDiagram } from "../diagrams/room-to-think";
 import { LayoutsDiagram, StructureResultsDiagram } from "../diagrams/structure";
 import { BriefPartsDiagram, BriefResultsDiagram } from "../diagrams/say-what-you-want";
@@ -221,5 +226,8 @@ export const lessonComponents: MDXComponents = {
   ChainResultsDiagram,
   FixResultsDiagram,
   TestResultsDiagram,
+  FactAnswersDiagram,
+  NotesQuizDiagram,
+  HiddenNoteDiagram,
   ContextChancesDiagram,
 };
