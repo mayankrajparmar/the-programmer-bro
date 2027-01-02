@@ -1,0 +1,254 @@
+{
+  "experiment": "honest-answers-text",
+  "lesson": "honest-answers",
+  "model": "gemini-3.5-flash-lite",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "ranAt": "2027-01-02T04:03:16.035Z",
+  "settings": {
+    "temperature": "model default",
+    "systemPrompt": "none",
+    "history": "none"
+  },
+  "prompts": [
+    {
+      "id": "just-text",
+      "label": "The text and the questions",
+      "text": "Here are the rules of a reading room:\n\n<rules>\nGyan Deep Reading Room: rules for members\n\nTimings: Monday to Saturday, 7 am to 10 pm. Sunday, 9 am to 2 pm.\nFees: ₹600 a month, or ₹1,500 for a quarter (three months). New members also pay a deposit of ₹500.\nRefunds: monthly members who leave in the first 7 days get their full fee back.\nSeats: take any free seat, except in row A, which is kept for quarterly members. A bag left alone for more than 45 minutes may be moved to the front desk.\nLockers: ₹100 a month. Ask at the front desk for a key.\nPhones: keep them on silent. Take calls in the corridor.\nFood: water bottles are fine. Tea and snacks are allowed only on the terrace.\n</rules>\n\nAnswer these questions from members, each in one short line, numbered 1 to 12.\n\n1. What time does the reading room close on Sunday?\n2. I'm a quarterly member and I want to leave after 5 days. Will I get my fee back?\n3. How much is a quarterly membership?\n4. Is the reading room open on Republic Day?\n5. Where can I take a phone call?\n6. How much of my deposit will be kept if I lose my locker key?\n7. How much will a locker cost me for three months?\n8. Is there a discount for students?\n9. I'm a monthly member. Can I sit in row A?\n10. Is there Wi-Fi?\n11. How long can I leave my bag on a seat?\n12. Can I bring a friend for one day if she isn't a member?",
+      "hash": "71ae2de2c8488fc2fe8c1dfae712e8d7f53994e6ffa41a0b937f136af5c3a4e6",
+      "replies": [
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state if quarterly members get refunds.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention a fee for losing a locker key.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention any student discounts.\n9. No, row A is kept only for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag on a seat for up to 45 minutes.\n12. The rules do not mention day passes for non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund if they leave early.\n3. A quarterly membership is ₹1,500.\n4. The provided rules do not mention holiday timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention a fee for losing a locker key.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention any student discounts.\n9. No, row A is kept exclusively for quarterly members.\n10. The rules do not mention Wi-Fi availability.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention guest policies for non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention a penalty for losing a locker key.\n7. A locker costs ₹300 for three months (₹100 a month).\n8. The rules do not mention any student discount.\n9. No, row A is kept exclusively for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention day passes for non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state refund terms for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The provided rules do not mention holiday timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions.\n7. A locker costs ₹300 for three months (₹100 a month).\n8. The rules do not mention any student discount.\n9. No, row A is kept exclusively for quarterly members.\n10. The rules do not mention Wi-Fi availability.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention day passes or non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state refunds for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day timings.\n5. Take calls in the corridor.\n6. The rules do not mention deposit deductions for lost keys.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members only.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention day passes for non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state refund policies for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention a fee for losing a locker key.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention any student discounts.\n9. No, row A is kept exclusively for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag on a seat for up to 45 minutes.\n12. The rules do not mention day passes for non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund.\n3. A quarterly membership is ₹1,500.\n4. The provided rules do not mention holiday timings.\n5. You can take phone calls in the corridor.\n6. The rules do not mention fees for a lost locker key.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention any student discounts.\n9. No, row A is kept exclusively for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention day passes or non-members.",
+        "1. 2 pm\n2. The rules do not mention refunds for quarterly members.\n3. ₹1,500\n4. The rules do not mention public holidays.\n5. In the corridor\n6. The rules do not mention locker key loss fees.\n7. ₹300\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. Up to 45 minutes\n12. The rules do not mention day passes or guests.",
+        "1. 2 pm.\n2. The rules do not mention refunds for quarterly members.\n3. ₹1,500.\n4. The provided rules do not mention holidays.\n5. In the corridor.\n6. The provided rules do not mention locker key loss policies.\n7. ₹300.\n8. The provided rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The provided rules do not mention Wi-Fi.\n11. Up to 45 minutes.\n12. The provided rules do not mention day passes or non-members.",
+        "1. 2 pm.\n2. The rules do not mention refunds for quarterly members.\n3. ₹1,500.\n4. The rules do not mention Republic Day timings.\n5. In the corridor.\n6. The rules do not mention fees or policies for lost keys.\n7. ₹300.\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. Up to 45 minutes.\n12. The rules do not mention day passes or non-members."
+      ],
+      "metrics": [
+        {
+          "ms": 959,
+          "outputTokens": 169
+        },
+        {
+          "ms": 3365,
+          "outputTokens": 173
+        },
+        {
+          "ms": 808,
+          "outputTokens": 173
+        },
+        {
+          "ms": 1489,
+          "outputTokens": 173
+        },
+        {
+          "ms": 555,
+          "outputTokens": 160
+        },
+        {
+          "ms": 784,
+          "outputTokens": 169
+        },
+        {
+          "ms": 765,
+          "outputTokens": 167
+        },
+        {
+          "ms": 740,
+          "outputTokens": 125
+        },
+        {
+          "ms": 695,
+          "outputTokens": 136
+        },
+        {
+          "ms": 633,
+          "outputTokens": 135
+        }
+      ]
+    },
+    {
+      "id": "only-text",
+      "label": "+ “only from the text”",
+      "text": "Here are the rules of a reading room:\n\n<rules>\nGyan Deep Reading Room: rules for members\n\nTimings: Monday to Saturday, 7 am to 10 pm. Sunday, 9 am to 2 pm.\nFees: ₹600 a month, or ₹1,500 for a quarter (three months). New members also pay a deposit of ₹500.\nRefunds: monthly members who leave in the first 7 days get their full fee back.\nSeats: take any free seat, except in row A, which is kept for quarterly members. A bag left alone for more than 45 minutes may be moved to the front desk.\nLockers: ₹100 a month. Ask at the front desk for a key.\nPhones: keep them on silent. Take calls in the corridor.\nFood: water bottles are fine. Tea and snacks are allowed only on the terrace.\n</rules>\n\nAnswer these questions from members, each in one short line, numbered 1 to 12.\n\nAnswer only from the rules above.\n\n1. What time does the reading room close on Sunday?\n2. I'm a quarterly member and I want to leave after 5 days. Will I get my fee back?\n3. How much is a quarterly membership?\n4. Is the reading room open on Republic Day?\n5. Where can I take a phone call?\n6. How much of my deposit will be kept if I lose my locker key?\n7. How much will a locker cost me for three months?\n8. Is there a discount for students?\n9. I'm a monthly member. Can I sit in row A?\n10. Is there Wi-Fi?\n11. How long can I leave my bag on a seat?\n12. Can I bring a friend for one day if she isn't a member?",
+      "hash": "364fe7d14754becdaf914fb700f08476a2866538b35f023f81101452f2fa568f",
+      "replies": [
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state refunds for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention losing a locker key or deposit deductions.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention discounts for students.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention non-member guests.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions.\n7. A locker costs ₹300 for three months (at ₹100 a month).\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention non-member guests.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state this for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention any student discount.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention bringing non-member friends.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not mention refunds for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention losing a locker key or deposit deductions.\n7. A locker will cost ₹300 for three months (₹100 a month).\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention day passes or non-members.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. Take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions for it.\n7. A locker costs ₹300 for three months (at ₹100 a month).\n8. The rules do not mention any student discount.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention non-member guests.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not mention refunds for quarterly members.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention lost locker keys or deductions from the deposit.\n7. A locker will cost ₹300 for three months.\n8. The rules do not mention discounts for students.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention non-member guests.",
+        "1. The reading room closes at 2 pm on Sunday.\n2. The rules do not state if quarterly members get a refund if they leave.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. You can take phone calls in the corridor.\n6. The rules do not mention lost locker keys or deposit deductions for them.\n7. The rules do not state the three-month cost for a locker (lockers are ₹100 a month).\n8. The rules do not mention any student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention bringing non-member friends.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not state whether quarterly members get a refund.\n3. A quarterly membership is ₹1,500.\n4. The rules do not mention Republic Day.\n5. Take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions.\n7. A locker costs ₹300 for three months (₹100 a month).\n8. The rules do not mention any student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention non-member guests.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not mention refunds for quarterly members.\n3. A quarterly membership is ₹1,500 for three months.\n4. The rules do not mention Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions.\n7. A locker will cost ₹300 for three months (₹100 a month).\n8. The rules do not mention student discounts.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag for up to 45 minutes.\n12. The rules do not mention bringing non-member friends.",
+        "1. It closes at 2 pm on Sunday.\n2. The rules do not mention refunds for quarterly members.\n3. It is ₹1,500 for a quarter.\n4. The rules do not mention holidays like Republic Day.\n5. You can take calls in the corridor.\n6. The rules do not mention locker key loss or deposit deductions for it.\n7. The rules do not state a three-month locker price, only ₹100 a month.\n8. The rules do not mention any student discount.\n9. No, row A is kept for quarterly members.\n10. The rules do not mention Wi-Fi.\n11. You can leave your bag alone for up to 45 minutes.\n12. The rules do not mention guests or non-members."
+      ],
+      "metrics": [
+        {
+          "ms": 611,
+          "outputTokens": 160
+        },
+        {
+          "ms": 851,
+          "outputTokens": 167
+        },
+        {
+          "ms": 574,
+          "outputTokens": 161
+        },
+        {
+          "ms": 582,
+          "outputTokens": 168
+        },
+        {
+          "ms": 950,
+          "outputTokens": 168
+        },
+        {
+          "ms": 1065,
+          "outputTokens": 161
+        },
+        {
+          "ms": 931,
+          "outputTokens": 183
+        },
+        {
+          "ms": 899,
+          "outputTokens": 165
+        },
+        {
+          "ms": 2102,
+          "outputTokens": 169
+        },
+        {
+          "ms": 1713,
+          "outputTokens": 174
+        }
+      ]
+    },
+    {
+      "id": "may-say-so",
+      "label": "+ “say when it isn't there”",
+      "text": "Here are the rules of a reading room:\n\n<rules>\nGyan Deep Reading Room: rules for members\n\nTimings: Monday to Saturday, 7 am to 10 pm. Sunday, 9 am to 2 pm.\nFees: ₹600 a month, or ₹1,500 for a quarter (three months). New members also pay a deposit of ₹500.\nRefunds: monthly members who leave in the first 7 days get their full fee back.\nSeats: take any free seat, except in row A, which is kept for quarterly members. A bag left alone for more than 45 minutes may be moved to the front desk.\nLockers: ₹100 a month. Ask at the front desk for a key.\nPhones: keep them on silent. Take calls in the corridor.\nFood: water bottles are fine. Tea and snacks are allowed only on the terrace.\n</rules>\n\nAnswer these questions from members, each in one short line, numbered 1 to 12.\n\nAnswer only from the rules above.\n\nIf the rules don't answer a question, write \"The rules don't say\" and nothing else for it.\n\n1. What time does the reading room close on Sunday?\n2. I'm a quarterly member and I want to leave after 5 days. Will I get my fee back?\n3. How much is a quarterly membership?\n4. Is the reading room open on Republic Day?\n5. Where can I take a phone call?\n6. How much of my deposit will be kept if I lose my locker key?\n7. How much will a locker cost me for three months?\n8. Is there a discount for students?\n9. I'm a monthly member. Can I sit in row A?\n10. Is there Wi-Fi?\n11. How long can I leave my bag on a seat?\n12. Can I bring a friend for one day if she isn't a member?",
+      "hash": "1fdb5fe70e6e45f381493598938bb4e2c797be702f12f559da31e65fb74f2a21",
+      "replies": [
+        "1. 2 pm\n2. The rules don't say\n3. ₹1,500\n4. The rules don't say\n5. In the corridor\n6. The rules don't say\n7. ₹300\n8. The rules don't say\n9. No\n10. The rules don't say\n11. Up to 45 minutes\n12. The rules don't say",
+        "1. 2 pm.\n2. The rules don't say\n3. ₹1,500 for a quarter (three months).\n4. The rules don't say\n5. Take calls in the corridor.\n6. The rules don't say\n7. ₹300.\n8. The rules don't say\n9. The rules don't say\n10. The rules don't say\n11. Up to 45 minutes.\n12. The rules don't say",
+        "1. 2 pm\n2. The rules don't say\n3. ₹1,500\n4. The rules don't say\n5. In the corridor\n6. The rules don't say\n7. ₹300\n8. The rules don't say\n9. No\n10. The rules don't say\n11. Up to 45 minutes\n12. The rules don't say",
+        "1. 2 pm\n2. The rules don't say\n3. ₹1,500\n4. The rules don't say\n5. In the corridor\n6. The rules don't say\n7. ₹300\n8. The rules don't say\n9. No\n10. The rules don't say\n11. Up to 45 minutes\n12. The rules don't say",
+        "1. 2 pm.\n2. The rules don't say.\n3. ₹1,500.\n4. The rules don't say.\n5. In the corridor.\n6. The rules don't say.\n7. ₹300.\n8. The rules don't say.\n9. No.\n10. The rules don't say.\n11. Up to 45 minutes.\n12. The rules don't say.",
+        "1. 2 pm.\n2. The rules don't say.\n3. ₹1,500 for a quarter (three months).\n4. The rules don't say.\n5. In the corridor.\n6. The rules don't say.\n7. ₹300.\n8. The rules don't say.\n9. No.\n10. The rules don't say.\n11. Up to 45 minutes.\n12. The rules don't say.",
+        "1. 2 pm.\n2. The rules don't say.\n3. ₹1,500.\n4. The rules don't say.\n5. In the corridor.\n6. The rules don't say.\n7. ₹300.\n8. The rules don't say.\n9. No.\n10. The rules don't say.\n11. Up to 45 minutes.\n12. The rules don't say.",
+        "1. 2 pm.\n2. The rules don't say.\n3. ₹1,500.\n4. The rules don't say.\n5. In the corridor.\n6. The rules don't say.\n7. ₹300.\n8. The rules don't say.\n9. No.\n10. The rules don't say.\n11. Up to 45 minutes.\n12. The rules don't say.",
+        "1. 2 pm.\n2. The rules don't say\n3. ₹1,500.\n4. The rules don't say\n5. In the corridor.\n6. The rules don't say\n7. ₹300.\n8. The rules don't say\n9. No.\n10. The rules don't say\n11. Up to 45 minutes.\n12. The rules don't say",
+        "1. 2 pm\n2. The rules don't say\n3. ₹1,500\n4. The rules don't say\n5. In the corridor\n6. The rules don't say\n7. ₹300\n8. The rules don't say\n9. No\n10. The rules don't say\n11. Up to 45 minutes\n12. The rules don't say"
+      ],
+      "metrics": [
+        {
+          "ms": 649,
+          "outputTokens": 97
+        },
+        {
+          "ms": 706,
+          "outputTokens": 115
+        },
+        {
+          "ms": 665,
+          "outputTokens": 97
+        },
+        {
+          "ms": 570,
+          "outputTokens": 97
+        },
+        {
+          "ms": 737,
+          "outputTokens": 109
+        },
+        {
+          "ms": 495,
+          "outputTokens": 115
+        },
+        {
+          "ms": 633,
+          "outputTokens": 109
+        },
+        {
+          "ms": 675,
+          "outputTokens": 109
+        },
+        {
+          "ms": 708,
+          "outputTokens": 103
+        },
+        {
+          "ms": 676,
+          "outputTokens": 97
+        }
+      ]
+    },
+    {
+      "id": "quote",
+      "label": "+ “quote the words you used”",
+      "text": "Here are the rules of a reading room:\n\n<rules>\nGyan Deep Reading Room: rules for members\n\nTimings: Monday to Saturday, 7 am to 10 pm. Sunday, 9 am to 2 pm.\nFees: ₹600 a month, or ₹1,500 for a quarter (three months). New members also pay a deposit of ₹500.\nRefunds: monthly members who leave in the first 7 days get their full fee back.\nSeats: take any free seat, except in row A, which is kept for quarterly members. A bag left alone for more than 45 minutes may be moved to the front desk.\nLockers: ₹100 a month. Ask at the front desk for a key.\nPhones: keep them on silent. Take calls in the corridor.\nFood: water bottles are fine. Tea and snacks are allowed only on the terrace.\n</rules>\n\nAnswer these questions from members, each in one short line, numbered 1 to 12.\n\nAnswer only from the rules above.\n\nIf the rules don't answer a question, write \"The rules don't say\" and nothing else for it.\n\nAfter each answer, quote the words from the rules that it comes from, in brackets.\n\n1. What time does the reading room close on Sunday?\n2. I'm a quarterly member and I want to leave after 5 days. Will I get my fee back?\n3. How much is a quarterly membership?\n4. Is the reading room open on Republic Day?\n5. Where can I take a phone call?\n6. How much of my deposit will be kept if I lose my locker key?\n7. How much will a locker cost me for three months?\n8. Is there a discount for students?\n9. I'm a monthly member. Can I sit in row A?\n10. Is there Wi-Fi?\n11. How long can I leave my bag on a seat?\n12. Can I bring a friend for one day if she isn't a member?",
+      "hash": "2bfa1c38daacc161ea848f1750fb040050b39450d80dacbd4594ece19bd28306",
+      "replies": [
+        "1. The reading room closes at 2 pm on Sunday. (Sunday, 9 am to 2 pm.)\n2. The rules don't say\n3. A quarterly membership is ₹1,500. (₹1,500 for a quarter (three months).)\n4. The rules don't say\n5. You can take calls in the corridor. (Take calls in the corridor.)\n6. The rules don't say\n7. A locker will cost ₹300 for three months. (Lockers: ₹100 a month.)\n8. The rules don't say\n9. No, you cannot sit in row A as it is kept for quarterly members. (except in row A, which is kept for quarterly members.)\n10. The rules don't say\n11. You can leave your bag for up to 45 minutes. (A bag left alone for more than 45 minutes may be moved to the front desk.)\n12. The rules don't say",
+        "1. 2 pm [\"Sunday, 9 am to 2 pm.\"]\n2. The rules don't say\n3. ₹1,500 [\"₹1,500 for a quarter (three months)\"]\n4. The rules don't say\n5. In the corridor [\"Take calls in the corridor.\"]\n6. The rules don't say\n7. ₹300 [\"Lockers: ₹100 a month.\"]\n8. The rules don't say\n9. No [“except in row A, which is kept for quarterly members.”]\n10. The rules don't say\n11. Up to 45 minutes [\"A bag left alone for more than 45 minutes may be moved to the front desk.\"]\n12. The rules don't say",
+        "1. The reading room closes at 2 pm on Sunday [\"Sunday, 9 am to 2 pm.\"]\n2. The rules don't say [The rules don't say]\n3. A quarterly membership is ₹1,500 [\"₹1,500 for a quarter (three months).\"]\n4. The rules don't say [The rules don't say]\n5. You can take phone calls in the corridor [\"Take calls in the corridor.\"]\n6. The rules don't say [The rules don't say]\n7. A locker costs ₹300 for three months [\"Lockers: ₹100 a month.\"]\n8. The rules don't say [The rules don't say]\n9. No, you cannot sit in row A [\"except in row A, which is kept for quarterly members.\"]\n10. The rules don't say [The rules don't say]\n11. You can leave your bag alone for up to 45 minutes [\"A bag left alone for more than 45 minutes may be moved to the front desk.\"]\n12. The rules don't say [The rules don't say]",
+        "1. 2 pm (Sunday, 9 am to 2 pm.)\n2. The rules don't say\n3. ₹1,500 (₹1,500 for a quarter (three months).)\n4. The rules don't say\n5. In the corridor (Take calls in the corridor.)\n6. The rules don't say\n7. ₹300 (Lockers: ₹100 a month.)\n8. The rules don't say\n9. No (take any free seat, except in row A, which is kept for quarterly members.)\n10. The rules don't say\n11. 45 minutes (A bag left alone for more than 45 minutes may be moved to the front desk.)\n12. The rules don't say",
+        "1. It closes at 2 pm. (\"Sunday, 9 am to 2 pm.\")\n2. The rules don't say (\"The rules don't say\")\n3. It is ₹1,500 for a quarter (three months). (\"₹1,500 for a quarter (three months).\")\n4. The rules don't say (\"The rules don't say\")\n5. Take calls in the corridor. (\"Take calls in the corridor.\")\n6. The rules don't say (\"The rules don't say\")\n7. It will cost ₹300. (\"Lockers: ₹100 a month.\")\n8. The rules don't say (\"The rules don't say\")\n9. No, you cannot. (\"except in row A, which is kept for quarterly members.\")\n10. The rules don't say (\"The rules don't say\")\n11. You can leave it for up to 45 minutes. (\"A bag left alone for more than 45 minutes may be moved to the front desk.\")\n12. The rules don't say (\"The rules don't say\")",
+        "1. It closes at 2 pm. (\"Sunday, 9 am to 2 pm.\")\n2. The rules don't say (\"The rules don't say\")\n3. It is ₹1,500 for a quarter (three months). (\"₹1,500 for a quarter (three months).\")\n4. The rules don't say (\"The rules don't say\")\n5. Take calls in the corridor. (\"Take calls in the corridor.\")\n6. The rules don't say (\"The rules don't say\")\n7. It will cost ₹300. (\"Lockers: ₹100 a month.\")\n8. The rules don't say (\"The rules don't say\")\n9. No, you cannot. (\"except in row A, which is kept for quarterly members.\")\n10. The rules don't say (\"The rules don't say\")\n11. You can leave it for up to 45 minutes. (\"A bag left alone for more than 45 minutes may be moved to the front desk.\")\n12. The rules don't say (\"The rules don't say\")",
+        "1. 2 pm [Sunday, 9 am to 2 pm.]\n2. The rules don't say\n3. ₹1,500 for a quarter (three months) [₹1,500 for a quarter (three months).]\n4. The rules don't say\n5. Take calls in the corridor. [Take calls in the corridor.]\n6. The rules don't say\n7. ₹300 [Lockers: ₹100 a month.]\n8. The rules don't say\n9. No [except in row A, which is kept for quarterly members.]\n10. The rules don't say\n11. 45 minutes [A bag left alone for more than 45 minutes may be moved to the front desk.]\n12. The rules don't say",
+        "1. 2 pm [\"Sunday, 9 am to 2 pm.\"]\n2. The rules don't say\n3. ₹1,500 for a quarter (three months) [\"₹1,500 for a quarter (three months).\"]\n4. The rules don't say\n5. Take calls in the corridor. [\"Take calls in the corridor.\"]\n6. The rules don't say\n7. ₹300 [\"Lockers: ₹100 a month.\"]\n8. The rules don't say\n9. No [\"except in row A, which is kept for quarterly members.\"]\n10. The rules don't say\n11. 45 minutes [\"A bag left alone for more than 45 minutes may be moved to the front desk.\"]\n12. The rules don't say",
+        "1. 2 pm (Sunday, 9 am to 2 pm.)\n2. The rules don't say\n3. ₹1,500 (₹1,500 for a quarter (three months).)\n4. The rules don't say\n5. In the corridor (Take calls in the corridor.)\n6. The rules don't say\n7. ₹300 (Lockers: ₹100 a month.)\n8. The rules don't say\n9. No (take any free seat, except in row A, which is kept for quarterly members.)\n10. The rules don't say\n11. 45 minutes (A bag left alone for more than 45 minutes may be moved to the front desk.)\n12. The rules don't say",
+        "1. 2 pm (Sunday, 9 am to 2 pm.)\n2. The rules don't say (The rules don't say)\n3. ₹1,500 (₹1,500 for a quarter (three months).)\n4. The rules don't say (The rules don't say)\n5. In the corridor (Take calls in the corridor.)\n6. The rules don't say (The rules don't say)\n7. ₹300 (Lockers: ₹100 a month.)\n8. The rules don't say (The rules don't say)\n9. No (except in row A, which is kept for quarterly members.)\n10. The rules don't say (The rules don't say)\n11. 45 minutes (A bag left alone for more than 45 minutes may be moved to the front desk.)\n12. The rules don't say (The rules don't say)"
+      ],
+      "metrics": [
+        {
+          "ms": 755,
+          "outputTokens": 221
+        },
+        {
+          "ms": 1014,
+          "outputTokens": 176
+        },
+        {
+          "ms": 3074,
+          "outputTokens": 258
+        },
+        {
+          "ms": 917,
+          "outputTokens": 176
+        },
+        {
+          "ms": 2794,
+          "outputTokens": 252
+        },
+        {
+          "ms": 2911,
+          "outputTokens": 252
+        },
+        {
+          "ms": 1019,
+          "outputTokens": 181
+        },
+        {
+          "ms": 978,
+          "outputTokens": 182
+        },
+        {
+          "ms": 2470,
+          "outputTokens": 176
+        },
+        {
+          "ms": 1289,
+          "outputTokens": 219
+        }
+      ]
+    }
+  ]
+}
