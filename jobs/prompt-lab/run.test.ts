@@ -259,7 +259,7 @@ describe("parseExperiment", () => {
     expect(() =>
       parseExperiment("Bad Name", {
         lesson: "x",
-        runs: 20,
+        runs: 99,
         prompts: [
           { id: "a", label: "A", text: "" },
           { id: "a", label: "", text: "Hi" },
