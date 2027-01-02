@@ -1,0 +1,109 @@
+{
+  "lesson": "prompt-chaining",
+  "questions": [
+    {
+      "id": "what-it-is",
+      "type": "recall",
+      "prompt": "What is prompt chaining?",
+      "options": [
+        "Sending the same prompt many times and picking the best reply",
+        "Splitting a big job into smaller prompts, where each reply goes into the next one",
+        "Writing one very long prompt",
+        "Asking several different chatbots the same question"
+      ],
+      "answer": 1,
+      "explanation": "Each prompt does one part of the job, and its reply feeds the next. For writing, the usual chain is outline, draft, review and fix."
+    },
+    {
+      "id": "real-strength",
+      "type": "recall",
+      "prompt": "In the lesson's test, the first chain was barely better than one prompt. What was the chain's real strength?",
+      "options": [
+        "It was faster",
+        "It used fewer tokens",
+        "It never made mistakes",
+        "Each step could be read, so the weak steps could be found and fixed"
+      ],
+      "answer": 3,
+      "explanation": "Reading what came out of each step showed that the review miscounted words and the draft invented people. With one prompt, you see only the final article and have to guess what went wrong."
+    },
+    {
+      "id": "made-up-people",
+      "type": "recall",
+      "prompt": "Why did the draft step thank volunteers who don't exist?",
+      "options": [
+        "It had the outline and the rules, but not the original notes",
+        "The notes had the wrong names in them",
+        "The rules asked for made-up names",
+        "The model was set to be creative"
+      ],
+      "answer": 0,
+      "explanation": "The rules said to thank six people, but in those runs the outline's thank-you part had fewer names. Without the notes, the draft step filled the gap with names it made up."
+    },
+    {
+      "id": "word-count",
+      "type": "recall",
+      "prompt": "A review step says, \"The article has 318 words. Pass.\" What should you do?",
+      "options": [
+        "Trust it, because it gave an exact number",
+        "Ask the model whether it's sure",
+        "Check with a real word counter, because models are poor at counting words",
+        "Ask for a longer review"
+      ],
+      "answer": 2,
+      "explanation": "That's a real reply from the test, and the draft had 245 words. All ten reviews gave a wrong count. A word counter gets it right every time, and you can put its number in your next prompt."
+    },
+    {
+      "id": "annual-report",
+      "type": "application",
+      "prompt": "Meera is writing her NGO's 12-page annual report with a chatbot. What's a good first prompt?",
+      "options": [
+        "\"Write a 12-page annual report for my NGO.\"",
+        "\"Here are my notes and rules. Don't write it yet. First make an outline showing which facts go in each section.\"",
+        "\"Write page 1, then guess the rest.\"",
+        "\"Review my annual report.\""
+      ],
+      "answer": 1,
+      "explanation": "A long report has clear stages, and a mistake in the plan would spoil every page after it. She can correct the outline in a minute, before anything is written."
+    },
+    {
+      "id": "fresh-chat-review",
+      "type": "application",
+      "prompt": "You want a review from a new chat, so the model reads your draft with fresh eyes. What should you paste in?",
+      "options": [
+        "Only the draft",
+        "Only your rules",
+        "The draft and a request to be strict",
+        "The draft, your rules and your original notes"
+      ],
+      "answer": 3,
+      "explanation": "A new chat knows only what you give it. Without the notes it can't spot a wrong or made-up fact, and without the rules it doesn't know what to check."
+    },
+    {
+      "id": "short-message",
+      "type": "application",
+      "prompt": "Arjun wants a two-line message telling his team that Friday's meeting has moved to 4 pm. Should he use a chain?",
+      "options": [
+        "No. The job is short, and one clear prompt will do",
+        "Yes. A chain always gives a better result",
+        "Yes, but only with an outline first",
+        "No. Chatbots can't write short messages"
+      ],
+      "answer": 0,
+      "explanation": "A chain takes more time, so it needs a job with stages worth checking. Start with one good prompt, and split the job only when you see it going wrong."
+    },
+    {
+      "id": "check-and-fix",
+      "type": "application",
+      "prompt": "Your draft breaks some of your rules. Going by the lesson's test, which next step is most likely to get them fixed?",
+      "options": [
+        "\"Make it better.\"",
+        "\"Check it and fix it\", all in one step",
+        "Ask for a list of problems, rule by rule, and then ask it to fix those problems",
+        "Send the first prompt again"
+      ],
+      "answer": 2,
+      "explanation": "In the test, checking and fixing in one step made the articles a little longer and fixed nothing else. With a separate written review, all ten articles followed nine of the ten rules."
+    }
+  ]
+}

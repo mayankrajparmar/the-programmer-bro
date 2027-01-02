@@ -1,0 +1,104 @@
+{
+  "lesson": "output-format",
+  "questions": [
+    {
+      "id": "named-shapes",
+      "type": "recall",
+      "prompt": "The lesson asked Gemini ten times to turn the same orders into \"JSON\", without showing a shape. What came back?",
+      "options": [
+        "The same shape ten times",
+        "Nine different shapes across the ten replies",
+        "Mostly wrong orders",
+        "Ten plain paragraphs"
+      ],
+      "answer": 1,
+      "explanation": "Gemini read the orders well every time, but it chose its own field names, such as address in seven replies and location in three. Naming the format leaves those choices to the model."
+    },
+    {
+      "id": "show-the-shape",
+      "type": "recall",
+      "prompt": "What does \"showing the shape\" mean?",
+      "options": [
+        "Asking for the answer to look nice",
+        "Writing the word JSON in capital letters",
+        "Putting the exact columns or fields in the prompt, with one made-up line filled in",
+        "Sending a photo of a table"
+      ],
+      "answer": 2,
+      "explanation": "The prompt includes the exact layout you want back. In the lesson's test, that gave the same shape in all ten JSON replies and all ten tables."
+    },
+    {
+      "id": "null",
+      "type": "recall",
+      "prompt": "In JSON, what does null mean?",
+      "options": ["No value", "Zero", "An error", "The end of the list"],
+      "answer": 0,
+      "explanation": "Null says there's no value here. It isn't the same as 0, which is a real number. Asking for null when something isn't said stops the model from filling the gap with a guess."
+    },
+    {
+      "id": "schema-limits",
+      "type": "recall",
+      "prompt": "You attach a schema, so the API makes every reply fit your fields. What do you still need to check?",
+      "options": [
+        "Nothing, because the reply is guaranteed to be right",
+        "Whether the reply is in JSON",
+        "Whether the fields have the right names",
+        "Whether the values are right"
+      ],
+      "answer": 3,
+      "explanation": "A schema fixes the shape, not the facts. A wrong date can still be written perfectly as a date, so check the values that matter."
+    },
+    {
+      "id": "expenses-sheet",
+      "type": "application",
+      "prompt": "Every Sunday, Kavya pastes her flat's expense messages into a chatbot and copies the table into the same spreadsheet. The columns keep changing. What should she do?",
+      "options": [
+        "Put her sheet's exact columns in the prompt, with one example row",
+        "Ask for \"a proper table\"",
+        "Ask for the table twice and pick the better one",
+        "Tell the chatbot it's an expert accountant"
+      ],
+      "answer": 0,
+      "explanation": "\"A table\" doesn't say which columns, so the model picks new ones each time. Showing her own columns gets the same table every week, ready to paste."
+    },
+    {
+      "id": "missing-phone",
+      "type": "application",
+      "prompt": "You're turning 50 enquiry emails into a table with a phone column, but some emails have no phone number. Which line should you add?",
+      "options": [
+        "\"Fill in every cell.\"",
+        "\"Be accurate.\"",
+        "\"If an email doesn't give a phone number, leave the cell empty. Don't guess.\"",
+        "\"Skip the phone column if it's hard.\""
+      ],
+      "answer": 2,
+      "explanation": "Tell the model what goes in the gaps. In the lesson's test, one reply gave Lakshmi a quantity of 1 that she never said, and a made-up value in a neat table is easy to miss."
+    },
+    {
+      "id": "parse-error",
+      "type": "application",
+      "prompt": "Imran's program sends a prompt ending \"Reply in JSON\" and then reads the reply as JSON. It fails, although the reply looks fine in a chat window. What's the likely cause?",
+      "options": [
+        "The model can't write JSON",
+        "The reply is wrapped in a code block, so it starts with three backticks and not with the JSON",
+        "JSON only works in English",
+        "The reply is too polite"
+      ],
+      "answer": 1,
+      "explanation": "All ten \"JSON\" replies in the lesson came in a code block. A chat app shows that as a neat box, but a program stops at the first backtick. Ask for only the JSON with no code block, or attach a schema."
+    },
+    {
+      "id": "think-then-format",
+      "type": "application",
+      "prompt": "You want a model to work out GST on six bills and give you a table of totals. What's the best order to ask for?",
+      "options": [
+        "Only the table, with no working, so the format stays clean",
+        "The table first, then the working",
+        "The format rules three times, then the bills",
+        "The working for each bill first, then the table at the end"
+      ],
+      "answer": 3,
+      "explanation": "Sums need room to think, and research has found that strict formats can make reasoning worse. Let the model work the numbers out first, then put the results in the shape you want."
+    }
+  ]
+}

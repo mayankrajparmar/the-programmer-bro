@@ -773,6 +773,11 @@
   list-style-type: disc;
 }
 
+/* Set here, not with a utility: these rules aren't in a layer, so they'd win over it. */
+ol.tpb-list {
+  list-style-type: decimal;
+}
+
 .tpb-list > li + li {
   margin-top: var(--space-2);
 }
